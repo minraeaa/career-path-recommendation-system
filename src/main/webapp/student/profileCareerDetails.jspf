@@ -1,0 +1,519 @@
+
+<%@ page import="java.util.List,java.util.Map,java.util.Collections" %>
+
+<%!
+    private String careerEsc(Object value) {
+        if (value == null) return "";
+
+        return String.valueOf(value)
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&#39;");
+    }
+
+    private boolean careerHasText(Object value) {
+        return value != null
+                && !String.valueOf(value).trim().isEmpty();
+    }
+%>
+
+<%
+    List<Map<String, Object>> profileProjects =
+        (List<Map<String, Object>>) request.getAttribute("projects");
+
+    List<Map<String, Object>> profileTechSkills =
+        (List<Map<String, Object>>) request.getAttribute("technicalSkills");
+
+    List<Map<String, Object>> profileTools =
+        (List<Map<String, Object>>) request.getAttribute("tools");
+
+    List<Map<String, Object>> profileCertifications =
+        (List<Map<String, Object>>) request.getAttribute("certifications");
+
+    List<Map<String, Object>> profileExperiences =
+        (List<Map<String, Object>>) request.getAttribute("experiences");
+
+    if (profileProjects == null)
+        profileProjects = Collections.emptyList();
+
+    if (profileTechSkills == null)
+        profileTechSkills = Collections.emptyList();
+
+    if (profileTools == null)
+        profileTools = Collections.emptyList();
+
+    if (profileCertifications == null)
+        profileCertifications = Collections.emptyList();
+
+    if (profileExperiences == null)
+        profileExperiences = Collections.emptyList();
+%>
+
+<div class="career-view" id="career-details">
+
+    <!-- CAREER DETAILS INTRO -->
+    <div class="career-view-heading">
+
+        <div>
+            <h2>Career Details</h2>
+            <p>
+                Your projects, skills, tools, certifications
+                and experience.
+            </p>
+        </div>
+
+        <a href="${pageContext.request.contextPath}/user/detailsForm"
+           class="career-view-link">
+            <i class="bi bi-pencil-square"></i>
+            View Details Form
+        </a>
+
+    </div>
+
+
+    <!-- =====================================
+         CATEGORY 1: PROJECTS
+    ===================================== -->
+
+    <section class="dashboard-panel career-view-card
+                    career-view-projects">
+
+        <div class="career-view-category-header">
+            <div class="career-view-category-title">
+
+                <span class="career-view-icon">
+                    <i class="bi bi-folder2-open"></i>
+                </span>
+
+                <div>
+                    <h3>Projects</h3>
+                    <p>Academic and personal projects</p>
+                </div>
+
+            </div>
+
+            <span class="career-view-count">
+                <%= profileProjects.size() %>
+            </span>
+        </div>
+
+        <% if (profileProjects.isEmpty()) { %>
+
+            <div class="career-view-empty">
+                No projects added yet.
+            </div>
+
+        <% } else { %>
+
+            <div class="career-view-project-grid">
+
+                <% for (Map<String, Object> item : profileProjects) { %>
+
+                    <article class="career-view-project-item">
+
+                        <h4>
+                            <i class="bi bi-code-square"></i>
+                            <%= careerEsc(item.get("projectName")) %>
+                        </h4>
+
+                        <% if (careerHasText(item.get("role"))) { %>
+                            <p>
+                                <strong>Role:</strong>
+                                <%= careerEsc(item.get("role")) %>
+                            </p>
+                        <% } %>
+
+                        <% if (careerHasText(item.get("description"))) { %>
+                            <p class="career-view-description">
+                                <%= careerEsc(item.get("description")) %>
+                            </p>
+                        <% } %>
+
+                        <% if (careerHasText(item.get("technologies"))) { %>
+                            <p>
+                                <strong>Technologies:</strong>
+                                <%= careerEsc(item.get("technologies")) %>
+                            </p>
+                        <% } %>
+
+                        <%
+                            String projectUrl =
+                                item.get("projectUrl") == null
+                                    ? ""
+                                    : String.valueOf(
+                                        item.get("projectUrl")
+                                      ).trim();
+
+                            if (projectUrl.startsWith("https://")
+                                    || projectUrl.startsWith("http://")) {
+                        %>
+
+                            <a class="career-view-project-link"
+                               href="<%= careerEsc(projectUrl) %>"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
+                                <i class="bi bi-link-45deg"></i>
+                                View Project
+                            </a>
+
+                        <% } %>
+
+                        <div class="career-view-actions">
+                            <a class="career-view-action"
+                               href="${pageContext.request.contextPath}/user/detailsForm?editProject=<%= careerEsc(item.get("projectId")) %>#projects">
+                                <i class="bi bi-pencil"></i> Edit
+                            </a>
+                            <form action="${pageContext.request.contextPath}/user/detailsForm"
+                                  method="post"
+                                  onsubmit="return confirm('Delete this project? This cannot be undone.');">
+                                <input type="hidden" name="action" value="deleteProject">
+                                <input type="hidden" name="projectId" value="<%= careerEsc(item.get("projectId")) %>">
+                                <button type="submit" class="career-view-action career-view-action-delete">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </form>
+                        </div>
+
+                    </article>
+
+                <% } %>
+
+            </div>
+
+        <% } %>
+
+    </section>
+
+
+    <!-- =====================================
+         CATEGORY 2 & 3: SKILLS AND TOOLS
+    ===================================== -->
+
+    <div class="career-view-grid">
+
+        <!-- TECHNICAL SKILLS -->
+        <section class="dashboard-panel career-view-card
+                        career-view-technical">
+
+            <div class="career-view-category-header">
+                <div class="career-view-category-title">
+
+                    <span class="career-view-icon">
+                        <i class="bi bi-code-slash"></i>
+                    </span>
+
+                    <div>
+                        <h3>Technical Skills</h3>
+                        <p>Your technical competencies</p>
+                    </div>
+
+                </div>
+
+                <span class="career-view-count">
+                    <%= profileTechSkills.size() %>
+                </span>
+            </div>
+
+            <% if (profileTechSkills.isEmpty()) { %>
+
+                <div class="career-view-empty">
+                    No technical skills added yet.
+                </div>
+
+            <% } else { %>
+
+                <div class="career-view-tags">
+
+                    <% for (Map<String, Object> item : profileTechSkills) { %>
+
+                        <div class="career-view-tag-entry">
+                            <span class="career-view-tag">
+                                <%= careerEsc(item.get("skillName")) %>
+                            </span>
+                            <form action="${pageContext.request.contextPath}/user/detailsForm" method="post"
+                                  onsubmit="return confirm('Delete this technical skill? This cannot be undone.');">
+                                <input type="hidden" name="action" value="deleteTechnicalSkill">
+                                <input type="hidden" name="skillId" value="<%= careerEsc(item.get("skillId")) %>">
+                                <button type="submit" class="career-view-action career-view-action-delete"
+                                        aria-label="Delete <%= careerEsc(item.get("skillName")) %>">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+
+                    <% } %>
+
+                </div>
+
+            <% } %>
+
+        </section>
+
+
+        <!-- TOOLS -->
+        <section class="dashboard-panel career-view-card
+                        career-view-tools">
+
+            <div class="career-view-category-header">
+                <div class="career-view-category-title">
+
+                    <span class="career-view-icon">
+                        <i class="bi bi-tools"></i>
+                    </span>
+
+                    <div>
+                        <h3>Tools &amp; Technologies</h3>
+                        <p>Software and platforms you use</p>
+                    </div>
+
+                </div>
+
+                <span class="career-view-count">
+                    <%= profileTools.size() %>
+                </span>
+            </div>
+
+            <% if (profileTools.isEmpty()) { %>
+
+                <div class="career-view-empty">
+                    No tools added yet.
+                </div>
+
+            <% } else { %>
+
+                <div class="career-view-tags">
+
+                    <% for (Map<String, Object> item : profileTools) { %>
+
+                        <div class="career-view-tag-entry">
+                            <span class="career-view-tag">
+                                <%= careerEsc(item.get("skillName")) %>
+                            </span>
+                            <form action="${pageContext.request.contextPath}/user/detailsForm" method="post"
+                                  onsubmit="return confirm('Delete this tool? This cannot be undone.');">
+                                <input type="hidden" name="action" value="deleteTool">
+                                <input type="hidden" name="skillId" value="<%= careerEsc(item.get("skillId")) %>">
+                                <button type="submit" class="career-view-action career-view-action-delete"
+                                        aria-label="Delete <%= careerEsc(item.get("skillName")) %>">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+
+                    <% } %>
+
+                </div>
+
+            <% } %>
+
+        </section>
+
+    </div>
+
+
+    <!-- =====================================
+         CATEGORY 4 & 5:
+         CERTIFICATIONS AND EXPERIENCE
+    ===================================== -->
+
+    <div class="career-view-grid">
+
+        <!-- CERTIFICATIONS -->
+        <section class="dashboard-panel career-view-card
+                        career-view-certifications">
+
+            <div class="career-view-category-header">
+                <div class="career-view-category-title">
+
+                    <span class="career-view-icon">
+                        <i class="bi bi-patch-check"></i>
+                    </span>
+
+                    <div>
+                        <h3>Certifications</h3>
+                        <p>Professional learning achievements</p>
+                    </div>
+
+                </div>
+
+                <span class="career-view-count">
+                    <%= profileCertifications.size() %>
+                </span>
+            </div>
+
+            <% if (profileCertifications.isEmpty()) { %>
+
+                <div class="career-view-empty">
+                    No certifications added yet.
+                </div>
+
+            <% } else { %>
+
+                <% for (Map<String, Object> item : profileCertifications) { %>
+
+                    <article class="career-view-record">
+
+                        <h4>
+                            <%= careerEsc(item.get("title")) %>
+                        </h4>
+
+                        <% if (careerHasText(item.get("organization"))) { %>
+
+                            <p>
+                                <i class="bi bi-building"></i>
+                                <%= careerEsc(item.get("organization")) %>
+                            </p>
+
+                        <% } %>
+
+                        <% if (item.get("startDate") != null) { %>
+
+                            <p>
+                                <i class="bi bi-calendar-check"></i>
+                                Issued:
+                                <%= careerEsc(item.get("startDate")) %>
+                            </p>
+
+                        <% } %>
+
+                        <% if (item.get("endDate") != null) { %>
+
+                            <p>
+                                Expires:
+                                <%= careerEsc(item.get("endDate")) %>
+                            </p>
+
+                        <% } %>
+
+                        <% if (careerHasText(item.get("description"))) { %>
+
+                            <p class="career-view-description">
+                                <%= careerEsc(item.get("description")) %>
+                            </p>
+
+                        <% } %>
+
+                        <div class="career-view-actions">
+                            <a class="career-view-action"
+                               href="${pageContext.request.contextPath}/user/detailsForm?editCertification=<%= careerEsc(item.get("achievementId")) %>#certifications">
+                                <i class="bi bi-pencil"></i> Edit
+                            </a>
+                            <form action="${pageContext.request.contextPath}/user/detailsForm" method="post"
+                                  onsubmit="return confirm('Delete this certification? This cannot be undone.');">
+                                <input type="hidden" name="action" value="deleteCertification">
+                                <input type="hidden" name="achievementId" value="<%= careerEsc(item.get("achievementId")) %>">
+                                <button type="submit" class="career-view-action career-view-action-delete">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </form>
+                        </div>
+
+                    </article>
+
+                <% } %>
+
+            <% } %>
+
+        </section>
+
+
+        <!-- EXPERIENCE -->
+        <section class="dashboard-panel career-view-card
+                        career-view-experience">
+
+            <div class="career-view-category-header">
+                <div class="career-view-category-title">
+
+                    <span class="career-view-icon">
+                        <i class="bi bi-briefcase"></i>
+                    </span>
+
+                    <div>
+                        <h3>Experience</h3>
+                        <p>Internships and work experience</p>
+                    </div>
+
+                </div>
+
+                <span class="career-view-count">
+                    <%= profileExperiences.size() %>
+                </span>
+            </div>
+
+            <% if (profileExperiences.isEmpty()) { %>
+
+                <div class="career-view-empty">
+                    No experience added yet.
+                </div>
+
+            <% } else { %>
+
+                <% for (Map<String, Object> item : profileExperiences) { %>
+
+                    <article class="career-view-record">
+
+                        <h4>
+                            <%= careerEsc(item.get("title")) %>
+                        </h4>
+
+                        <% if (careerHasText(item.get("organization"))) { %>
+
+                            <p>
+                                <i class="bi bi-building"></i>
+                                <%= careerEsc(item.get("organization")) %>
+                            </p>
+
+                        <% } %>
+
+                        <% if (item.get("startDate") != null) { %>
+
+                            <p>
+                                <i class="bi bi-calendar-range"></i>
+
+                                <%= careerEsc(item.get("startDate")) %>
+
+                                <% if (item.get("endDate") != null) { %>
+                                    —
+                                    <%= careerEsc(item.get("endDate")) %>
+                                <% } %>
+                            </p>
+
+                        <% } %>
+
+                        <% if (careerHasText(item.get("description"))) { %>
+
+                            <p class="career-view-description">
+                                <%= careerEsc(item.get("description")) %>
+                            </p>
+
+                        <% } %>
+
+                        <div class="career-view-actions">
+                            <a class="career-view-action"
+                               href="${pageContext.request.contextPath}/user/detailsForm?editExperience=<%= careerEsc(item.get("achievementId")) %>#experience">
+                                <i class="bi bi-pencil"></i> Edit
+                            </a>
+                            <form action="${pageContext.request.contextPath}/user/detailsForm" method="post"
+                                  onsubmit="return confirm('Delete this experience record? This cannot be undone.');">
+                                <input type="hidden" name="action" value="deleteExperience">
+                                <input type="hidden" name="achievementId" value="<%= careerEsc(item.get("achievementId")) %>">
+                                <button type="submit" class="career-view-action career-view-action-delete">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </form>
+                        </div>
+
+                    </article>
+
+                <% } %>
+
+            <% } %>
+
+        </section>
+
+    </div>
+
+</div>

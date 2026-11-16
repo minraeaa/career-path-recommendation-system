@@ -1,0 +1,23 @@
+
+# Maven build output
+target/
+
+# Java compiled files
+*.class
+
+# IDE files
+.idea/
+.settings/
+.classpath
+.project
+
+# Logs
+*.log
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# VS Code and local Tomcat files
+.vscode/

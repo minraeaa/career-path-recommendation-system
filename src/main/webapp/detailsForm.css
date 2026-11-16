@@ -1,0 +1,510 @@
+/* CPRS Details Form standalone CSS */
+.details-intro {
+    margin-bottom: 24px;
+    padding: 25px 28px;
+    border: 1px solid rgba(255,255,255,.85);
+    border-radius: 21px;
+    background: linear-gradient(110deg, rgba(184,168,242,.34), rgba(237,185,222,.26), rgba(255,255,255,.66));
+    box-shadow: 0 9px 25px rgba(52,45,100,.06);
+}
+
+.details-intro h2 {
+    margin: 0 0 8px;
+    color: #342D64;
+    font-size: 19px;
+}
+
+.details-intro p {
+    margin: 0;
+    color: #6D6582;
+    font-size: 13px;
+    line-height: 1.75;
+}
+
+/* Tab navigation and content. */
+
+/* ==========================================
+   DETAILS FORM - FOLDER STYLE TABS
+========================================== */
+
+.details-tabs {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: nowrap;
+    gap: 5px;
+
+    margin-bottom: 0;
+    padding-left: 15px;
+
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+/* Individual folder tab */
+.details-tab {
+    position: relative;
+
+    padding: 15px 23px;
+    min-height: 52px;
+
+    border: 1px solid #DDD3EE;
+    border-bottom: none;
+
+    border-radius: 13px 13px 0 0;
+
+    background: #EEEAFD;
+    color: #746EB5;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+
+    white-space: nowrap;
+    cursor: pointer;
+
+    transition: background 0.2s ease;
+}
+
+/* Hover */
+.details-tab:hover {
+    background: #E3DDF8;
+}
+
+/* Selected folder tab */
+.details-tab.active {
+    background: #EDB9DE;
+    color: #342D64;
+
+    border-color: #E2A7CF;
+
+    z-index: 2;
+}
+
+/* ==========================================
+   CONTENT PANEL BELOW TABS
+========================================== */
+
+.details-tab-content {
+    background: #FFFFFF;
+
+    border: 1px solid #E7E3F0;
+    border-radius: 18px;
+
+    padding: 25px;
+
+    box-shadow:
+        0 10px 28px rgba(52, 45, 100, 0.06);
+}
+
+/* Connect tabs visually to the content */
+.details-tab-content {
+    border-top-left-radius: 0;
+}
+
+/* Keep existing tab switching */
+.details-section {
+    display: none;
+}
+
+.details-section.active {
+    display: block;
+}
+
+/* Avoid nested cards appearing too heavy */
+.details-tab-content .details-card {
+    background: #FFFFFF;
+    box-shadow: none;
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+    .details-tabs {
+        padding-left: 5px;
+    }
+
+    .details-tab {
+        padding: 12px 15px;
+        font-size: 12px;
+    }
+
+    .details-tab-content {
+        padding: 15px;
+    }
+}
+
+.details-card {
+    margin-bottom: 20px;
+    padding: 25px;
+    border: 1px solid rgba(255,255,255,.87);
+    border-radius: 21px;
+    background: rgba(255,255,255,.75);
+    box-shadow: 0 9px 25px rgba(52,45,100,.07);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+.details-card-title {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 21px;
+}
+
+.details-card-title > i {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 13px;
+    background: #EEEAFD;
+    color: #746EB5;
+    font-size: 21px;
+}
+
+.details-card-title h3 {
+    margin: 0;
+    color: #342D64;
+    font-size: 17px;
+}
+
+.details-card-title p {
+    margin: 4px 0 0;
+    color: #807992;
+    font-size: 12px;
+}
+
+/* Fields.  Scoped selectors prevent style.css auth input rules leaking in. */
+.details-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 16px;
+}
+
+.details-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.details-field.full { grid-column: 1 / -1; }
+
+.details-layout .details-field label {
+    display: block;
+    margin: 0;
+    color: #514A66;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.details-layout .details-field-hint {
+    color: #807992;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.details-layout .details-field input,
+.details-layout .details-field textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid #DDD6EA;
+    border-radius: 11px;
+    background: rgba(255,255,255,.8);
+    color: #342D64;
+    font: 400 13px 'Poppins', sans-serif;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.details-layout .details-field input::placeholder,
+.details-layout .details-field textarea::placeholder { color: #A39BAE; }
+
+.details-layout .details-field input:focus,
+.details-layout .details-field textarea:focus {
+    border-color: #948AF3;
+    box-shadow: 0 0 0 3px rgba(148,138,243,.13);
+}
+
+.details-layout .details-field textarea { min-height: 105px; resize: vertical; }
+
+.details-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: auto;
+    min-height: 43px;
+    margin-top: 20px;
+    padding: 11px 21px;
+    border: 0;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #948AF3, #746EB5);
+    color: #FFFFFF;
+    font: 600 13px 'Poppins', sans-serif;
+    box-shadow: 0 7px 18px rgba(116,110,181,.2);
+    cursor: pointer;
+}
+
+.details-submit:hover { background: linear-gradient(135deg, #8278E3, #675EA8); }
+
+/* Saved records and messages. */
+.details-saved-item {
+    padding: 16px 18px;
+    margin-top: 11px;
+    border: 1px solid #EAE4F1;
+    border-radius: 13px;
+    background: rgba(250,247,255,.82);
+    overflow-wrap: anywhere;
+}
+
+.details-saved-item strong { color: #342D64; font-size: 14px; }
+
+.details-saved-item p {
+    margin: 7px 0 0;
+    color: #706982;
+    font-size: 12px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+
+.details-item-actions,
+.details-tag-entry {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.details-item-actions {
+    margin-top: 12px;
+}
+
+.details-item-actions form,
+.details-tag-entry form {
+    margin: 0;
+}
+
+.details-layout .details-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 32px;
+    padding: 6px 10px;
+    border: 1px solid #DDD6EA;
+    border-radius: 9px;
+    background: #FFFFFF;
+    color: #675CB6;
+    font: 500 12px 'Poppins', sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.details-layout .details-action:hover {
+    background: #F3EFFD;
+}
+
+.details-layout .details-action-delete {
+    color: #A84E57;
+}
+
+.details-layout .details-action-delete:hover {
+    background: #FFF0F3;
+}
+
+.details-inline-edit {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #EAE4F1;
+}
+
+.details-tag-entry {
+    border: 1px solid #DDD3F7;
+    border-radius: 99px;
+    padding: 4px 5px 4px 10px;
+    background: #FFFFFF;
+}
+
+.details-tag-entry .details-tag {
+    padding: 5px 8px;
+    border: 0;
+}
+
+.details-tag-edit {
+    flex-basis: 100%;
+    padding: 12px;
+    border: 1px solid #EAE4F1;
+    border-radius: 12px;
+    background: #FFFFFF;
+}
+
+.details-skill-chips {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 4px 0 22px;
+}
+
+.details-skill-chips > form {
+    margin: 0;
+}
+
+.details-layout .details-skill-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid #BBB9B9;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: #4F4F4F;
+    font: 500 13px 'Poppins', sans-serif;
+    line-height: 1.25;
+}
+
+.details-layout button.details-skill-chip {
+    cursor: pointer;
+    transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+
+.details-layout button.details-skill-chip:hover {
+    border-color: #746EB5;
+    background: #F7F5FF;
+    transform: translateY(-1px);
+}
+
+.details-layout .details-skill-chip.selected {
+    border-color: #087F5B;
+    background: #087F5B;
+    color: #FFFFFF;
+}
+
+.details-layout .details-skill-chip.selected form {
+    margin: 0 0 0 2px;
+}
+
+.details-layout .details-skill-chip.selected button {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #FFFFFF;
+    cursor: pointer;
+}
+
+.details-layout .details-skill-chip.selected button:hover {
+    background: rgba(255, 255, 255, .2);
+}
+
+.details-custom-skill-form {
+    max-width: 560px;
+    padding-top: 17px;
+    border-top: 1px solid #EAE4F1;
+}
+
+.details-custom-skill-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #514A66;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.details-custom-skill-control {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.details-layout .details-custom-skill-control input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #DDD6EA;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #342D64;
+    font: 400 12px 'Poppins', sans-serif;
+}
+
+.details-layout .details-custom-skill-control button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 9px 14px;
+    border: 1px solid #8176D5;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #675CB6;
+    font: 600 12px 'Poppins', sans-serif;
+    cursor: pointer;
+}
+
+.details-layout .details-custom-skill-control button:hover {
+    background: #F3EFFD;
+}
+
+.details-tags { display: flex; flex-wrap: wrap; gap: 9px; }
+
+.details-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 14px;
+    border: 1px solid #DDD3F7;
+    border-radius: 99px;
+    background: #EEEAFD;
+    color: #675CB6;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.details-empty {
+    padding: 25px;
+    border: 1px dashed #DCCFF0;
+    border-radius: 13px;
+    background: rgba(250,247,255,.66);
+    color: #857D98;
+    text-align: center;
+    font-size: 13px;
+}
+
+.details-alert {
+    margin-bottom: 20px;
+    padding: 13px 17px;
+    border: 1px solid #C9E9D9;
+    border-radius: 12px;
+    background: #EAF8EF;
+    color: #31754E;
+    font-size: 13px;
+}
+
+.details-alert.error {
+    border-color: #F4CFD6;
+    background: #FFF0F3;
+    color: #A84E57;
+}
+
+
+/* Details Form content ONLY. Sidebar, header and page layout are
+   inherited directly from the existing dashboard style.css. */
+.details-layout { --details-purple: #948AF3; }
+.details-layout .details-tabs { gap: 10px; }
+.details-layout .details-tab {
+  border: 0; border-radius: 12px; min-height: 54px; padding: 11px 20px;
+  background: #FFFFFF;  color: #342D64;
+  font: 600 14px 'Poppins', sans-serif; box-shadow: none;
+}
+.details-layout .details-tab:hover { background: #FFFFFF; }
+.details-layout .details-tab.active { background: #FFFFFF; color: #342D64; border: 0; box-shadow: 0 5px 14px rgba(237,185,222,.28); }
+
+@media (max-width: 600px) {
+ .details-form-grid { grid-template-columns: 1fr; }
+ .details-card { padding: 18px; }
+ .details-intro { padding: 18px; }
+ .details-layout .details-tab { min-height: 44px; padding: 10px 13px; }
+}

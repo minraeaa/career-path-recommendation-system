@@ -1,0 +1,50 @@
+<aside class="student-sidebar" aria-label="Student navigation">
+    <div>
+        <div class="dashboard-brand">
+            <div class="dashboard-logo">
+                <i class="bi bi-stars"></i>
+            </div>
+            <div><h2>Career Path</h2></div>
+        </div>
+        <p class="sidebar-label"><%= "graduate".equalsIgnoreCase(String.valueOf(session.getAttribute("userRole"))) ? "GRADUATE" : "STUDENT" %></p>
+        <nav class="dashboard-menu">
+            <a href="${pageContext.request.contextPath}/student/dashboard"
+               class="dashboard-menu-item${requestScope.activeStudentNav eq 'dashboard' ? ' active' : ''}"
+               <%= "dashboard".equals(request.getAttribute("activeStudentNav")) ? "aria-current=\"page\"" : "" %>>
+                <i class="bi bi-grid"></i> Dashboard
+            </a>
+            <a href="${pageContext.request.contextPath}/student/profile"
+               class="dashboard-menu-item${requestScope.activeStudentNav eq 'profile' ? ' active' : ''}"
+               <%= "profile".equals(request.getAttribute("activeStudentNav")) ? "aria-current=\"page\"" : "" %>>
+                <i class="bi bi-person"></i> My Profile
+            </a>
+            <a href="${pageContext.request.contextPath}/student/assessment"
+               class="dashboard-menu-item${requestScope.activeStudentNav eq 'assessment' ? ' active' : ''}"
+               <%= "assessment".equals(request.getAttribute("activeStudentNav")) ? "aria-current=\"page\"" : "" %>>
+                <i class="bi bi-clipboard-check"></i> Skills Assessment
+            </a>
+            <a href="${pageContext.request.contextPath}/student/career-recommendations"
+               class="dashboard-menu-item${requestScope.activeStudentNav eq 'careers' ? ' active' : ''}"
+               <%= "careers".equals(request.getAttribute("activeStudentNav")) ? "aria-current=\"page\"" : "" %>>
+                <i class="bi bi-bullseye"></i> Career Recommendations
+            </a>
+            <a href="${pageContext.request.contextPath}/student/profile-analysis"
+               class="dashboard-menu-item${requestScope.activeStudentNav eq 'analysis' ? ' active' : ''}"
+               <%= "analysis".equals(request.getAttribute("activeStudentNav")) ? "aria-current=\"page\"" : "" %>>
+                <i class="bi bi-bar-chart"></i> Profile Analysis
+            </a>
+            <a href="${pageContext.request.contextPath}/student/learning-suggestion"
+               class="dashboard-menu-item${requestScope.activeStudentNav eq 'learning' ? ' active' : ''}"
+               <%= "learning".equals(request.getAttribute("activeStudentNav")) ? "aria-current=\"page\"" : "" %>>
+                <i class="bi bi-map"></i> Learning Suggestion
+            </a>
+        </nav>
+    </div>
+    <div class="sidebar-footer">
+        <a href="${pageContext.request.contextPath}/logout"
+           class="dashboard-menu-item"
+           onclick="return typeof confirmLogout !== 'function' || confirmLogout(event);">
+            <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+    </div>
+</aside>
