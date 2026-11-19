@@ -114,12 +114,18 @@ public final class CareerRuleScoringService {
                     match = (lsas - 1.0) / 4.0;
                     status = "SCORE_CONTRIBUTION";
                     break;
-                case "TECHNICAL_SKILL":
-                case "TOOL":
-                    boolean found = hasSkill(student.allSkills, rule.requirementName);
+                case "TECHNICAL_SKILL": {
+                    boolean found = hasSkill(student.technicalSkills, rule.requirementName);
                     match = found ? 1 : 0;
                     status = found ? "REPORTED" : "NOT_LISTED";
                     break;
+                }
+                case "TOOL": {
+                    boolean found = hasSkill(student.tools, rule.requirementName);
+                    match = found ? 1 : 0;
+                    status = found ? "REPORTED" : "NOT_LISTED";
+                    break;
+                }
                 default:
                     throw new IllegalStateException("Unsupported requirement type " + rule.requirementType);
             }
@@ -193,9 +199,13 @@ public final class CareerRuleScoringService {
                     String skillName = rs.getString("SKILL_NAME");
                     String skillType = rs.getString("SKILL_TYPE");
                     if (skillName == null || skillName.isBlank()) continue;
-                    data.allSkills.add(normalize(skillName));
-                    if ("TECHNICAL".equalsIgnoreCase(skillType)) data.technicalSkillCount++;
-                    if ("TOOL".equalsIgnoreCase(skillType)) data.toolCount++;
+                    if ("TECHNICAL".equalsIgnoreCase(skillType)) {
+                        data.technicalSkills.add(normalize(skillName));
+                        data.technicalSkillCount++;
+                    } else if ("TOOL".equalsIgnoreCase(skillType)) {
+                        data.tools.add(normalize(skillName));
+                        data.toolCount++;
+                    }
                 }
             }
         }
@@ -261,7 +271,10 @@ public final class CareerRuleScoringService {
         Double problemSolving;
         int technicalSkillCount;
         int toolCount;
-        final Set<String> allSkills = new HashSet<>();
+        // Keep technical skills and tools separate so a tool cannot satisfy
+        // a technical-skill requirement (or vice versa).
+        final Set<String> technicalSkills = new HashSet<>();
+        final Set<String> tools = new HashSet<>();
     }
 
     private static final class Rule {

@@ -390,7 +390,7 @@ public class StudentProfileController extends HttpServlet {
 
                 response.sendRedirect(
                     request.getContextPath()
-                        + "/student/login.jsp?registered=true"
+                        + "/login.jsp?registered=true"
                 );
 
             } catch (SQLException e) {

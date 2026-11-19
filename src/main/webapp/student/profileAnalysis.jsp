@@ -51,6 +51,23 @@
         .ia-chip.tool{background:#f0edff;color:#6d60ab;}
         .ia-item{padding:13px 2px;border-bottom:1px solid #f1eef6;display:flex;align-items:flex-start;justify-content:space-between;gap:15px;}
         .ia-item:last-child{border-bottom:none;}
+        /* Areas to Develop - 2 column layout */
+.ia-development-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 22px;
+}
+
+.ia-development-grid .ia-item {
+    min-width: 0;
+}
+
+/* Single column on small screens */
+@media (max-width: 600px) {
+    .ia-development-grid {
+        grid-template-columns: 1fr;
+    }
+}
         .ia-item strong{color:#4a426b;font-size:14px;}
         .ia-item small{display:block;margin-top:4px;color:#878096;}
         .ia-dot{color:#8575d2;margin-right:7px;}
@@ -270,13 +287,25 @@
                         <% if (notListed.isEmpty()) { %>
                             <p class="ia-muted">All assessed technical skills and tools for this career are listed in your profile.</p>
                         <% } else { %>
-                            <% for (RuleOutcome item : notListed) { %>
-                                <div class="ia-item">
-                                    <div><strong><i class="bi bi-plus-circle ia-dot"></i><%= escapeHtml(item.getRequirementName()) %></strong>
-                                        <small><%= "TOOL".equals(item.getRequirementType()) ? "Tool or technology" : "Technical skill" %></small></div>
-                                </div>
-                            <% } %>
-                        <% } %>
+    <div class="ia-development-grid">
+        <% for (RuleOutcome item : notListed) { %>
+            <div class="ia-item">
+                <div>
+                    <strong>
+                        <i class="bi bi-plus-circle ia-dot"></i>
+                        <%= escapeHtml(item.getRequirementName()) %>
+                    </strong>
+
+                    <small>
+                        <%= "TOOL".equals(item.getRequirementType())
+                            ? "Tool or technology"
+                            : "Technical skill" %>
+                    </small>
+                </div>
+            </div>
+        <% } %>
+    </div>
+<% } %>
                         <p class="ia-note">Not listed does not mean you lack the skill. This list is based on your self-reported details.</p>
                     </section>
                     <section class="ia-card">
