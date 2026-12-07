@@ -5,8 +5,8 @@ import java.time.LocalDateTime;
 public class CareerRecommendation {
 
     private long recommendationId;
-    private String recommendationBatchId;
-    private int userId;
+    private long runId;
+    private int accountId;
     private int careerId;
     private double suitabilityScore;
     private int ranking;
@@ -20,20 +20,20 @@ public class CareerRecommendation {
         this.recommendationId = recommendationId;
     }
 
-    public String getRecommendationBatchId() {
-        return recommendationBatchId;
+    public long getRunId() {
+        return runId;
     }
 
-    public void setRecommendationBatchId(String recommendationBatchId) {
-        this.recommendationBatchId = recommendationBatchId;
+    public void setRunId(long runId) {
+        this.runId = runId;
     }
 
-    public int getUserId() {
-        return userId;
+    public int getAccountId() {
+        return accountId;
     }
 
-    public void setUserId(int userId) {
-        this.userId = userId;
+    public void setAccountId(int accountId) {
+        this.accountId = accountId;
     }
 
     public int getCareerId() {

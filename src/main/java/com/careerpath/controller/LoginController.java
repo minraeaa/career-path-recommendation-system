@@ -67,8 +67,8 @@ public class LoginController extends HttpServlet {
             sql =
                 "SELECT u.USER_ID AS ACCOUNT_ID, " +
                 "u.FULL_NAME, u.EMAIL, u.PASSWORD " +
-                "FROM USER_ACCOUNT u " +
-                "JOIN STUDENT s ON s.USER_ID = u.USER_ID " +
+                "FROM STUDENT u " +
+                "JOIN ACTIVE_STUDENT s ON s.USER_ID = u.USER_ID " +
                 "WHERE LOWER(u.EMAIL) = LOWER(?)";
 
         } else {
@@ -76,7 +76,7 @@ public class LoginController extends HttpServlet {
             sql =
                 "SELECT u.USER_ID AS ACCOUNT_ID, " +
                 "u.FULL_NAME, u.EMAIL, u.PASSWORD " +
-                "FROM USER_ACCOUNT u " +
+                "FROM STUDENT u " +
                 "JOIN GRADUATE g ON g.USER_ID = u.USER_ID " +
                 "WHERE LOWER(u.EMAIL) = LOWER(?)";
         }
@@ -147,8 +147,8 @@ public class LoginController extends HttpServlet {
                     session.setAttribute("adminName", fullName);
                     session.setAttribute("adminEmail", userEmail);
 
-                    // Compatibility with admin controllers that require the userId session key.
-                    session.setAttribute("userId", accountId);
+                    // Compatibility with admin controllers that require the accountId session key.
+                    session.setAttribute("accountId", accountId);
 
                     response.sendRedirect(
                         request.getContextPath() + "/admin/dashboard"
@@ -156,17 +156,17 @@ public class LoginController extends HttpServlet {
 
                 } else {
 
-                    session.setAttribute("userId", accountId);
+                    session.setAttribute("accountId", accountId);
 
                     if (role.equals("student")) {
 
-                        session.setAttribute("studentId", accountId);
+                        session.setAttribute("studentAccountId", accountId);
                         session.setAttribute("studentName", fullName);
                         session.setAttribute("studentEmail", userEmail);
 
                     } else {
 
-                        session.setAttribute("graduateId", accountId);
+                        session.setAttribute("graduateAccountId", accountId);
                         session.setAttribute("graduateName", fullName);
                         session.setAttribute("graduateEmail", userEmail);
                     }

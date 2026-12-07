@@ -18,8 +18,8 @@ public class AcademicResultDAO {
     // GET ACADEMIC RESULTS BY USER
     // =====================================================
 
-    public List<AcademicResult> getResultsByUserId(
-            int userId) {
+    public List<AcademicResult> getResultsByAccountId(
+            int accountId) {
 
         List<AcademicResult> results =
                 new ArrayList<>();
@@ -44,7 +44,7 @@ public class AcademicResultDAO {
 
             statement.setInt(
                     1,
-                    userId
+                    accountId
             );
 
 
@@ -65,7 +65,7 @@ public class AcademicResultDAO {
                     );
 
 
-                    result.setUserId(
+                    result.setAccountId(
                             resultSet.getInt(
                                     "USER_ID"
                             )
@@ -136,7 +136,7 @@ public class AcademicResultDAO {
     // =====================================================
 
     public int countCompletedCourses(
-            int userId) {
+            int accountId) {
 
         String sql =
                 "SELECT COUNT(*) AS TOTAL " +
@@ -154,7 +154,7 @@ public class AcademicResultDAO {
 
             statement.setInt(
                     1,
-                    userId
+                    accountId
             );
 
 
@@ -185,7 +185,7 @@ public class AcademicResultDAO {
     // =====================================================
 
     public boolean replaceAcademicResults(
-            int userId,
+            int accountId,
             List<AcademicResult> results) {
 
         String deleteSql =
@@ -225,7 +225,7 @@ public class AcademicResultDAO {
 
                 deleteStatement.setInt(
                         1,
-                        userId
+                        accountId
                 );
 
 
@@ -249,7 +249,7 @@ public class AcademicResultDAO {
 
                     insertStatement.setInt(
                             1,
-                            userId
+                            accountId
                     );
 
 

@@ -1,295 +1,327 @@
-
 package com.careerpath.controller;
 
 import com.careerpath.dao.CareerDAO;
 import com.careerpath.dao.CareerRequirementDAO;
+import com.careerpath.dao.CareerRequirementRuleDAO;
+import com.careerpath.model.Career;
 import com.careerpath.model.CareerRequirement;
+import com.careerpath.model.CareerRequirementRule;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.*;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.SQLException;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+/** Admin maintenance for career requirements and their evaluation rules. */
 @WebServlet("/admin/career-requirements")
 public class ManageCareerController extends HttpServlet {
+    private static final long serialVersionUID = 1L;
 
     private final CareerDAO careerDAO = new CareerDAO();
-    private final CareerRequirementDAO requirementDAO =
-            new CareerRequirementDAO();
+    private final CareerRequirementDAO requirementDAO = new CareerRequirementDAO();
+    private final CareerRequirementRuleDAO ruleDAO = new CareerRequirementRuleDAO();
 
-    private static final Set<String> TYPES = Set.of(
-        "ACADEMIC", "PERSONAL", "TECHNICAL",
-        "TOOL", "CERTIFICATION"
-    );
+    private static final Set<String> REQUIREMENT_TYPES = Set.of(
+            "ACADEMIC", "PERSONAL_SKILL", "TECHNICAL_SKILL", "TOOL");
 
-    private HttpSession requireAdmin(
-            HttpServletRequest request,
-            HttpServletResponse response) throws IOException {
-
+    private HttpSession requireAdmin(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
         HttpSession session = request.getSession(false);
-
-        if (session == null ||
-                session.getAttribute("userId") == null) {
-            response.sendRedirect(
-                request.getContextPath() + "/login.jsp");
+        if (session == null || !(session.getAttribute("adminId") instanceof Number)
+                || !"admin".equalsIgnoreCase(String.valueOf(session.getAttribute("userRole")))) {
+            response.sendRedirect(request.getContextPath() + "/login.jsp");
             return null;
         }
-
-        String role = String.valueOf(
-            session.getAttribute("userRole"));
-
-        if (!"admin".equalsIgnoreCase(role)) {
-            response.sendError(403, "Admin access only.");
-            return null;
-        }
-
         return session;
     }
 
     private int parsePositiveId(String value) {
-        int id = Integer.parseInt(value);
-        if (id <= 0) {
+        try {
+            int id = Integer.parseInt(value);
+            if (id <= 0) throw new NumberFormatException();
+            return id;
+        } catch (NumberFormatException ex) {
             throw new IllegalArgumentException("Invalid ID.");
         }
-        return id;
     }
 
     @Override
-    protected void doGet(
-            HttpServletRequest request,
-            HttpServletResponse response)
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+        response.setHeader("Pragma", "no-cache");
+        response.setDateHeader("Expires", 0);
 
         HttpSession session = requireAdmin(request, response);
         if (session == null) return;
 
         try {
-            var careers = careerDAO.getAllCareers();
-
-            int careerId = careers.isEmpty()
-                ? 0 : careers.get(0).getCareerId();
-
+            List<Career> careers = careerDAO.getAllCareers();
+            int careerId = careers.isEmpty() ? 0 : careers.get(0).getCareerId();
             String selected = request.getParameter("careerId");
-            if (selected != null && !selected.isBlank()) {
-                careerId = parsePositiveId(selected);
-            }
+            if (selected != null && !selected.isBlank()) careerId = parsePositiveId(selected);
 
             boolean validCareer = false;
-            for (var career : careers) {
+            for (Career career : careers) {
                 if (career.getCareerId() == careerId) {
                     validCareer = true;
                     break;
                 }
             }
-
-            if (!careers.isEmpty() && !validCareer) {
-                response.sendError(400, "Invalid career.");
+            if (careerId != 0 && !validCareer) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid career.");
                 return;
             }
 
-            String token = (String)
-                session.getAttribute("requirementCsrfToken");
+            String csrfToken = (String) session.getAttribute("careerRequirementCsrfToken");
+            if (csrfToken == null) {
+                csrfToken = UUID.randomUUID().toString();
+                session.setAttribute("careerRequirementCsrfToken", csrfToken);
+            }
 
-            if (token == null) {
-                token = UUID.randomUUID().toString();
-                session.setAttribute(
-                    "requirementCsrfToken", token);
+            List<CareerRequirement> requirements = careerId == 0
+                    ? List.of() : requirementDAO.getByCareerId(careerId);
+            Map<Integer, CareerRequirementRule> rulesByRequirementId = new LinkedHashMap<>();
+            int activeRuleCount = 0;
+            for (CareerRequirement requirement : requirements) {
+                List<CareerRequirementRule> rules =
+                        ruleDAO.getByRequirementId(requirement.getRequirementId());
+                if (!rules.isEmpty()) {
+                    CareerRequirementRule rule = rules.get(0);
+                    rulesByRequirementId.put(requirement.getRequirementId(), rule);
+                    if (rule.isActive() && requirement.isActive()) activeRuleCount++;
+                }
+            }
+
+            int activeCount = 0;
+            for (CareerRequirement requirement : requirements) {
+                if (requirement.isActive()) activeCount++;
             }
 
             request.setAttribute("careers", careers);
             request.setAttribute("selectedCareerId", careerId);
-            request.setAttribute("csrfToken", token);
-            request.setAttribute(
-                "requirements",
-                careerId == 0
-                    ? java.util.Collections.emptyList()
-                    : requirementDAO.getByCareerId(careerId)
-            );
+            request.setAttribute("csrfToken", csrfToken);
+            request.setAttribute("requirements", requirements);
+            request.setAttribute("rulesByRequirementId", rulesByRequirementId);
+            request.setAttribute("activeRequirementCount", activeCount);
+            request.setAttribute("inactiveRequirementCount", requirements.size() - activeCount);
+            request.setAttribute("activeRuleCount", activeRuleCount);
+            request.setAttribute("adminName", session.getAttribute("adminName"));
 
-            String edit = request.getParameter("edit");
-            if (edit != null && !edit.isBlank()) {
-                CareerRequirement item =
-                    requirementDAO.getById(parsePositiveId(edit));
-
-                if (item == null || item.getCareerId() != careerId) {
-                    response.sendError(404, "Requirement not found.");
+            String editValue = request.getParameter("edit");
+            if (editValue != null && !editValue.isBlank()) {
+                int requirementId = parsePositiveId(editValue);
+                CareerRequirement editing = requirementDAO.getById(requirementId);
+                if (editing == null || editing.getCareerId() != careerId) {
+                    response.sendError(HttpServletResponse.SC_NOT_FOUND, "Requirement not found.");
                     return;
                 }
-                request.setAttribute("editRequirement", item);
+                request.setAttribute("editRequirement", editing);
+                List<CareerRequirementRule> editRules = ruleDAO.getByRequirementId(requirementId);
+                if (!editRules.isEmpty()) request.setAttribute("editRule", editRules.get(0));
             }
 
-            request.getRequestDispatcher(
-                "/admin/manageCareerRequirements.jsp"
-            ).forward(request, response);
-
-        } catch (IllegalArgumentException e) {
-
-            response.sendError(400, "Invalid request parameter.");
-
-        } catch (SQLException e) {
-            throw new ServletException(
-                "Unable to load career requirements.", e);
+            request.getRequestDispatcher("/admin/manageCareerRequirements.jsp")
+                    .forward(request, response);
+        } catch (IllegalArgumentException ex) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, ex.getMessage());
+        } catch (SQLException ex) {
+            getServletContext().log("Unable to load career requirements", ex);
+            throw new ServletException("Unable to load career requirements.", ex);
         }
     }
 
     @Override
-    protected void doPost(
-            HttpServletRequest request,
-            HttpServletResponse response)
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-
         HttpSession session = requireAdmin(request, response);
         if (session == null) return;
-
         request.setCharacterEncoding("UTF-8");
 
-        String expectedToken = (String)
-            session.getAttribute("requirementCsrfToken");
-
+        String expectedToken = (String) session.getAttribute("careerRequirementCsrfToken");
         String submittedToken = request.getParameter("csrfToken");
-
-        if (expectedToken == null ||
-            !expectedToken.equals(submittedToken)) {
-            response.sendError(403, "Invalid form token.");
+        if (expectedToken == null || !expectedToken.equals(submittedToken)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN,
+                    "Your form session has expired. Reload the page and try again.");
             return;
         }
 
         try {
-            int careerId = parsePositiveId(
-                request.getParameter("careerId"));
-
+            int careerId = parsePositiveId(request.getParameter("careerId"));
             if (!careerDAO.exists(careerId)) {
-                response.sendError(400, "Invalid career.");
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid career.");
                 return;
             }
 
             String action = request.getParameter("action");
-            boolean successful = false;
-
-            if ("delete".equals(action)) {
-                int requirementId = parsePositiveId(
-                    request.getParameter("requirementId"));
-
-                successful = requirementDAO.delete(
-                    requirementId, careerId);
-
-            } else if ("add".equals(action) ||
-                       "update".equals(action)) {
-
-                CareerRequirement r = new CareerRequirement();
-                r.setCareerId(careerId);
-
-                String type = request.getParameter("requirementType");
-                String name = request.getParameter("requirementName");
-                String description = request.getParameter("description");
-
-                if (type == null || !TYPES.contains(type)) {
-                    throw new IllegalArgumentException(
-                        "Choose a valid requirement type.");
-                }
-
-                if (name == null || name.isBlank() ||
-                    name.length() > 150) {
-                    throw new IllegalArgumentException(
-                        "Requirement name must be 1–150 characters.");
-                }
-
-                if (description != null &&
-                    description.length() > 500) {
-                    throw new IllegalArgumentException(
-                        "Description is too long.");
-                }
-
-                r.setRequirementType(type);
-                r.setRequirementName(name.trim());
-                r.setDescription(description);
-
-                String valueText =
-                    request.getParameter("requiredValue");
-
-                if (valueText != null && !valueText.isBlank()) {
-                    BigDecimal value =
-                        new BigDecimal(valueText.trim());
-
-                    if (value.scale() > 2 ||
-                        value.compareTo(BigDecimal.ZERO) < 0 ||
-                        value.compareTo(
-                            new BigDecimal("999.99")) > 0) {
-                        throw new IllegalArgumentException(
-                            "Invalid required value.");
-                    }
-
-                    if ("PERSONAL".equals(type) &&
-                        (value.compareTo(BigDecimal.ONE) < 0 ||
-                         value.compareTo(new BigDecimal("5")) > 0)) {
-                        throw new IllegalArgumentException(
-                            "Personal scores must be between 1 and 5.");
-                    }
-
-                    if ("ACADEMIC".equals(type) &&
-                        "CGPA".equalsIgnoreCase(name.trim()) &&
-                        value.compareTo(new BigDecimal("4")) > 0) {
-                        throw new IllegalArgumentException(
-                            "CGPA cannot exceed 4.00.");
-                    }
-
-                    r.setRequiredValue(value.doubleValue());
-                }
-
-                String weightText = request.getParameter("weight");
-                BigDecimal weight =
-                    new BigDecimal(weightText.trim());
-
-                if (weight.scale() > 2 ||
-                    weight.compareTo(BigDecimal.ZERO) < 0 ||
-                    weight.compareTo(BigDecimal.ONE) > 0) {
-                    throw new IllegalArgumentException(
-                        "Weight must be between 0 and 1.");
-                }
-
-                r.setWeight(weight.doubleValue());
-
+            if ("add".equals(action) || "update".equals(action)) {
+                CareerRequirement requirement = readRequirement(request, careerId);
+                // Validate the rule fields before inserting or updating the requirement.
+                CareerRequirementRule rule = buildRule(request, requirement);
                 if ("add".equals(action)) {
-                    requirementDAO.insert(r);
-                    successful = true;
-
+                    requirement.setRequirementId(requirementDAO.insert(requirement));
                 } else {
-                    int requirementId = parsePositiveId(
-                        request.getParameter("requirementId"));
-
-                    r.setRequirementId(requirementId);
-                    successful = requirementDAO.update(r);
+                    int requirementId = parsePositiveId(request.getParameter("requirementId"));
+                    CareerRequirement existing = requirementDAO.getById(requirementId);
+                    if (existing == null || existing.getCareerId() != careerId) {
+                        response.sendError(HttpServletResponse.SC_NOT_FOUND, "Requirement not found.");
+                        return;
+                    }
+                    requirement.setRequirementId(requirementId);
+                    if (!requirementDAO.update(requirement)) {
+                        response.sendError(HttpServletResponse.SC_NOT_FOUND, "Requirement not found.");
+                        return;
+                    }
                 }
-
+                rule.setRequirementId(requirement.getRequirementId());
+                ruleDAO.saveSingleRule(rule);
+            } else if ("activateRequirement".equals(action)
+                    || "deactivateRequirement".equals(action)) {
+                int requirementId = parsePositiveId(request.getParameter("requirementId"));
+                boolean active = "activateRequirement".equals(action);
+                if (!requirementDAO.setActive(requirementId, careerId, active)) {
+                    response.sendError(HttpServletResponse.SC_NOT_FOUND, "Requirement not found.");
+                    return;
+                }
+            } else if ("activateRule".equals(action) || "deactivateRule".equals(action)) {
+                int requirementId = parsePositiveId(request.getParameter("requirementId"));
+                long ruleId = Long.parseLong(request.getParameter("ruleId"));
+                if (ruleId <= 0) throw new IllegalArgumentException("Invalid rule ID.");
+                CareerRequirement parent = requirementDAO.getById(requirementId);
+                if (parent == null || parent.getCareerId() != careerId) {
+                    response.sendError(HttpServletResponse.SC_NOT_FOUND, "Requirement not found.");
+                    return;
+                }
+                boolean active = "activateRule".equals(action);
+                if (!ruleDAO.setActive(ruleId, requirementId, active)) {
+                    response.sendError(HttpServletResponse.SC_NOT_FOUND, "Rule not found.");
+                    return;
+                }
             } else {
-                response.sendError(400, "Invalid action.");
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid action.");
                 return;
             }
 
-            if (!successful) {
-                response.sendError(404, "Requirement not found.");
-                return;
-            }
+            response.sendRedirect(request.getContextPath()
+                    + "/admin/career-requirements?careerId=" + careerId + "&saved=1");
+        } catch (IllegalArgumentException ex) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, ex.getMessage());
+        } catch (SQLException ex) {
+            getServletContext().log("Unable to save career requirement", ex);
+            throw new ServletException("Unable to save career requirement and evaluation rule.", ex);
+        }
+    }
 
-            response.sendRedirect(
-                request.getContextPath() +
-                "/admin/career-requirements?careerId=" +
-                careerId + "&saved=1"
-            );
+    private CareerRequirement readRequirement(HttpServletRequest request, int careerId) {
+        String type = request.getParameter("requirementType");
+        String name = request.getParameter("requirementName");
+        String description = request.getParameter("description");
+        if (type == null || !REQUIREMENT_TYPES.contains(type)) {
+            throw new IllegalArgumentException("Choose a valid requirement category.");
+        }
+        if (name == null || name.isBlank() || name.trim().length() > 150) {
+            throw new IllegalArgumentException("Requirement name must contain 1 to 150 characters.");
+        }
+        if (description != null && description.length() > 500) {
+            throw new IllegalArgumentException("Description must not exceed 500 characters.");
+        }
 
-        } catch (IllegalArgumentException e) {
+        String cleanedName = name.trim();
+        if ("ACADEMIC".equals(type)) cleanedName = "Academic Performance (CGPA)";
+        if ("PERSONAL_SKILL".equals(type)) personalEvaluateType(cleanedName);
 
-            response.sendError(400,
-                "Invalid requirement input: " + e.getMessage());
+        CareerRequirement requirement = new CareerRequirement();
+        requirement.setCareerId(careerId);
+        requirement.setRequirementType(type);
+        requirement.setRequirementName(cleanedName);
+        requirement.setDescription(description == null || description.isBlank()
+                ? null : description.trim());
+        return requirement;
+    }
 
-        } catch (SQLException e) {
-            throw new ServletException(
-                "Unable to save career requirement.", e);
+    private CareerRequirementRule buildRule(HttpServletRequest request,
+                                             CareerRequirement requirement) {
+        CareerRequirementRule rule = new CareerRequirementRule();
+        rule.setRequirementId(requirement.getRequirementId());
+
+        switch (requirement.getRequirementType()) {
+            case "ACADEMIC":
+                rule.setEvaluateType("CGPA");
+                rule.setMatchMethod("NORMALIZED_RANGE");
+                rule.setMinValue(readDecimal(request.getParameter("minValue"), "0.00", "Minimum value"));
+                rule.setMaxValue(readDecimal(request.getParameter("maxValue"), "4.00", "Maximum value"));
+                validateRange(rule.getMinValue(), rule.getMaxValue(), BigDecimal.ZERO, new BigDecimal("4.00"));
+                break;
+            case "PERSONAL_SKILL":
+                rule.setEvaluateType(personalEvaluateType(requirement.getRequirementName()));
+                rule.setMatchMethod("NORMALIZED_RANGE");
+                rule.setMinValue(readDecimal(request.getParameter("minValue"), "1.00", "Minimum value"));
+                rule.setMaxValue(readDecimal(request.getParameter("maxValue"), "5.00", "Maximum value"));
+                validateRange(rule.getMinValue(), rule.getMaxValue(), BigDecimal.ONE, new BigDecimal("5.00"));
+                break;
+            case "TECHNICAL_SKILL":
+                rule.setEvaluateType("TECHNICAL_SKILL");
+                rule.setMatchMethod("BINARY_MATCH");
+                rule.setExpectedValue(readExpectedValue(request, requirement));
+                break;
+            case "TOOL":
+                rule.setEvaluateType("TOOL");
+                rule.setMatchMethod("BINARY_MATCH");
+                rule.setExpectedValue(readExpectedValue(request, requirement));
+                break;
+            default:
+                throw new IllegalArgumentException("Unsupported requirement category.");
+        }
+        return rule;
+    }
+
+    private String readExpectedValue(HttpServletRequest request, CareerRequirement requirement) {
+        String value = request.getParameter("expectedValue");
+        if (value == null || value.isBlank()) value = requirement.getRequirementName();
+        value = value.trim();
+        if (value.length() > 150) throw new IllegalArgumentException("Expected value is too long.");
+        return value;
+    }
+
+    private BigDecimal readDecimal(String value, String defaultValue, String label) {
+        try {
+            String actual = value == null || value.isBlank() ? defaultValue : value.trim();
+            return new BigDecimal(actual);
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException(label + " must be a valid number.");
+        }
+    }
+
+    private void validateRange(BigDecimal min, BigDecimal max, BigDecimal allowedMin,
+                               BigDecimal allowedMax) {
+        if (min.compareTo(max) >= 0) {
+            throw new IllegalArgumentException("Maximum value must be greater than minimum value.");
+        }
+        if (min.compareTo(allowedMin) < 0 || max.compareTo(allowedMax) > 0) {
+            throw new IllegalArgumentException("The selected range must stay between "
+                    + allowedMin + " and " + allowedMax + ".");
+        }
+    }
+
+    private String personalEvaluateType(String name) {
+        switch (name.trim().toLowerCase()) {
+            case "teamwork": return "TEAMWORK_SCORE";
+            case "problem solving": return "PROBLEM_SOLVE_SCORE";
+            case "interpersonal communication": return "INTERPERSONAL_SCORE";
+            default:
+                throw new IllegalArgumentException("Personal skill must be Teamwork, Problem Solving, "
+                        + "or Interpersonal Communication based on the current LSAS score fields.");
         }
     }
 }

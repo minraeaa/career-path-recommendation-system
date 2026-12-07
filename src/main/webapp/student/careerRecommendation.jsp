@@ -32,19 +32,7 @@
         if (n.contains("backend")) return "bi-database";
         if (n.contains("frontend")) return "bi-window";
         if (n.contains("mobile")) return "bi-phone";
-        if (n.contains("software engineer") || n.contains("software developer"))
-            return "bi-code-slash";
-        if (n.contains("system analyst")) return "bi-diagram-3";
-        if (n.contains("business analyst")) return "bi-briefcase";
-        if (n.contains("data analyst")) return "bi-bar-chart";
-        if (n.contains("data engineer")) return "bi-database-gear";
-        if (n.contains("machine learning") || n.contains("ai /"))
-            return "bi-cpu";
-        if (n.contains("network")) return "bi-hdd-network";
-        if (n.contains("cloud") || n.contains("devops")) return "bi-cloud";
-        if (n.contains("cybersecurity")) return "bi-shield-lock";
-        if (n.contains("qa") || n.contains("test engineer")) return "bi-bug";
-        if (n.contains("ui/ux")) return "bi-palette";
+        if (n.contains("software developer")) return "bi-code-slash";
 
         return "bi-laptop";
     }
@@ -441,7 +429,7 @@ boolean rankingReady = Boolean.TRUE.equals(
             <% } else { %>
 
                 <span class="rec-prototype-label">
-                    Prototype score
+                    Available score
                 </span>
 
             <% } %>

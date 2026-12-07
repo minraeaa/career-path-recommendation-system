@@ -13,8 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * READ-ONLY 5-career prototype. Uses CareerRuleScoringService.scoreCareer(),
- * which reads only SAMPLE_AHP_V1 tagged, 100%-weighted MySQL requirements.
+ * Ranks exactly the five supported recommendation careers.
  * Does not alter target-career selection. Completed ranking snapshots are
  * persisted by the career recommendation controller.
  * Ranking is shown only if ALL FIVE roles can be scored completely.
@@ -22,29 +21,36 @@ import java.util.Map;
 public final class CareerRankingService {
 
     private static final int EXPECTED_ROLE_COUNT = 5;
+    private static final List<String> EXPECTED_CAREERS = List.of(
+            "Software Developer", "Full Stack Developer", "Backend Developer",
+            "Frontend Developer", "Mobile Application Developer");
     private final CareerRuleScoringService scoringService = new CareerRuleScoringService();
 
-    public RankingResult rank(int userId, List<Career> sourceCareers) {
-        List<Career> allCareers = new ArrayList<>(sourceCareers);
+    public RankingResult rank(int accountId, List<Career> sourceCareers) {
+        List<Career> allCareers = new ArrayList<>();
         Map<Long, ScoreReport> reports = new LinkedHashMap<>();
         List<String> diagnostics = new ArrayList<>();
-        int recognisedRoles = 0;
+        java.util.Set<String> recognisedCareers = new java.util.HashSet<>();
 
-        for (Career career : allCareers) {
-            if (!isPrototypeCareer(career.getCareerName())) {
+        for (Career career : sourceCareers) {
+            if (!EXPECTED_CAREERS.contains(career.getCareerName())) {
                 continue;
             }
-            recognisedRoles++;
+            if (!recognisedCareers.add(career.getCareerName())) {
+                diagnostics.add("Duplicate career record: " + career.getCareerName());
+                continue;
+            }
+            allCareers.add(career);
             long id = career.getCareerId();
             try {
-                ScoreReport report = scoringService.scoreCareer(userId, id);
+                ScoreReport report = scoringService.scoreCareer(accountId, id);
                 reports.put(id, report);
             } catch (SQLException | IllegalStateException | IllegalArgumentException ex) {
                 diagnostics.add(career.getCareerName() + ": " + ex.getMessage());
             }
         }
 
-        boolean complete = recognisedRoles == EXPECTED_ROLE_COUNT
+        boolean complete = recognisedCareers.size() == EXPECTED_ROLE_COUNT
                 && reports.size() == EXPECTED_ROLE_COUNT
                 && reports.values().stream().allMatch(r -> r.isComplete()
                    && r.getSuitabilityPercent() != null
@@ -61,13 +67,13 @@ public final class CareerRankingService {
             for (int i = 0; i < sorted.size(); i++) {
                 ranks.put(sorted.get(i).getCareerId(), i + 1);
             }
-            // Keep unrelated careers available after the five ranked prototypes.
             allCareers.sort(Comparator.comparingInt((Career c) ->
                     ranks.getOrDefault((long) c.getCareerId(), Integer.MAX_VALUE)));
         }
-        if (recognisedRoles != EXPECTED_ROLE_COUNT) {
+        if (recognisedCareers.size() != EXPECTED_ROLE_COUNT) {
             diagnostics.add(String.format(Locale.US,
-                    "Expected five prototype career records; found %d. Check CAREER names.", recognisedRoles));
+                    "Expected the five supported career records; found %d. Check CAREER names.",
+                    recognisedCareers.size()));
         }
 
         return new RankingResult(
@@ -76,17 +82,6 @@ public final class CareerRankingService {
                 Collections.unmodifiableMap(ranks),
                 complete,
                 Collections.unmodifiableList(diagnostics));
-    }
-
-    private static boolean isPrototypeCareer(String name) {
-        if (name == null) return false;
-        String n = name.trim().toLowerCase(Locale.ROOT);
-        return n.equals("software developer")
-                || n.equals("software engineer / software developer")
-                || n.equals("full stack developer")
-                || n.equals("backend developer")
-                || n.equals("frontend developer")
-                || n.equals("mobile application developer");
     }
 
     public static final class RankingResult {

@@ -59,7 +59,7 @@ public class ForgotPasswordController extends HttpServlet {
             boolean userExists = false;
 
             String checkSql =
-                "SELECT USER_ID FROM USER_ACCOUNT "
+                "SELECT USER_ID FROM STUDENT "
                     + "WHERE LOWER(EMAIL) = ?";
 
             try (PreparedStatement ps = con.prepareStatement(checkSql)) {
@@ -80,7 +80,7 @@ public class ForgotPasswordController extends HttpServlet {
 
                 // 3. SAVE THE HASH WITH A 15-MINUTE EXPIRY
                 String updateSql =
-                    "UPDATE USER_ACCOUNT "
+                    "UPDATE STUDENT "
                         + "SET RESET_CODE_HASH = ?, "
                         + "RESET_CODE_EXPIRY = DATE_ADD(NOW(), INTERVAL 15 MINUTE) "
                         + "WHERE LOWER(EMAIL) = ?";
@@ -112,7 +112,7 @@ public class ForgotPasswordController extends HttpServlet {
 
                     // Invalidate the code because the email was not sent.
                     try (PreparedStatement ps = con.prepareStatement(
-                            "UPDATE USER_ACCOUNT "
+                            "UPDATE STUDENT "
                                 + "SET RESET_CODE_HASH = NULL, "
                                 + "RESET_CODE_EXPIRY = NULL "
                                 + "WHERE LOWER(EMAIL) = ?")) {

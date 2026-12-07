@@ -1,4 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="java.util.List,java.util.Map" %>
+<%@ page import="com.careerpath.model.SkillResult" %>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -91,11 +93,11 @@
 <p>
     ${student.programme}
     ·
-    Semester ${student.semester}
+    Semester ${activeStudent.semester}
 </p>
 
                     <span class="profile-status">
-                        Profile Complete
+                        ${profileComplete ? 'Profile Complete' : 'Profile Incomplete'}
                     </span>
 
                 </div>
@@ -183,7 +185,7 @@
                         <span>Current Semester</span>
 
                         <strong>
-                            Semester ${student.semester}
+                            Semester ${activeStudent.semester}
                         </strong>
 
                     </div>
@@ -228,14 +230,17 @@
 
 </div>
 
-
-                    <div class="academic-summary-box">
+<div class="academic-summary-box">
 
     <span>Completed Courses</span>
 
-    <h2>--</h2>
+    <h2>${completedCourses}</h2>
 
-    <p>Please upload transcript first</p>
+    <p>
+        ${completedCourses > 0
+            ? 'Courses recorded in your transcript'
+            : 'No completed courses recorded yet'}
+    </p>
 
 </div>
 
@@ -521,83 +526,58 @@
 
                 </div>
 
+                <%
+                    List<SkillResult> profileSkillResults =
+                            (List<SkillResult>) request.getAttribute("skillResults");
+                %>
 
                 <div class="profile-skills-list">
 
-                    <div class="profile-skill-item">
+                    <% if (profileSkillResults == null || profileSkillResults.isEmpty()) { %>
 
-                        <div>
-
-                            <span>Problem-solving</span>
-
-                            <strong>85%</strong>
-
+                        <div class="career-view-empty">
+                            No completed skills assessment available yet.
+                            Please complete your LSAS assessment.
                         </div>
 
-                        <div class="profile-skill-progress">
+                    <% } else { %>
 
-                            <div style="width:85%;"></div>
+                        <% for (SkillResult skill : profileSkillResults) {
 
-                        </div>
+                            double percentage = skill.getPercentageScore();
 
-                    </div>
+                            // Keep the progress bar within 0–100%.
+                            percentage = Math.max(0, Math.min(100, percentage));
 
+                        %>
 
-                    <div class="profile-skill-item">
+                            <div class="profile-skill-item">
 
-                        <div>
+                                <div>
 
-                            <span>Teamwork</span>
+                                    <span>
+                                        <%= skill.getSkillName() %>
+                                    </span>
 
-                            <strong>82%</strong>
+                                    <strong>
+                                        <%= Math.round(percentage) %>%
+                                    </strong>
 
-                        </div>
+                                </div>
 
-                        <div class="profile-skill-progress">
+                                <div class="profile-skill-progress">
 
-                            <div style="width:82%;"></div>
+                                   <div class="profile-skill-progress-fill"
+                                        data-percentage="<%= percentage %>">
+                                </div>
 
-                        </div>
+                                </div>
 
-                    </div>
+                            </div>
 
+                        <% } %>
 
-                    <div class="profile-skill-item">
-
-                        <div>
-
-                            <span>Communication</span>
-
-                            <strong>74%</strong>
-
-                        </div>
-
-                        <div class="profile-skill-progress">
-
-                            <div style="width:74%;"></div>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="profile-skill-item">
-
-                        <div>
-
-                            <span>Leadership</span>
-
-                            <strong>68%</strong>
-
-                        </div>
-
-                        <div class="profile-skill-progress">
-
-                            <div style="width:68%;"></div>
-
-                        </div>
-
-                    </div>
+                    <% } %>
 
                 </div>
 
@@ -793,42 +773,42 @@
                     required>
 
                     <option value="1"
-                        ${student.semester == 1 ? 'selected' : ''}>
+                        ${activeStudent.semester == 1 ? 'selected' : ''}>
                         Semester 1
                     </option>
 
                     <option value="2"
-                        ${student.semester == 2 ? 'selected' : ''}>
+                        ${activeStudent.semester == 2 ? 'selected' : ''}>
                         Semester 2
                     </option>
 
                     <option value="3"
-                        ${student.semester == 3 ? 'selected' : ''}>
+                        ${activeStudent.semester == 3 ? 'selected' : ''}>
                         Semester 3
                     </option>
 
                     <option value="4"
-                        ${student.semester == 4 ? 'selected' : ''}>
+                        ${activeStudent.semester == 4 ? 'selected' : ''}>
                         Semester 4
                     </option>
 
                     <option value="5"
-                        ${student.semester == 5 ? 'selected' : ''}>
+                        ${activeStudent.semester == 5 ? 'selected' : ''}>
                         Semester 5
                     </option>
 
                     <option value="6"
-                        ${student.semester == 6 ? 'selected' : ''}>
+                        ${activeStudent.semester == 6 ? 'selected' : ''}>
                         Semester 6
                     </option>
 
                     <option value="7"
-                        ${student.semester == 7 ? 'selected' : ''}>
+                        ${activeStudent.semester == 7 ? 'selected' : ''}>
                         Semester 7
                     </option>
 
                     <option value="8"
-                        ${student.semester == 8 ? 'selected' : ''}>
+                        ${activeStudent.semester == 8 ? 'selected' : ''}>
                         Semester 8
                     </option>
 
@@ -968,6 +948,24 @@ document.addEventListener("DOMContentLoaded", function () {
             panel.style.display = "none";
         }
     });
+
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    document.querySelectorAll(".profile-skill-progress-fill")
+        .forEach(function (bar) {
+
+            let percentage = parseFloat(
+                bar.getAttribute("data-percentage")
+            ) || 0;
+
+            percentage = Math.max(0, Math.min(100, percentage));
+
+            bar.style.width = percentage + "%";
+        });
 
 });
 </script>

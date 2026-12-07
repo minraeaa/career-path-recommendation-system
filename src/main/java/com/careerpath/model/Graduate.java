@@ -1,6 +1,6 @@
 package com.careerpath.model;
 
-public class Graduate extends User {
+public class Graduate extends Student {
 
     private Integer graduateYear;
 

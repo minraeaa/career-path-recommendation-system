@@ -2,11 +2,19 @@ package com.careerpath.controller;
 
 import com.careerpath.dao.AcademicDocumentDAO;
 import com.careerpath.dao.AcademicResultDAO;
+import com.careerpath.dao.ActiveStudentDAO;
+import com.careerpath.dao.AssessmentDAO;
+import com.careerpath.dao.CareerRecommendationDAO;
 import com.careerpath.dao.DetailsFormDAO;
+import com.careerpath.dao.GraduateDAO;
+import com.careerpath.dao.SkillResultDAO;
 import com.careerpath.dao.StudentDAO;
 
 import com.careerpath.model.AcademicDocument;
 import com.careerpath.model.AcademicResult;
+import com.careerpath.model.ActiveStudent;
+import com.careerpath.model.Graduate;
+import com.careerpath.model.SkillResult;
 import com.careerpath.model.Student;
 
 import com.careerpath.util.DBConnection;
@@ -19,6 +27,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.Year;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -29,123 +39,177 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-@WebServlet(urlPatterns = {"/student/profile", "/register"})
+@WebServlet(urlPatterns = {
+    "/student/profile",
+    "/student/updateProfile",
+    "/register"
+})
 public class StudentProfileController extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
 
-    // =====================================================
-    // LOAD STUDENT PROFILE
-    // URL: /student/profile
-    // METHOD: GET
-    // =====================================================
+    private final StudentDAO studentDAO = new StudentDAO();
+    private final ActiveStudentDAO activeStudentDAO = new ActiveStudentDAO();
+    private final GraduateDAO graduateDAO = new GraduateDAO();
 
+    // =====================================================
+    // GET: PROFILE PAGE OR REGISTRATION PAGE
+    // =====================================================
     @Override
     protected void doGet(
             HttpServletRequest request,
             HttpServletResponse response)
             throws ServletException, IOException {
 
-        // A GET request to /register opens the registration page.
         if ("/register".equals(request.getServletPath())) {
             request.getRequestDispatcher("/register.jsp")
                    .forward(request, response);
             return;
         }
 
-        // 1. CHECK SESSION
         HttpSession session = request.getSession(false);
 
-        if (session == null
-                || session.getAttribute("userId") == null) {
-
-            response.sendRedirect(
-                request.getContextPath() + "/student/login.jsp"
-            );
+        if (session == null || !(session.getAttribute("accountId") instanceof Number)) {
+            response.sendRedirect(request.getContextPath() + "/login.jsp");
             return;
         }
 
-        // 2. CHECK ROLE
-        String userRole =
-                (String) session.getAttribute("userRole");
-
-        if (!"student".equalsIgnoreCase(userRole)) {
-
-            response.sendError(
-                HttpServletResponse.SC_FORBIDDEN,
-                "Student access only."
-            );
+        String userRole = normalizeRole((String) session.getAttribute("userRole"));
+        if (!"student".equals(userRole) && !"graduate".equals(userRole)
+                && !"active_student".equals(userRole)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Student or graduate access only.");
             return;
         }
 
-        // 3. GET USER ID
-        int userId =
-                ((Number) session.getAttribute("userId"))
-                    .intValue();
+        int accountId = ((Number) session.getAttribute("accountId")).intValue();
 
-        // 4. LOAD STUDENT PROFILE
-        StudentDAO studentDAO = new StudentDAO();
-
-        Student student =
-                studentDAO.getStudentById(userId);
-
+        Student student = studentDAO.getStudentById(accountId);
         if (student == null) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND, "Profile not found.");
+            return;
+        }
 
+        // The child table determines which academic profile belongs to this account.
+        ActiveStudent activeStudent = activeStudentDAO.getByAccountId(accountId);
+        Graduate graduate = graduateDAO.getGraduateById(accountId);
+
+        boolean hasActiveRecord = activeStudent != null;
+        boolean hasGraduateRecord = graduate != null;
+
+        if (hasActiveRecord == hasGraduateRecord) {
+            // Both true means conflicting child records; both false means missing child record.
+            getServletContext().log(
+                "Invalid profile child records for USER_ID=" + accountId
+            );
             response.sendError(
                 HttpServletResponse.SC_NOT_FOUND,
-                "Student profile not found."
+                "The account must have exactly one active-student or graduate profile."
             );
             return;
         }
 
-        // 5. LOAD ACADEMIC DOCUMENTS
-        AcademicDocumentDAO documentDAO =
-                new AcademicDocumentDAO();
+        if (hasGraduateRecord && !"graduate".equals(userRole)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Graduate account role mismatch.");
+            return;
+        }
+
+        if (hasActiveRecord
+                && !("student".equals(userRole) || "active_student".equals(userRole))) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Active-student account role mismatch.");
+            return;
+        }
+
+        // Load documents.
+        AcademicDocumentDAO documentDAO = new AcademicDocumentDAO();
 
         AcademicDocument transcriptDocument =
-                documentDAO.getLatestDocumentByType(
-                    userId, "TRANSCRIPT"
-                );
+                documentDAO.getLatestDocumentByType(accountId, "TRANSCRIPT");
 
         AcademicDocument resumeDocument =
-                documentDAO.getLatestDocumentByType(
-                    userId, "RESUME"
-                );
+                documentDAO.getLatestDocumentByType(accountId, "RESUME");
 
-        // 6. LOAD ACADEMIC RESULTS
-        AcademicResultDAO academicResultDAO =
-                new AcademicResultDAO();
+        // Load academic results.
+        AcademicResultDAO academicResultDAO = new AcademicResultDAO();
 
         List<AcademicResult> academicResults =
-                academicResultDAO.getResultsByUserId(userId);
+                academicResultDAO.getResultsByAccountId(accountId);
 
         int completedCourses =
-                academicResultDAO.countCompletedCourses(userId);
+                academicResultDAO.countCompletedCourses(accountId);
 
-        // 7. LOAD DETAILS FORM INFORMATION
-        DetailsFormDAO detailsFormDAO =
-                new DetailsFormDAO();
+        
+// Load the latest completed LSAS assessment.
+AssessmentDAO assessmentDAO = new AssessmentDAO();
+SkillResultDAO skillResultDAO = new SkillResultDAO();
+
+Integer latestAssessmentId =
+        assessmentDAO.getLatestCompletedAssessmentId(accountId);
+
+List<SkillResult> skillResults = Collections.emptyList();
+
+if (latestAssessmentId != null) {
+    skillResults = skillResultDAO.getResultsByAssessmentId(
+            latestAssessmentId,
+            accountId
+    );
+}
+
+// Load the selected target career and its latest suitability score.
+CareerRecommendationDAO recommendationDAO =
+        new CareerRecommendationDAO();
+
+Map<String, Object> targetCareerSummary = null;
+
+Integer targetCareerId = student.getTargetCareerId();
+
+if (targetCareerId != null && targetCareerId > 0) {
+    try {
+    targetCareerSummary =
+        recommendationDAO.getLatestTargetCareerSummary(
+            accountId,
+            targetCareerId
+        );
+    } catch (SQLException ex) {
+    throw new ServletException(
+        "Unable to load target career suitability summary", ex);
+    }
+}
+
+// Determine whether the basic profile information is complete.
+boolean basicInformationComplete =
+        student.getFullName() != null
+        && !student.getFullName().trim().isEmpty()
+        && student.getEmail() != null
+        && !student.getEmail().trim().isEmpty()
+        && student.getProgramme() != null
+        && !student.getProgramme().trim().isEmpty();
+
+boolean academicInformationComplete = hasGraduateRecord
+        ? graduate.getGraduateYear() > 0
+        : activeStudent.getSemester() > 0;
+
+boolean profileComplete =
+        basicInformationComplete && academicInformationComplete;
+
+
+        // Load details form information.
+        DetailsFormDAO detailsFormDAO = new DetailsFormDAO();
 
         try {
-
             List<Map<String, Object>> projects =
-                    detailsFormDAO.getProjects(userId);
+                    detailsFormDAO.getProjects(accountId);
 
             List<Map<String, Object>> technicalSkills =
-                    detailsFormDAO.getSkills(userId, "TECHNICAL");
+                    detailsFormDAO.getSkills(accountId, "TECHNICAL");
 
             List<Map<String, Object>> tools =
-                    detailsFormDAO.getSkills(userId, "TOOL");
+                    detailsFormDAO.getSkills(accountId, "TOOL");
 
             List<Map<String, Object>> certifications =
-                    detailsFormDAO.getAchievements(
-                        userId, "CERTIFICATION"
-                    );
+                    detailsFormDAO.getAchievements(accountId, "CERTIFICATION");
 
             List<Map<String, Object>> experiences =
-                    detailsFormDAO.getAchievements(
-                        userId, "EXPERIENCE"
-                    );
+                    detailsFormDAO.getAchievements(accountId, "EXPERIENCE");
 
             request.setAttribute("projects", projects);
             request.setAttribute("technicalSkills", technicalSkills);
@@ -154,42 +218,42 @@ public class StudentProfileController extends HttpServlet {
             request.setAttribute("experiences", experiences);
 
         } catch (SQLException ex) {
-
-            throw new ServletException(
-                "Unable to load Details Form information",
-                ex
-            );
+            throw new ServletException("Unable to load Details Form information", ex);
         }
 
-        // 8. SEND PROFILE DATA TO JSP
         request.setAttribute("student", student);
+        request.setAttribute("activeStudent", activeStudent);
+        request.setAttribute("graduate", graduate);
+        request.setAttribute("profileType", hasGraduateRecord ? "GRADUATE" : "ACTIVE_STUDENT");
+
         request.setAttribute("transcriptDocument", transcriptDocument);
         request.setAttribute("resumeDocument", resumeDocument);
         request.setAttribute("academicResults", academicResults);
         request.setAttribute("completedCourses", completedCourses);
 
-        // 9. PREVENT CACHE
-        response.setHeader(
-            "Cache-Control",
-            "no-store, no-cache, must-revalidate, max-age=0"
-        );
+        request.setAttribute("skillResults", skillResults);
 
+        request.setAttribute("latestAssessmentId", latestAssessmentId);
+
+        request.setAttribute("targetCareerSummary", targetCareerSummary);
+
+        request.setAttribute("profileComplete", profileComplete);
+
+        response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
         response.setHeader("Pragma", "no-cache");
         response.setDateHeader("Expires", 0);
 
-        // 10. OPEN PROFILE PAGE
-        request.getRequestDispatcher(
-            "/student/profileStudent.jsp"
-        ).forward(request, response);
+        String profilePage = hasGraduateRecord
+        ? "/student/graduateProfile.jsp"
+        : "/student/profileStudent.jsp";
+
+request.getRequestDispatcher(profilePage)
+       .forward(request, response);
     }
 
-
     // =====================================================
-    // REGISTER STUDENT OR GRADUATE
-    // URL: /register
-    // METHOD: POST
+    // POST: REGISTRATION OR PROFILE UPDATE
     // =====================================================
-
     @Override
     protected void doPost(
             HttpServletRequest request,
@@ -198,232 +262,312 @@ public class StudentProfileController extends HttpServlet {
 
         request.setCharacterEncoding("UTF-8");
 
-        String status = request.getParameter("status");
-        String fullName = request.getParameter("fullName");
-        String matricNo = request.getParameter("studentId");
-        String semesterValue = request.getParameter("semester");
-        String email = request.getParameter("email");
-        String programme = request.getParameter("programme");
-        String password = request.getParameter("password");
-        String confirmPassword =
-                request.getParameter("confirmPassword");
+        if ("/register".equals(request.getServletPath())) {
+            handleRegistration(request, response);
+        } else if ("/student/updateProfile".equals(request.getServletPath())) {
+            handleProfileUpdate(request, response);
+        } else {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND);
+        }
+    }
 
-        // 1. BASIC VALIDATION
-        if (isBlank(status)
-                || isBlank(fullName)
-                || isBlank(matricNo)
-                || isBlank(email)
-                || isBlank(programme)
-                || isBlank(password)
-                || isBlank(confirmPassword)) {
+    // =====================================================
+    // UPDATE ACTIVE STUDENT OR GRADUATE PROFILE
+    // =====================================================
+    private void handleProfileUpdate(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
 
-            showRegistrationError(
-                request, response,
-                "Please fill in all required fields."
-            );
+        HttpSession session = request.getSession(false);
+
+        if (session == null || !(session.getAttribute("accountId") instanceof Number)) {
+            response.sendRedirect(request.getContextPath() + "/login.jsp");
             return;
         }
 
-        status = status.trim().toLowerCase();
+        String userRole = normalizeRole((String) session.getAttribute("userRole"));
+        if (!"student".equals(userRole) && !"graduate".equals(userRole)
+                && !"active_student".equals(userRole)) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Student or graduate access only.");
+            return;
+        }
 
-        if (!status.equals("student")
-                && !status.equals("graduate")) {
+        int accountId = ((Number) session.getAttribute("accountId")).intValue();
 
-            showRegistrationError(
-                request, response,
-                "Invalid account type."
+        String fullName = trimToNull(request.getParameter("fullName"));
+        String email = trimToNull(request.getParameter("email"));
+
+        if (fullName == null || email == null) {
+            redirectProfileError(request, response, "invalid");
+            return;
+        }
+
+        // Determine the account type from its actual child-table record.
+        boolean isActiveStudent = activeStudentDAO.isStudent(accountId);
+        boolean isGraduate = graduateDAO.isGraduate(accountId);
+
+        if (isActiveStudent == isGraduate) {
+            getServletContext().log(
+                "Invalid profile child records during update for USER_ID=" + accountId
             );
+            redirectProfileError(request, response, "profile");
+            return;
+        }
+
+        Integer semester = null;
+        Integer graduateYear = null;
+
+        if (isActiveStudent) {
+            if (!("student".equals(userRole) || "active_student".equals(userRole))) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Active-student account role mismatch.");
+                return;
+            }
+
+            String semesterValue = trimToNull(request.getParameter("semester"));
+            try {
+                semester = Integer.valueOf(semesterValue);
+            } catch (Exception ex) {
+                redirectProfileError(request, response, "semester");
+                return;
+            }
+
+            // Keep the same 1-12 range used by the registration controller.
+            if (semester < 1 || semester > 12) {
+                redirectProfileError(request, response, "semester");
+                return;
+            }
+
+        } else {
+            if (!"graduate".equals(userRole)) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Graduate account role mismatch.");
+                return;
+            }
+
+            String graduateYearValue = trimToNull(request.getParameter("graduateYear"));
+            try {
+                graduateYear = Integer.valueOf(graduateYearValue);
+            } catch (Exception ex) {
+                redirectProfileError(request, response, "graduateYear");
+                return;
+            }
+
+            int currentYear = Year.now().getValue();
+            if (graduateYear < 1900 || graduateYear > currentYear) {
+                redirectProfileError(request, response, "graduateYear");
+                return;
+            }
+        }
+
+        boolean updated = studentDAO.updateProfile(
+                accountId,
+                fullName,
+                email,
+                semester,
+                graduateYear,
+                isGraduate
+        );
+
+        if (!updated) {
+            redirectProfileError(request, response, "update");
+            return;
+        }
+
+        session.setAttribute("userName", fullName);
+        session.setAttribute("userEmail", email);
+
+        response.sendRedirect(
+            request.getContextPath() + "/student/profile?updated=true"
+        );
+    }
+
+    // =====================================================
+    // REGISTRATION
+    // =====================================================
+    private void handleRegistration(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        String status = trimToNull(request.getParameter("status"));
+        String fullName = trimToNull(request.getParameter("fullName"));
+        String matricNo = trimToNull(request.getParameter("matricNo"));
+        String semesterValue = trimToNull(request.getParameter("semester"));
+        String email = trimToNull(request.getParameter("email"));
+        String programme = trimToNull(request.getParameter("programme"));
+        String password = request.getParameter("password");
+        String confirmPassword = request.getParameter("confirmPassword");
+
+        if (status == null || fullName == null || email == null
+                || programme == null || isBlank(password) || isBlank(confirmPassword)) {
+            showRegistrationError(request, response, "Please fill in all required fields.");
+            return;
+        }
+
+        status = status.toLowerCase();
+
+        if (!"student".equals(status) && !"graduate".equals(status)) {
+            showRegistrationError(request, response, "Invalid account type.");
+            return;
+        }
+
+        if ("student".equals(status) && matricNo == null) {
+            showRegistrationError(request, response, "Please enter your matric number.");
             return;
         }
 
         if (!password.equals(confirmPassword)) {
-
-            showRegistrationError(
-                request, response,
-                "Passwords do not match."
-            );
+            showRegistrationError(request, response, "Passwords do not match.");
             return;
         }
 
         if (password.length() < 8
                 || password.getBytes(StandardCharsets.UTF_8).length > 72) {
-
             showRegistrationError(
                 request, response,
-                "Password must be at least 8 characters "
-                    + "and no more than 72 UTF-8 bytes."
+                "Password must be at least 8 characters and no more than 72 UTF-8 bytes."
             );
             return;
         }
 
-        // 2. VALIDATE SEMESTER FOR STUDENTS
         Integer semester = null;
 
-        if (status.equals("student")) {
-
+        if ("student".equals(status)) {
             try {
-                semester = Integer.parseInt(semesterValue);
+                semester = Integer.valueOf(semesterValue);
+            } catch (Exception ex) {
+                showRegistrationError(request, response, "Please select a valid semester.");
+                return;
+            }
 
-                if (semester < 1 || semester > 12) {
-                    throw new NumberFormatException();
-                }
-
-            } catch (NumberFormatException e) {
-
-                showRegistrationError(
-                    request, response,
-                    "Please select a valid semester."
-                );
+            if (semester < 1 || semester > 12) {
+                showRegistrationError(request, response, "Please select a valid semester.");
                 return;
             }
         }
 
-        // 3. SQL STATEMENTS
         String checkSql =
-            "SELECT USER_ID FROM USER_ACCOUNT "
-                + "WHERE LOWER(EMAIL) = LOWER(?) "
-                + "OR MATRIC_NO = ?";
+            "SELECT USER_ID FROM STUDENT "
+            + "WHERE LOWER(EMAIL) = LOWER(?) "
+            + "OR (? IS NOT NULL AND UPPER(MATRIC_NO) = UPPER(?))";
 
-        String insertUserSql =
-            "INSERT INTO USER_ACCOUNT "
-                + "(FULL_NAME, EMAIL, PASSWORD, PROGRAMME, MATRIC_NO) "
-                + "VALUES (?, ?, ?, ?, ?)";
+        // MATRIC_NO belongs to STUDENT in the supplied database structure.
+        String insertStudentAccountSql =
+            "INSERT INTO STUDENT "
+            + "(FULL_NAME, EMAIL, PASSWORD, PROGRAMME, MATRIC_NO) "
+            + "VALUES (?, ?, ?, ?, ?)";
 
-        String insertStudentSql =
-            "INSERT INTO STUDENT (USER_ID, SEMESTER) "
-                + "VALUES (?, ?)";
+        // ACTIVE_STUDENT contains only USER_ID and SEMESTER.
+        String insertActiveStudentSql =
+            "INSERT INTO ACTIVE_STUDENT (USER_ID, SEMESTER) VALUES (?, ?)";
 
         String insertGraduateSql =
-            "INSERT INTO GRADUATE (USER_ID, GRADUATE_YEAR) "
-                + "VALUES (?, NULL)";
+            "INSERT INTO GRADUATE (USER_ID, GRADUATE_YEAR) VALUES (?, NULL)";
 
-        // 4. HASH PASSWORD
-        String passwordHash =
-                BCrypt.hashpw(password, BCrypt.gensalt(12));
+        String passwordHash = BCrypt.hashpw(password, BCrypt.gensalt(12));
 
-        // 5. INSERT ACCOUNT USING A TRANSACTION
         try (Connection con = DBConnection.getConnection()) {
-
             con.setAutoCommit(false);
 
             try {
-
-                // CHECK FOR DUPLICATE EMAIL OR MATRIC NUMBER
-                try (PreparedStatement ps =
-                        con.prepareStatement(checkSql)) {
-
-                    ps.setString(1, email.trim());
-                    ps.setString(2, matricNo.trim());
+                try (PreparedStatement ps = con.prepareStatement(checkSql)) {
+                    ps.setString(1, email);
+                    ps.setString(2, "student".equals(status) ? matricNo : null);
+                    ps.setString(3, "student".equals(status) ? matricNo : null);
 
                     try (ResultSet rs = ps.executeQuery()) {
-
                         if (rs.next()) {
-
                             con.rollback();
-
                             showRegistrationError(
                                 request, response,
-                                "Email or matric number "
-                                    + "is already registered."
+                                "Email or matric number is already registered."
                             );
                             return;
                         }
                     }
                 }
 
-                // INSERT USER ACCOUNT
-                int userId;
+                int accountId;
 
-                try (PreparedStatement ps =
-                        con.prepareStatement(
-                            insertUserSql,
-                            Statement.RETURN_GENERATED_KEYS
-                        )) {
+                try (PreparedStatement ps = con.prepareStatement(
+                        insertStudentAccountSql,
+                        Statement.RETURN_GENERATED_KEYS)) {
 
-                    ps.setString(1, fullName.trim());
-                    ps.setString(2, email.trim());
+                    ps.setString(1, fullName);
+                    ps.setString(2, email);
                     ps.setString(3, passwordHash);
-                    ps.setString(4, programme.trim());
-                    ps.setString(5, matricNo.trim());
+                    ps.setString(4, programme);
+                    ps.setString(5, "student".equals(status) ? matricNo : null);
 
                     if (ps.executeUpdate() != 1) {
-                        throw new SQLException(
-                            "Unable to create user account."
-                        );
+                        throw new SQLException("Unable to create user account.");
                     }
 
                     try (ResultSet keys = ps.getGeneratedKeys()) {
-
                         if (!keys.next()) {
-                            throw new SQLException(
-                                "Generated user ID is missing."
-                            );
+                            throw new SQLException("Generated user ID is missing.");
                         }
-
-                        userId = keys.getInt(1);
+                        accountId = keys.getInt(1);
                     }
                 }
 
-                // INSERT STUDENT OR GRADUATE RECORD
-                if (status.equals("student")) {
-
-                    try (PreparedStatement ps =
-                            con.prepareStatement(insertStudentSql)) {
-
-                        ps.setInt(1, userId);
+                if ("student".equals(status)) {
+                    try (PreparedStatement ps = con.prepareStatement(insertActiveStudentSql)) {
+                        ps.setInt(1, accountId);
                         ps.setInt(2, semester);
                         ps.executeUpdate();
                     }
-
                 } else {
-
-                    try (PreparedStatement ps =
-                            con.prepareStatement(insertGraduateSql)) {
-
-                        ps.setInt(1, userId);
+                    try (PreparedStatement ps = con.prepareStatement(insertGraduateSql)) {
+                        ps.setInt(1, accountId);
                         ps.executeUpdate();
                     }
                 }
 
-                // SAVE BOTH RECORDS
                 con.commit();
 
                 response.sendRedirect(
-                    request.getContextPath()
-                        + "/login.jsp?registered=true"
+                    request.getContextPath() + "/login.jsp?registered=true"
                 );
 
-            } catch (SQLException e) {
-
+            } catch (SQLException ex) {
                 try {
                     con.rollback();
                 } catch (SQLException rollbackException) {
-                    e.addSuppressed(rollbackException);
+                    ex.addSuppressed(rollbackException);
                 }
-
-                throw e;
+                throw ex;
             }
 
-        } catch (SQLException e) {
-
-            getServletContext().log(
-                "Registration database error", e
-            );
-
-            showRegistrationError(
-                request, response,
-                "Unable to register. Please try again."
-            );
+        } catch (SQLException ex) {
+            getServletContext().log("Registration database error", ex);
+            showRegistrationError(request, response, "Unable to register. Please try again.");
         }
     }
 
+    // =====================================================
+    // HELPERS
+    // =====================================================
+    private String normalizeRole(String role) {
+        return role == null ? "" : role.trim().toLowerCase().replace('-', '_').replace(' ', '_');
+    }
 
-    // =====================================================
-    // HELPER METHODS
-    // =====================================================
+    private String trimToNull(String value) {
+        return value == null || value.trim().isEmpty() ? null : value.trim();
+    }
 
     private boolean isBlank(String value) {
-        return value == null || value.isBlank();
+        return value == null || value.trim().isEmpty();
+    }
+
+    private void redirectProfileError(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            String error)
+            throws IOException {
+        response.sendRedirect(
+            request.getContextPath() + "/student/profile?error=" + error
+        );
     }
 
     private void showRegistrationError(
@@ -431,10 +575,7 @@ public class StudentProfileController extends HttpServlet {
             HttpServletResponse response,
             String message)
             throws ServletException, IOException {
-
         request.setAttribute("errorMessage", message);
-
-        request.getRequestDispatcher("/register.jsp")
-               .forward(request, response);
+        request.getRequestDispatcher("/register.jsp").forward(request, response);
     }
 }

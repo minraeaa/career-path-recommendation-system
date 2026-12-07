@@ -44,40 +44,28 @@ public class CareerRecommendationController extends HttpServlet {
     // =====================================================
     // CHECK STUDENT LOGIN
     // =====================================================
+       
+private HttpSession requireStudent(
+        HttpServletRequest request,
+        HttpServletResponse response) throws IOException {
 
-    private HttpSession requireStudent(
-            HttpServletRequest request,
-            HttpServletResponse response) throws IOException {
+    HttpSession session = request.getSession(false);
 
-        HttpSession session = request.getSession(false);
-
-        if (session == null
-                || session.getAttribute("userId") == null) {
-
-            response.sendRedirect(
-                request.getContextPath() + "/student/login.jsp"
-            );
-
-            return null;
-        }
-
-        String role = String.valueOf(
-            session.getAttribute("userRole")
-        );
-
-        if (!"student".equalsIgnoreCase(role)) {
-
-            response.sendError(
-                HttpServletResponse.SC_FORBIDDEN,
-                "Student access only."
-            );
-
-            return null;
-        }
-
-        return session;
+    if (session == null || session.getAttribute("accountId") == null) {
+        response.sendRedirect(request.getContextPath() + "/login.jsp");
+        return null;
     }
 
+    String userRole = (String) session.getAttribute("userRole");
+
+    if (!"student".equalsIgnoreCase(userRole)
+            && !"graduate".equalsIgnoreCase(userRole)) {
+        response.sendError(HttpServletResponse.SC_FORBIDDEN);
+        return null;
+    }
+
+    return session;
+}
 
     // =====================================================
     // LOAD SOFTWARE DEVELOPER SCORE
@@ -87,18 +75,18 @@ public class CareerRecommendationController extends HttpServlet {
             HttpServletRequest request,
             HttpSession session) {
 
-        Object userIdObject = session.getAttribute("userId");
+        Object accountIdObject = session.getAttribute("accountId");
 
-        if (!(userIdObject instanceof Number)) {
+        if (!(accountIdObject instanceof Number)) {
             return;
         }
 
-        int userId = ((Number) userIdObject).intValue();
+        int accountId = ((Number) accountIdObject).intValue();
 
         try {
 
             ScoreReport report =
-                scoringService.scoreSoftwareDeveloper(userId);
+                scoringService.scoreSoftwareDeveloper(accountId);
 
             request.setAttribute(
                 "softwareDeveloperScore",
@@ -134,20 +122,20 @@ public class CareerRecommendationController extends HttpServlet {
             return;
         }
 
-        Object userIdObject = session.getAttribute("userId");
+        Object accountIdObject = session.getAttribute("accountId");
 
-        if (!(userIdObject instanceof Number)) {
+        if (!(accountIdObject instanceof Number)) {
             response.sendRedirect(
                 request.getContextPath() + "/student/login.jsp"
             );
             return;
         }
 
-        int userId = ((Number) userIdObject).intValue();
+        int accountId = ((Number) accountIdObject).intValue();
 
         StudentDAO studentDAO = new StudentDAO();
 
-        Student student = studentDAO.getStudentById(userId);
+        Student student = studentDAO.getStudentById(accountId);
 
         if (student == null) {
 
@@ -184,7 +172,7 @@ public class CareerRecommendationController extends HttpServlet {
 
             // Calculate career scores and ranking.
             CareerRankingService.RankingResult ranking =
-                rankingService.rank(userId, careers);
+                rankingService.rank(accountId, careers);
 
             // Save a historical snapshot when ranking is ready.
             if (ranking.isRankingReady()) {
@@ -228,7 +216,7 @@ public class CareerRecommendationController extends HttpServlet {
                     // DAO creates recommendation_run first,
                     // then saves all recommendations with its RUN_ID.
                     long runId = recommendationDAO.saveSnapshot(
-                        userId,
+                        accountId,
                         recommendations
                     );
 

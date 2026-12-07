@@ -29,7 +29,7 @@ public class DetailsFormDAO {
     // =========================================
 
     public boolean addSkill(
-            int userId,
+            int accountId,
             String skillName,
             String skillType) throws SQLException {
 
@@ -45,7 +45,7 @@ public class DetailsFormDAO {
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
-            ps.setInt(1, userId);
+            ps.setInt(1, accountId);
             ps.setString(2, skillName);
             ps.setString(3, skillType);
 
@@ -54,7 +54,7 @@ public class DetailsFormDAO {
     }
 
     public boolean updateSkill(
-            int userId,
+            int accountId,
             int skillId,
             String skillName,
             String skillType) throws SQLException {
@@ -71,7 +71,7 @@ public class DetailsFormDAO {
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, skillName);
-            ps.setInt(2, userId);
+            ps.setInt(2, accountId);
             ps.setInt(3, skillId);
             ps.setString(4, skillType);
 
@@ -80,7 +80,7 @@ public class DetailsFormDAO {
     }
 
     public boolean deleteSkill(
-            int userId,
+            int accountId,
             int skillId,
             String skillType) throws SQLException {
 
@@ -95,7 +95,7 @@ public class DetailsFormDAO {
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
-            ps.setInt(1, userId);
+            ps.setInt(1, accountId);
             ps.setInt(2, skillId);
             ps.setString(3, skillType);
 
@@ -108,7 +108,7 @@ public class DetailsFormDAO {
     // =========================================
 
     public List<Map<String, Object>> getSkills(
-            int userId, String skillType) throws SQLException {
+            int accountId, String skillType) throws SQLException {
 
         List<Map<String, Object>> skills = new ArrayList<>();
 
@@ -121,7 +121,7 @@ public class DetailsFormDAO {
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
-            ps.setInt(1, userId);
+            ps.setInt(1, accountId);
             ps.setString(2, skillType);
 
             try (ResultSet rs = ps.executeQuery()) {
@@ -152,14 +152,12 @@ public class DetailsFormDAO {
         String sql =
             "SELECT DISTINCT REQUIREMENT_NAME FROM CAREER_REQUIREMENT " +
             "WHERE REQUIREMENT_TYPE = ? " +
-            "AND LEFT(DESCRIPTION, 19) = ? " +
             "ORDER BY REQUIREMENT_NAME";
 
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, requirementType);
-            ps.setString(2, "SAMPLE_AHP_V1|RULE=");
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -179,7 +177,7 @@ public class DetailsFormDAO {
     // =========================================
 
     public boolean addProject(
-            int userId,
+            int accountId,
             String projectName,
             String description,
             String role,
@@ -195,7 +193,7 @@ public class DetailsFormDAO {
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
-            ps.setInt(1, userId);
+            ps.setInt(1, accountId);
             ps.setString(2, projectName);
             ps.setString(3, description);
             ps.setString(4, role);
@@ -207,7 +205,7 @@ public class DetailsFormDAO {
     }
 
     public boolean updateProject(
-            int userId,
+            int accountId,
             int projectId,
             String projectName,
             String description,
@@ -228,21 +226,21 @@ public class DetailsFormDAO {
             ps.setString(3, role);
             ps.setString(4, technologies);
             ps.setString(5, projectUrl);
-            ps.setInt(6, userId);
+            ps.setInt(6, accountId);
             ps.setInt(7, projectId);
 
             return ps.executeUpdate() > 0;
         }
     }
 
-    public boolean deleteProject(int userId, int projectId) throws SQLException {
+    public boolean deleteProject(int accountId, int projectId) throws SQLException {
         String sql =
             "DELETE FROM USER_PROJECT WHERE USER_ID = ? AND PROJECT_ID = ?";
 
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
-            ps.setInt(1, userId);
+            ps.setInt(1, accountId);
             ps.setInt(2, projectId);
 
             return ps.executeUpdate() > 0;
@@ -254,7 +252,7 @@ public class DetailsFormDAO {
     // =========================================
 
     public List<Map<String, Object>> getProjects(
-            int userId) throws SQLException {
+            int accountId) throws SQLException {
 
         List<Map<String, Object>> projects = new ArrayList<>();
 
@@ -267,7 +265,7 @@ public class DetailsFormDAO {
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
-            ps.setInt(1, userId);
+            ps.setInt(1, accountId);
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -293,7 +291,7 @@ public class DetailsFormDAO {
     // =========================================
 
     public boolean addAchievement(
-            int userId,
+            int accountId,
             String achievementType,
             String title,
             String organization,
@@ -314,7 +312,7 @@ public class DetailsFormDAO {
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
-            ps.setInt(1, userId);
+            ps.setInt(1, accountId);
             ps.setString(2, achievementType);
             ps.setString(3, title);
             ps.setString(4, organization);
@@ -327,7 +325,7 @@ public class DetailsFormDAO {
     }
 
     public boolean updateAchievement(
-            int userId,
+            int accountId,
             int achievementId,
             String achievementType,
             String title,
@@ -353,7 +351,7 @@ public class DetailsFormDAO {
             ps.setString(3, description);
             ps.setDate(4, startDate);
             ps.setDate(5, endDate);
-            ps.setInt(6, userId);
+            ps.setInt(6, accountId);
             ps.setInt(7, achievementId);
             ps.setString(8, achievementType);
 
@@ -362,7 +360,7 @@ public class DetailsFormDAO {
     }
 
     public boolean deleteAchievement(
-            int userId,
+            int accountId,
             int achievementId,
             String achievementType) throws SQLException {
 
@@ -377,7 +375,7 @@ public class DetailsFormDAO {
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
-            ps.setInt(1, userId);
+            ps.setInt(1, accountId);
             ps.setInt(2, achievementId);
             ps.setString(3, achievementType);
 
@@ -390,7 +388,7 @@ public class DetailsFormDAO {
     // =========================================
 
     public List<Map<String, Object>> getAchievements(
-            int userId, String achievementType) throws SQLException {
+            int accountId, String achievementType) throws SQLException {
 
         List<Map<String, Object>> achievements = new ArrayList<>();
 
@@ -405,7 +403,7 @@ public class DetailsFormDAO {
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
-            ps.setInt(1, userId);
+            ps.setInt(1, accountId);
             ps.setString(2, achievementType);
 
             try (ResultSet rs = ps.executeQuery()) {

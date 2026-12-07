@@ -38,7 +38,7 @@ public class ViewDocumentController
 
 
         if (session == null
-                || session.getAttribute("userId") == null) {
+                || session.getAttribute("accountId") == null) {
 
             response.sendRedirect(
                     request.getContextPath()
@@ -53,26 +53,17 @@ public class ViewDocumentController
         // CHECK ROLE
         // =========================================
 
-        String userRole =
-                (String) session.getAttribute(
-                        "userRole"
-                );
+       String userRole = (String) session.getAttribute("userRole");
 
+if (!"student".equalsIgnoreCase(userRole)
+        && !"graduate".equalsIgnoreCase(userRole)) {
+    response.sendError(HttpServletResponse.SC_FORBIDDEN);
+    return;
+}
 
-        if (!"student".equalsIgnoreCase(userRole)) {
-
-            response.sendError(
-                    HttpServletResponse.SC_FORBIDDEN,
-                    "Student access only."
-            );
-
-            return;
-        }
-
-
-        int userId =
+        int accountId =
                 (Integer) session.getAttribute(
-                        "userId"
+                        "accountId"
                 );
 
 
@@ -131,9 +122,9 @@ public class ViewDocumentController
 
         AcademicDocument document =
                 documentDAO
-                        .getDocumentByIdAndUserId(
+                        .getDocumentByIdAndAccountId(
                                 documentId,
-                                userId
+                                accountId
                         );
 
         if (document == null) {

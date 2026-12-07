@@ -42,7 +42,7 @@ public class StudentDashboardController extends HttpServlet {
         response.setDateHeader("Expires", 0);
 
         HttpSession session = request.getSession(false);
-        if (session == null || !(session.getAttribute("userId") instanceof Number)) {
+        if (session == null || !(session.getAttribute("accountId") instanceof Number)) {
             response.sendRedirect(request.getContextPath() + "/login.jsp");
             return;
         }
@@ -51,15 +51,15 @@ public class StudentDashboardController extends HttpServlet {
             response.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
         }
-        int userId = ((Number) session.getAttribute("userId")).intValue();
-        if (userId <= 0) {
+        int accountId = ((Number) session.getAttribute("accountId")).intValue();
+        if (accountId <= 0) {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
             return;
         }
 
         DashboardData data = new DashboardData();
         try (Connection connection = DBConnection.getConnection()) {
-            if (!loadAccount(connection, userId, data)) {
+            if (!loadAccount(connection, accountId, data)) {
                 response.sendError(HttpServletResponse.SC_NOT_FOUND, "Account not found");
                 return;
             }
@@ -68,14 +68,14 @@ public class StudentDashboardController extends HttpServlet {
                 data.targetCareerId = ((Number) selectedCareer).longValue();
             }
             data.targetCareerName = loadCareerName(connection, data.targetCareerId);
-            data.hasTranscript = hasTranscript(connection, userId);
-            loadLatestAssessment(connection, userId, data);
-            loadSkillTypes(connection, userId, data);
-            loadCourseCounts(connection, userId, data);
+            data.hasTranscript = hasTranscript(connection, accountId);
+            loadLatestAssessment(connection, accountId, data);
+            loadSkillTypes(connection, accountId, data);
+            loadCourseCounts(connection, accountId, data);
 
             // Learning Suggestion is not yet necessarily generated. Show only actual saved items.
             try {
-                loadLearningItems(connection, userId, data);
+                loadLearningItems(connection, accountId, data);
                 data.learningDataAvailable = true;
             } catch (SQLException ex) {
                 // Optional unfinished feature should not prevent the rest of the dashboard loading.
@@ -88,7 +88,7 @@ public class StudentDashboardController extends HttpServlet {
         // Reuse exactly the same scoring engine as Career Recommendations.
         try {
             List<Career> careers = careerDAO.getAllCareers();
-            CareerRankingService.RankingResult ranking = careerRankingService.rank(userId, careers);
+            CareerRankingService.RankingResult ranking = careerRankingService.rank(accountId, careers);
             data.rankingReady = ranking.isRankingReady();
             for (String note : ranking.getDiagnostics()) {
                 getServletContext().log("Dashboard career scoring: " + note);
@@ -136,7 +136,7 @@ public class StudentDashboardController extends HttpServlet {
                         gaps.add(outcome);
                     }
                 }
-                gaps.sort(Comparator.comparingDouble(RuleOutcome::getWeightPercent).reversed()
+                gaps.sort(Comparator.comparingDouble(RuleOutcome::getContributionPercent).reversed()
                         .thenComparing(RuleOutcome::getRequirementName));
                 Set<String> names = new LinkedHashSet<>();
                 for (RuleOutcome gap : gaps) {
@@ -153,10 +153,10 @@ public class StudentDashboardController extends HttpServlet {
         request.getRequestDispatcher("/student/dashboardStudent.jsp").forward(request, response);
     }
 
-    private static boolean loadAccount(Connection con, int userId, DashboardData d) throws SQLException {
-        String sql = "SELECT FULL_NAME, CGPA, TARGET_CAREER_ID FROM USER_ACCOUNT WHERE USER_ID=?";
+    private static boolean loadAccount(Connection con, int accountId, DashboardData d) throws SQLException {
+        String sql = "SELECT FULL_NAME, CGPA, TARGET_CAREER_ID FROM STUDENT WHERE USER_ID=?";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, userId);
+            ps.setInt(1, accountId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) return false;
                 d.fullName = rs.getString("FULL_NAME");
@@ -183,16 +183,16 @@ public class StudentDashboardController extends HttpServlet {
         }
     }
 
-    private static boolean hasTranscript(Connection con, int userId) throws SQLException {
+    private static boolean hasTranscript(Connection con, int accountId) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "SELECT 1 FROM ACADEMIC_DOCUMENT WHERE USER_ID=? "
                 + "AND UPPER(DOCUMENT_TYPE)='TRANSCRIPT' LIMIT 1")) {
-            ps.setInt(1, userId);
+            ps.setInt(1, accountId);
             try (ResultSet rs = ps.executeQuery()) { return rs.next(); }
         }
     }
 
-    private static void loadLatestAssessment(Connection con, int userId, DashboardData d)
+    private static void loadLatestAssessment(Connection con, int accountId, DashboardData d)
             throws SQLException {
         String sql = "SELECT TEAMWORK_SCORE, GOAL_SETTING_SCORE, TIME_MANAGE_SCORE, "
                 + "EMOTIONAL_SCORE, SOCIAL_SCORE, LEADERSHIP_SCORE, "
@@ -200,7 +200,7 @@ public class StudentDashboardController extends HttpServlet {
                 + "WHERE USER_ID=? AND ASSESSMENT_STATUS='COMPLETED' "
                 + "ORDER BY ASSESSMENT_DATE DESC, ASSESSMENT_ID DESC LIMIT 1";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, userId);
+            ps.setInt(1, accountId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) return;
                 d.hasAssessment = true;
@@ -227,10 +227,10 @@ public class StudentDashboardController extends HttpServlet {
         }
     }
 
-    private static void loadSkillTypes(Connection con, int userId, DashboardData d) throws SQLException {
+    private static void loadSkillTypes(Connection con, int accountId, DashboardData d) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "SELECT SKILL_TYPE, COUNT(*) AS N FROM USER_SKILL WHERE USER_ID=? GROUP BY SKILL_TYPE")) {
-            ps.setInt(1, userId);
+            ps.setInt(1, accountId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     if ("TECHNICAL".equalsIgnoreCase(rs.getString("SKILL_TYPE"))) {
@@ -243,12 +243,12 @@ public class StudentDashboardController extends HttpServlet {
         }
     }
 
-    private static void loadCourseCounts(Connection con, int userId, DashboardData d) throws SQLException {
+    private static void loadCourseCounts(Connection con, int accountId, DashboardData d) throws SQLException {
         String sql = "SELECT SEMESTER, COUNT(*) AS COURSE_COUNT FROM ACADEMIC_RESULT "
                 + "WHERE USER_ID=? AND SEMESTER IS NOT NULL AND SEMESTER>0 "
                 + "GROUP BY SEMESTER ORDER BY SEMESTER";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, userId);
+            ps.setInt(1, accountId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     d.semesters.add(new SemesterPreview(rs.getInt("SEMESTER"), rs.getInt("COURSE_COUNT")));
@@ -257,7 +257,7 @@ public class StudentDashboardController extends HttpServlet {
         }
     }
 
-    private static void loadLearningItems(Connection con, int userId, DashboardData d) throws SQLException {
+    private static void loadLearningItems(Connection con, int accountId, DashboardData d) throws SQLException {
         // Display only the latest learning suggestion for the currently selected target career.
         if (d.targetCareerId <= 0) return;
         String sql = "SELECT l.ROADMAP_ID FROM LEARNING_SUGGESTION l "
@@ -266,7 +266,7 @@ public class StudentDashboardController extends HttpServlet {
                 + "ORDER BY l.ROADMAP_DATE DESC, l.ROADMAP_ID DESC LIMIT 1";
         Long roadmapId = null;
         try (PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, userId);
+            ps.setInt(1, accountId);
             ps.setLong(2, d.targetCareerId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) roadmapId = rs.getLong("ROADMAP_ID");

@@ -1,7 +1,9 @@
+
 package com.careerpath.controller;
 
 import com.careerpath.dao.SkillResultDAO;
 import com.careerpath.dao.StudentDAO;
+
 import com.careerpath.model.SkillResult;
 import com.careerpath.model.Student;
 
@@ -16,8 +18,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 @WebServlet("/student/assessment/result")
-public class AssessmentResultController
-        extends HttpServlet {
+public class AssessmentResultController extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
 
@@ -27,153 +28,120 @@ public class AssessmentResultController
             HttpServletResponse response)
             throws ServletException, IOException {
 
-        HttpSession session =
-                request.getSession(false);
+        HttpSession session = request.getSession(false);
+
+        // CHECK LOGIN
 
         if (session == null
-                || session.getAttribute("userId") == null) {
+                || session.getAttribute("accountId") == null) {
 
             response.sendRedirect(
-                    request.getContextPath()
-                    + "/login.jsp"
+                    request.getContextPath() + "/login.jsp"
             );
-
             return;
         }
 
+        // ALLOW STUDENT AND GRADUATE
 
-        int userId =
-                (Integer) session.getAttribute(
-                        "userId"
-                );
+        String userRole = (String) session.getAttribute("userRole");
 
-        System.out.println("===== RESULT DEBUG =====");
-System.out.println("Session USER_ID: " + userId);
-System.out.println("Assessment ID parameter: "
-        + request.getParameter("assessmentId"));
+        if (!"student".equalsIgnoreCase(userRole)
+                && !"graduate".equalsIgnoreCase(userRole)) {
 
+            response.sendError(
+                    HttpServletResponse.SC_FORBIDDEN,
+                    "Student or graduate access only."
+            );
+            return;
+        }
+
+        int accountId = (Integer) session.getAttribute("accountId");
+
+        // GET ASSESSMENT ID
 
         String assessmentIdParam =
-                request.getParameter(
-                        "assessmentId"
-                );
+                request.getParameter("assessmentId");
 
-
-        if (assessmentIdParam == null) {
+        if (assessmentIdParam == null
+                || assessmentIdParam.trim().isEmpty()) {
 
             response.sendRedirect(
-                    request.getContextPath()
-                    + "/student/assessment"
+                    request.getContextPath() + "/student/assessment"
             );
-
             return;
         }
-
 
         try {
 
             int assessmentId =
-                    Integer.parseInt(
-                            assessmentIdParam
-                    );
+                    Integer.parseInt(assessmentIdParam);
 
+            // LOAD SHARED PROFILE
+            // Do not require an ACTIVE_STUDENT record.
+            // Graduates also have their parent record in STUDENT.
 
-            StudentDAO studentDAO =
-                    new StudentDAO();
+            StudentDAO studentDAO = new StudentDAO();
 
             Student student =
-                    studentDAO.getStudentById(
-                            userId
-                    );
+                    studentDAO.getStudentById(accountId);
 
+            if (student == null) {
+
+                response.sendError(
+                        HttpServletResponse.SC_NOT_FOUND,
+                        "User profile not found."
+                );
+                return;
+            }
+
+            // LOAD SKILL RESULTS
 
             SkillResultDAO skillResultDAO =
                     new SkillResultDAO();
 
             List<SkillResult> skillResults =
-                    skillResultDAO
-                    .getResultsByAssessmentId(
+                    skillResultDAO.getResultsByAssessmentId(
                             assessmentId,
-                            userId
+                            accountId
                     );
 
-                    System.out.println("Skill results count: "
-        + skillResults.size());
+            if (skillResults == null || skillResults.isEmpty()) {
 
+                response.sendError(
+                        HttpServletResponse.SC_NOT_FOUND,
+                        "No completed skill results found for this assessment."
+                );
+                return;
+            }
 
-            if (skillResults.isEmpty()) {
+            // FIND STRONGEST SKILL
 
-    System.out.println(
-        "RESULT ERROR: No skill results found."
-    );
+            SkillResult strongestSkill = skillResults.get(0);
 
-    System.out.println(
-        "Assessment ID: " + assessmentId
-    );
-
-    System.out.println(
-        "User ID: " + userId
-    );
-
-    response.sendError(
-        HttpServletResponse.SC_NOT_FOUND,
-        "No completed skill results found for this student and assessment."
-    );
-
-    return;
-}
-
-            SkillResult strongestSkill =
-                    skillResults.get(0);
-
-
-            for (SkillResult result
-                    : skillResults) {
+            for (SkillResult result : skillResults) {
 
                 if (result.getPercentageScore()
-                        > strongestSkill
-                        .getPercentageScore()) {
+                        > strongestSkill.getPercentageScore()) {
 
-                    strongestSkill =
-                            result;
+                    strongestSkill = result;
                 }
             }
 
+            // SEND DATA TO JSP
 
-            request.setAttribute(
-                    "student",
-                    student
-            );
-
-            request.setAttribute(
-                    "assessmentId",
-                    assessmentId
-            );
-
-            request.setAttribute(
-                    "skillResults",
-                    skillResults
-            );
-
-            request.setAttribute(
-                    "strongestSkill",
-                    strongestSkill
-            );
-
+            request.setAttribute("student", student);
+            request.setAttribute("assessmentId", assessmentId);
+            request.setAttribute("skillResults", skillResults);
+            request.setAttribute("strongestSkill", strongestSkill);
 
             request.getRequestDispatcher(
                     "/student/assessmentResult.jsp"
-            ).forward(
-                    request,
-                    response
-            );
-
+            ).forward(request, response);
 
         } catch (NumberFormatException e) {
 
             response.sendRedirect(
-                    request.getContextPath()
-                    + "/student/assessment"
+                    request.getContextPath() + "/student/assessment"
             );
         }
     }

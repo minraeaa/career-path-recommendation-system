@@ -47,8 +47,8 @@
     // Show Getting Started only if a required step is incomplete
     boolean showGettingStarted =
         !d.hasTranscript ||
-        !d.hasAssessment ||
-        !ready;
+        !ready ||
+        !d.hasAssessment;
 
     int maxCourseCount = 1;
     for (SemesterPreview s : d.semesters) maxCourseCount = Math.max(maxCourseCount, s.count);
@@ -106,53 +106,147 @@
                 </div>
             </div>
         </header>
-
+        
         <% if (showGettingStarted) { %>
+
         <section class="getting-started-section">
+
             <div class="getting-started-header">
                 <div>
                     <span class="getting-started-label">GETTING STARTED</span>
                     <h2>Your Career Profile</h2>
-                    <p>Complete your information to unlock personalized IT career suitability scores.</p>
+                    <p>Complete these steps to unlock your personalized IT career recommendations.</p>
                 </div>
             </div>
+
             <div class="getting-started-grid">
+
+                <!-- STEP 1: ACCOUNT CREATED -->
                 <div class="getting-started-card completed">
-                    <div class="getting-step-number"><i class="bi bi-check-lg"></i></div>
-                    <div><span class="step-status">COMPLETED</span><h3>Account Created</h3>
+
+                    <div class="getting-step-number">
+                        <i class="bi bi-check-lg"></i>
+                    </div>
+
+                    <div>
+                        <span class="step-status">COMPLETED</span>
+                        <h3>Account Created</h3>
                         <p>Your account is ready.</p>
                     </div>
+
                 </div>
+
+
+                <!-- STEP 2: UPLOAD TRANSCRIPT -->
                 <div class="getting-started-card <%= d.hasTranscript ? "completed" : "current" %>">
-                    <div class="getting-step-number"><% if (d.hasTranscript) { %><i class="bi bi-check-lg"></i><% } else { %>2<% } %></div>
-                    <div><span class="step-status"><%= d.hasTranscript ? "COMPLETED" : "TO DO" %></span>
+
+                    <div class="getting-step-number">
+                        <% if (d.hasTranscript) { %>
+                            <i class="bi bi-check-lg"></i>
+                        <% } else { %>
+                            2
+                        <% } %>
+                    </div>
+
+                    <div>
+                        <span class="step-status">
+                            <%= d.hasTranscript ? "COMPLETED" : "TO DO" %>
+                        </span>
+
                         <h3>Upload Academic Transcript</h3>
-                        <p><%= d.hasTranscript ? "Transcript recorded in your profile." : "Upload your transcript for academic records." %></p>
+
+                        <p>
+                            <%= d.hasTranscript
+                                ? "Transcript recorded in your profile."
+                                : "Upload your transcript to provide your academic records." %>
+                        </p>
+
                         <% if (!d.hasTranscript) { %>
-                        <a href="<%= esc(ctx) %>/student/uploadAcademic" class="getting-started-btn dashboard-getting-a">Upload Transcript <i class="bi bi-arrow-right"></i></a>
+                            <a href="<%= esc(ctx) %>/student/uploadAcademic"
+                            class="getting-started-btn dashboard-getting-a">
+                                Upload Transcript
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
                         <% } %>
                     </div>
+
                 </div>
-                <div class="getting-started-card <%= d.hasAssessment ? "completed" : "current" %>">
-                    <div class="getting-step-number"><% if (d.hasAssessment) { %><i class="bi bi-check-lg"></i><% } else { %>3<% } %></div>
-                    <div><span class="step-status"><%= d.hasAssessment ? "COMPLETED" : "TO DO" %></span>
-                        <h3>Complete Skills Assessment</h3>
-                        <p><%= d.hasAssessment ? "LSAS results recorded." : "Assess teamwork, problem solving and other personal skills." %></p>
-                        <% if (!d.hasAssessment) { %>
-                        <a href="<%= esc(ctx) %>/student/assessment" class="getting-started-btn dashboard-getting-a">Take Assessment <i class="bi bi-arrow-right"></i></a>
-                        <% } %>
-                    </div>
-                </div>
+
+                <!-- STEP 3: FILL DETAILS FORM -->
                 <div class="getting-started-card <%= ready ? "completed" : "current" %>">
-                    <div class="getting-step-number"><% if (ready) { %><i class="bi bi-check-lg"></i><% } else { %>4<% } %></div>
-                    <div><span class="step-status"><%= ready ? "READY" : "TO DO" %></span>
-                        <h3>Career Recommendation Profile</h3>
-                        <p><%= ready ? "Core scoring inputs are ready." : "Add a CGPA, technical skills and tools to your profile." %></p>
-                        <a href="<%= esc(ctx) %>/student/career-recommendations" class="getting-started-btn dashboard-getting-a">Explore Careers <i class="bi bi-arrow-right"></i></a>
+
+                    <div class="getting-step-number">
+                        <% if (ready) { %>
+                            <i class="bi bi-check-lg"></i>
+                        <% } else { %>
+                            3
+                        <% } %>
                     </div>
+
+                    <div>
+                        <span class="step-status">
+                            <%= ready ? "COMPLETED" : "TO DO" %>
+                        </span>
+
+                        <h3>Fill Details Form</h3>
+
+                        <p>
+                            <%= ready
+                                ? "Your career details have been completed."
+                                : "Provide your technical skills, tools and target career preference." %>
+                        </p>
+
+                        <% if (!ready) { %>
+                            <a href="<%= esc(ctx) %>/user/detailsForm"
+                            class="getting-started-btn dashboard-getting-a">
+                                Fill Details
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+                        <% } %>
+                    </div>
+
                 </div>
+
+
+                <!-- STEP 4: COMPLETE SKILLS ASSESSMENT -->
+                <div class="getting-started-card <%= d.hasAssessment ? "completed" : "current" %>">
+
+                    <div class="getting-step-number">
+                        <% if (d.hasAssessment) { %>
+                            <i class="bi bi-check-lg"></i>
+                        <% } else { %>
+                            4
+                        <% } %>
+                    </div>
+
+                    <div>
+                        <span class="step-status">
+                            <%= d.hasAssessment ? "COMPLETED" : "TO DO" %>
+                        </span>
+
+                        <h3>Complete Skills Assessment</h3>
+
+                        <p>
+                            <%= d.hasAssessment
+                                ? "Your LSAS assessment results have been recorded."
+                                : "Evaluate your teamwork, problem-solving and other personal skills." %>
+                        </p>
+
+                        <% if (!d.hasAssessment) { %>
+                            <a href="<%= esc(ctx) %>/student/assessment"
+                            class="getting-started-btn dashboard-getting-a">
+                                Take Assessment
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+                        <% } %>
+                    </div>
+
+                </div>
+
             </div>
+
         </section>
+
         <% } %>
 
         <!-- TOP SUMMARY: all live data or explicit empty states -->
@@ -193,7 +287,7 @@
                 <div><span><%= d.rankingReady ? "Top Career Match" : "Highest Available Match" %></span>
                     <% if (d.bestMatch != null) { %>
                         <h3 class="stat-long"><%= esc(d.bestMatch.name) %></h3>
-                        <p class="green-text"><%= pct(d.bestMatch.score) %>% suitability<%= d.rankingReady ? "" : " (prototype)" %></p>
+                        <p class="green-text"><%= pct(d.bestMatch.score) %>% suitability</p>
                     <% } else { %>
                         <h2 class="stat-pending">Not available</h2><p>Complete your scoring inputs</p>
                     <% } %>
@@ -205,7 +299,7 @@
             <div class="dashboard-panel career-panel">
                 <div class="dashboard-panel-header">
                     <div><h2>Top Career Recommendations</h2>
-                        <p><%= d.rankingReady ? "Ranked using your completed profile." : "Showing available completed prototype scores only." %></p>
+                        <p><%= d.rankingReady ? "Ranked using your completed profile." : "Complete the required profile inputs to enable all five career scores." %></p>
                     </div>
                     <a href="<%= esc(ctx) %>/student/career-recommendations">View All →</a>
                 </div>

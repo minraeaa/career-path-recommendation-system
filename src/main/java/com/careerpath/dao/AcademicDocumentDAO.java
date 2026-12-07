@@ -16,7 +16,7 @@ public class AcademicDocumentDAO {
     // =====================================================
 
     public boolean addDocument(
-            int userId,
+            int accountId,
             String documentType,
             String documentName,
             String filePath) {
@@ -38,7 +38,7 @@ public class AcademicDocumentDAO {
 
             statement.setInt(
                     1,
-                    userId
+                    accountId
             );
 
             statement.setString(
@@ -74,7 +74,7 @@ public class AcademicDocumentDAO {
 
     public boolean updateDocument(
             int documentId,
-            int userId,
+            int accountId,
             String documentName,
             String filePath) {
 
@@ -112,7 +112,7 @@ public class AcademicDocumentDAO {
 
             statement.setInt(
                     4,
-                    userId
+                    accountId
             );
 
 
@@ -132,7 +132,7 @@ public class AcademicDocumentDAO {
     // =====================================================
 
     public AcademicDocument getLatestDocumentByType(
-            int userId,
+            int accountId,
             String documentType) {
 
         AcademicDocument document = null;
@@ -159,7 +159,7 @@ public class AcademicDocumentDAO {
 
             statement.setInt(
                     1,
-                    userId
+                    accountId
             );
 
             statement.setString(
@@ -184,7 +184,7 @@ public class AcademicDocumentDAO {
                     );
 
 
-                    document.setUserId(
+                    document.setAccountId(
                             resultSet.getInt(
                                     "USER_ID"
                             )
@@ -228,9 +228,9 @@ public class AcademicDocumentDAO {
     // GET DOCUMENT BY DOCUMENT ID + USER ID
     // =====================================================
 
-    public AcademicDocument getDocumentByIdAndUserId(
+    public AcademicDocument getDocumentByIdAndAccountId(
             int documentId,
-            int userId) {
+            int accountId) {
 
         AcademicDocument document = null;
 
@@ -259,7 +259,7 @@ public class AcademicDocumentDAO {
 
             statement.setInt(
                     2,
-                    userId
+                    accountId
             );
 
 
@@ -279,7 +279,7 @@ public class AcademicDocumentDAO {
                     );
 
 
-                    document.setUserId(
+                    document.setAccountId(
                             resultSet.getInt(
                                     "USER_ID"
                             )

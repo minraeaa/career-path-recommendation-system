@@ -1864,15 +1864,19 @@ select:focus {
 }
 
 .profile-skill-progress {
-    height: 6px;
-
-    margin-top: 6px;
-
-    overflow: hidden;
-
+    width: 100%;
+    height: 8px;
+    background: #eeeaf5;
     border-radius: 20px;
+    overflow: hidden;
+}
 
-    background: #e4e9f3;
+.profile-skill-progress-fill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #a58be8, #8170d8);
+    border-radius: 20px;
+    transition: width 0.5s ease;
 }
 
 .profile-skill-progress div {
@@ -2618,8 +2622,7 @@ select:focus {
    SKILLS
 ========================================================= */
 
-.skill-dashboard-progress,
-.profile-skill-progress {
+.skill-dashboard-progress{
     background: #EDEAF2;
 }
 
@@ -3677,8 +3680,7 @@ a {
 /* ---------- PROGRESS / ACCENTS ---------- */
 
 .dashboard-progress,
-.skill-dashboard-progress,
-.profile-skill-progress {
+.skill-dashboard-progress{
     background: rgba(255, 255, 255, 0.52);
 }
 

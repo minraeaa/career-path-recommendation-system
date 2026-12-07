@@ -1,210 +1,288 @@
 package com.careerpath.service;
 
 import com.careerpath.util.DBConnection;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
 
 /**
- * Read-only prototype of weighted rule matching.
- * Uses ONLY tagged SAMPLE_AHP_V1 rows, never previously imported zero-weight drafts.
- * One career at a time; NO recommendation history or ranking is written here.
+ * Scores a career from active CAREER_REQUIREMENT records and their active
+ * CAREER_REQUIREMENT_RULE records. The four requirement categories each
+ * contribute 25% to the final suitability score.
  */
 public final class CareerRuleScoringService {
+    private static final String[] CAREER_NAMES = {
+        "Software Developer", "Full Stack Developer", "Backend Developer",
+        "Frontend Developer", "Mobile Application Developer"
+    };
 
-    private static final String RULE_TAG = "SAMPLE_AHP_V1|RULE=";
-
-    public ScoreReport scoreSoftwareDeveloper(int userId) throws SQLException {
-        try (Connection c = DBConnection.getConnection()) {
-            long careerId = findSoftwareDeveloperId(c);
-            if (careerId == 0) {
-                throw new IllegalStateException("Software Developer career is missing. Import 01_import_software_developer.sql first.");
+    public ScoreReport scoreSoftwareDeveloper(int accountId) throws SQLException {
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(
+                     "SELECT CAREER_ID FROM CAREER WHERE CAREER_NAME = ? ORDER BY CAREER_ID LIMIT 1")) {
+            ps.setString(1, CAREER_NAMES[0]);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) throw new IllegalStateException("Software Developer career is missing.");
+                return scoreWithConnection(connection, accountId, rs.getLong("CAREER_ID"));
             }
-            return scoreWithConnection(c, userId, careerId);
         }
     }
 
-    public ScoreReport scoreCareer(int userId, long careerId) throws SQLException {
-        try (Connection c = DBConnection.getConnection()) {
-            return scoreWithConnection(c, userId, careerId);
+    public ScoreReport scoreCareer(int accountId, long careerId) throws SQLException {
+        try (Connection connection = DBConnection.getConnection()) {
+            return scoreWithConnection(connection, accountId, careerId);
         }
     }
 
-    private long findSoftwareDeveloperId(Connection c) throws SQLException {
-        String sql = "SELECT CAREER_ID FROM CAREER "
-            + "WHERE CAREER_NAME IN ('Software Developer','Software Engineer / Software Developer') "
-            + "ORDER BY CASE WHEN CAREER_NAME='Software Developer' THEN 0 ELSE 1 END, CAREER_ID LIMIT 1";
-        try (PreparedStatement ps = c.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            return rs.next() ? rs.getLong(1) : 0;
-        }
-    }
-
-    private ScoreReport scoreWithConnection(Connection c, int userId, long careerId)
+    private ScoreReport scoreWithConnection(Connection connection, int accountId, long careerId)
             throws SQLException {
-        if (userId <= 0 || careerId <= 0) {
+        if (accountId <= 0 || careerId <= 0) {
             throw new IllegalArgumentException("Invalid student or career ID.");
         }
-        String careerName = loadCareerName(c, careerId);
-        List<Rule> rules = loadRules(c, careerId);
-        if (rules.isEmpty()) {
-            throw new IllegalStateException("No SAMPLE_AHP_V1 rules for " + careerName + ". Import the scored rules first.");
-        }
-        double totalWeight = 0;
-        for (Rule r : rules) totalWeight += r.weightPercent;
-        if (Math.abs(totalWeight - 100.0) > 0.005) {
-            throw new IllegalStateException(String.format(Locale.US,
-                    "Rule weights for %s total %.2f%%, expected 100%%.", careerName, totalWeight));
-        }
-        if ((careerName.equalsIgnoreCase("Software Developer")
-             || careerName.equalsIgnoreCase("Software Engineer / Software Developer"))
-             && rules.size() != 24) {
-            throw new IllegalStateException("Software Developer must have 24 tagged V1 rules; found " + rules.size()
-                    + ". Check for duplicate or missing imports.");
+
+        String careerName = loadCareerName(connection, careerId);
+        if (!isSupportedCareer(careerName)) {
+            throw new IllegalArgumentException("Unsupported recommendation career: " + careerName);
         }
 
-        StudentData student = loadStudentData(c, userId);
+        List<Rule> rules = loadRules(connection, careerId);
         List<String> missing = new ArrayList<>();
-        if (student.cgpa == null || student.cgpa < 0 || student.cgpa > 4) {
-            missing.add("Provide a valid CGPA in My Profile.");
+        if (rules.isEmpty()) {
+            missing.add("No active evaluation rules are configured for " + careerName + ".");
         }
-        if (student.teamwork == null || student.interpersonal == null || student.problemSolving == null) {
+
+        int[] categoryCounts = new int[4];
+        for (Rule rule : rules) categoryCounts[rule.category]++;
+        String[] categoryNames = {"academic", "personal skills", "technical skills", "tools"};
+        for (int i = 0; i < categoryCounts.length; i++) {
+            if (categoryCounts[i] == 0) {
+                missing.add("No active " + categoryNames[i]
+                        + " evaluation rules are configured for this career.");
+            }
+        }
+
+        StudentData student = loadStudentData(connection, accountId);
+        if (categoryCounts[0] > 0 && (student.cgpa == null || student.cgpa < 0 || student.cgpa > 4)) {
+            missing.add("Provide a valid CGPA between 0 and 4 in My Profile.");
+        }
+        if (categoryCounts[1] > 0 && student.teamwork == null
+                && student.interpersonal == null && student.problemSolving == null) {
             missing.add("Complete the LSAS skills assessment.");
         }
-        if (student.technicalSkillCount == 0) {
+        if (categoryCounts[2] > 0 && student.technicalSkills.isEmpty()) {
             missing.add("Add at least one Technical Skill in the Details Form.");
         }
-        if (student.toolCount == 0) {
+        if (categoryCounts[3] > 0 && student.tools.isEmpty()) {
             missing.add("Add at least one Tool or Technology in the Details Form.");
         }
-        // USER_SKILL has no explicit details-form-submitted flag. This is a temporary proxy:
-        // nonempty TECHNICAL and TOOL lists are required to prevent treating a never-filled form as zero.
+
         if (!missing.isEmpty()) {
             return new ScoreReport(careerId, careerName, false, null, rules.size(),
                     Collections.unmodifiableList(missing), Collections.emptyList());
         }
 
-        double totalScore = 0;
+        double[] categoryScores = new double[4];
         List<RuleOutcome> outcomes = new ArrayList<>();
         for (Rule rule : rules) {
-            double match;
-            String status;
-            switch (rule.requirementType) {
-                case "ACADEMIC":
-                    if (!rule.requirementName.equals("Academic Performance (CGPA)")) {
-                        throw new IllegalStateException("No academic evaluation for " + rule.requirementName);
-                    }
-                    match = student.cgpa / 4.0;
-                    status = "SCORE_CONTRIBUTION";
-                    break;
-                case "PERSONAL_SKILL":
-                    Double lsas = lsasScoreFor(student, rule.requirementName);
-                    if (lsas == null || lsas < 1 || lsas > 5) {
-                        throw new IllegalStateException("No valid LSAS score for " + rule.requirementName);
-                    }
-                    match = (lsas - 1.0) / 4.0;
-                    status = "SCORE_CONTRIBUTION";
-                    break;
-                case "TECHNICAL_SKILL": {
-                    boolean found = hasSkill(student.technicalSkills, rule.requirementName);
-                    match = found ? 1 : 0;
-                    status = found ? "REPORTED" : "NOT_LISTED";
-                    break;
-                }
-                case "TOOL": {
-                    boolean found = hasSkill(student.tools, rule.requirementName);
-                    match = found ? 1 : 0;
-                    status = found ? "REPORTED" : "NOT_LISTED";
-                    break;
-                }
-                default:
-                    throw new IllegalStateException("Unsupported requirement type " + rule.requirementType);
-            }
-            double contribution = rule.weightPercent * match;
-            totalScore += contribution;
+            Evaluation evaluation = evaluate(rule, student, missing);
+            if (evaluation == null) continue;
+            categoryScores[rule.category] += evaluation.matchFactor;
             outcomes.add(new RuleOutcome(rule.requirementType, rule.requirementName,
-                    rule.weightPercent, match, contribution, status));
+                    rule.matchMethod, evaluation.matchFactor, evaluation.status, rule.category));
         }
-        return new ScoreReport(careerId, careerName, true, totalScore, rules.size(),
+
+        if (!missing.isEmpty()) {
+            return new ScoreReport(careerId, careerName, false, null, rules.size(),
+                    Collections.unmodifiableList(missing),
+                    Collections.unmodifiableList(outcomes));
+        }
+
+        double categoryAverageTotal = 0.0;
+        for (int category = 0; category < categoryScores.length; category++) {
+            categoryScores[category] /= categoryCounts[category];
+            categoryAverageTotal += categoryScores[category];
+        }
+        for (RuleOutcome outcome : outcomes) {
+            outcome.setContributionPercent(
+                    outcome.matchFactor * 25.0 / categoryCounts[outcome.category]);
+        }
+
+        double suitabilityPercent = categoryAverageTotal / 4.0 * 100.0;
+        return new ScoreReport(careerId, careerName, true, suitabilityPercent, rules.size(),
                 Collections.emptyList(), Collections.unmodifiableList(outcomes));
     }
 
-    private String loadCareerName(Connection c, long id) throws SQLException {
-        try (PreparedStatement ps = c.prepareStatement(
-                "SELECT CAREER_NAME FROM CAREER WHERE CAREER_ID=?")) {
-            ps.setLong(1, id);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) throw new IllegalArgumentException("Career not found: " + id);
-                return rs.getString(1);
+    private Evaluation evaluate(Rule rule, StudentData student, List<String> missing) {
+        if ("NORMALIZED_RANGE".equals(rule.matchMethod)) {
+            if (rule.minValue == null || rule.maxValue == null
+                    || rule.maxValue <= rule.minValue) {
+                throw new IllegalStateException("NORMALIZED_RANGE rule for " + rule.requirementName
+                        + " needs valid MIN_VALUE and MAX_VALUE.");
             }
+            Double actual = numericValue(student, rule.evaluateType);
+            if (actual == null) {
+                missing.add(missingMessage(rule.evaluateType));
+                return null;
+            }
+            if (actual < rule.minValue || actual > rule.maxValue) {
+                missing.add("Your " + displayEvaluateType(rule.evaluateType) + " must be between "
+                        + rule.minValue + " and " + rule.maxValue + ".");
+                return null;
+            }
+            double match = (actual - rule.minValue) / (rule.maxValue - rule.minValue);
+            return new Evaluation(match, "SCORE_CONTRIBUTION");
         }
+
+        if ("BINARY_MATCH".equals(rule.matchMethod)) {
+            if (rule.expectedValue == null || rule.expectedValue.isBlank()) {
+                throw new IllegalStateException("BINARY_MATCH rule for " + rule.requirementName
+                        + " must have EXPECTED_VALUE.");
+            }
+            Set<String> values;
+            if ("TECHNICAL_SKILL".equals(rule.evaluateType)) {
+                values = student.technicalSkills;
+            } else if ("TOOL".equals(rule.evaluateType)) {
+                values = student.tools;
+            } else {
+                throw new IllegalStateException("BINARY_MATCH does not support EVALUATE_TYPE "
+                        + rule.evaluateType + " for " + rule.requirementName + ".");
+            }
+            boolean found = hasSkill(values, rule.expectedValue);
+            return new Evaluation(found ? 1.0 : 0.0, found ? "REPORTED" : "NOT_LISTED");
+        }
+
+        throw new IllegalStateException("Unsupported MATCH_METHOD: " + rule.matchMethod
+                + " for " + rule.requirementName + ".");
     }
 
-    private List<Rule> loadRules(Connection c, long careerId) throws SQLException {
-        // This prefix check is deliberately exact; unweighted DRAFT NOT SCORED rows are excluded.
-        String sql = "SELECT REQUIREMENT_TYPE, REQUIREMENT_NAME, WEIGHT "
-                + "FROM CAREER_REQUIREMENT WHERE CAREER_ID=? "
-                + "AND LEFT(DESCRIPTION, 19) = ? ORDER BY REQUIREMENT_ID";
-        List<Rule> list = new ArrayList<>();
-        try (PreparedStatement ps = c.prepareStatement(sql)) {
+    private List<Rule> loadRules(Connection connection, long careerId) throws SQLException {
+        String sql = "SELECT cr.REQUIREMENT_ID, cr.REQUIREMENT_TYPE, cr.REQUIREMENT_NAME, "
+                + "rr.RULE_ID, rr.EVALUATE_TYPE, rr.MATCH_METHOD, rr.EXPECTED_VALUE, "
+                + "rr.MIN_VALUE, rr.MAX_VALUE, rr.IS_ACTIVE AS RULE_IS_ACTIVE "
+                + "FROM CAREER_REQUIREMENT cr "
+                + "LEFT JOIN CAREER_REQUIREMENT_RULE rr "
+                + "ON rr.REQUIREMENT_ID = cr.REQUIREMENT_ID "
+                + "WHERE cr.CAREER_ID = ? AND cr.IS_ACTIVE = 1 "
+                + "ORDER BY cr.REQUIREMENT_ID, rr.RULE_ID";
+
+        List<Rule> rules = new ArrayList<>();
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setLong(1, careerId);
-            ps.setString(2, RULE_TAG);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    list.add(new Rule(rs.getString(1), rs.getString(2), rs.getDouble(3)));
+                    long ruleId = rs.getLong("RULE_ID");
+                    if (rs.wasNull()) {
+                        throw new IllegalStateException("Active requirement '"
+                                + rs.getString("REQUIREMENT_NAME")
+                                + "' does not have an evaluation rule. Edit it in Manage Career Requirements.");
+                    }
+                    if (!rs.getBoolean("RULE_IS_ACTIVE")) {
+                        // An inactive rule is intentionally excluded from scoring.
+                        continue;
+                    }
+
+                    String requirementType = normalizeType(rs.getString("REQUIREMENT_TYPE"));
+                    String requirementName = rs.getString("REQUIREMENT_NAME");
+                    if (requirementName == null || requirementName.isBlank()) {
+                        throw new IllegalStateException("A career requirement has no name.");
+                    }
+                    String evaluateType = normalizeCode(rs.getString("EVALUATE_TYPE"));
+                    String matchMethod = normalizeCode(rs.getString("MATCH_METHOD"));
+                    int category = categoryFor(requirementType);
+                    validateRuleType(requirementType, evaluateType, matchMethod, requirementName);
+
+                    rules.add(new Rule(requirementType, requirementName, category,
+                            evaluateType, matchMethod, rs.getString("EXPECTED_VALUE"),
+                            nullableDouble(rs, "MIN_VALUE"), nullableDouble(rs, "MAX_VALUE")));
                 }
             }
         }
-        return list;
+        return rules;
     }
 
-    private StudentData loadStudentData(Connection c, int userId) throws SQLException {
+    private void validateRuleType(String requirementType, String evaluateType,
+                                  String matchMethod, String requirementName) {
+        boolean valid;
+        switch (requirementType) {
+            case "ACADEMIC":
+                valid = "CGPA".equals(evaluateType) && "NORMALIZED_RANGE".equals(matchMethod);
+                break;
+            case "PERSONAL_SKILL":
+                valid = ("TEAMWORK_SCORE".equals(evaluateType)
+                        || "PROBLEM_SOLVE_SCORE".equals(evaluateType)
+                        || "INTERPERSONAL_SCORE".equals(evaluateType))
+                        && "NORMALIZED_RANGE".equals(matchMethod);
+                break;
+            case "TECHNICAL_SKILL":
+                valid = "TECHNICAL_SKILL".equals(evaluateType) && "BINARY_MATCH".equals(matchMethod);
+                break;
+            case "TOOL":
+                valid = "TOOL".equals(evaluateType) && "BINARY_MATCH".equals(matchMethod);
+                break;
+            default:
+                valid = false;
+        }
+        if (!valid) {
+            throw new IllegalStateException("The evaluation rule for '" + requirementName
+                    + "' does not match its requirement category.");
+        }
+    }
+
+    private String loadCareerName(Connection connection, long careerId) throws SQLException {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT CAREER_NAME FROM CAREER WHERE CAREER_ID = ?")) {
+            ps.setLong(1, careerId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) throw new IllegalArgumentException("Career not found: " + careerId);
+                return rs.getString("CAREER_NAME");
+            }
+        }
+    }
+
+    private StudentData loadStudentData(Connection connection, int accountId) throws SQLException {
         StudentData data = new StudentData();
-        try (PreparedStatement ps = c.prepareStatement(
-                "SELECT CGPA FROM USER_ACCOUNT WHERE USER_ID=?")) {
-            ps.setInt(1, userId);
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT CGPA FROM STUDENT WHERE USER_ID = ?")) {
+            ps.setInt(1, accountId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) throw new IllegalArgumentException("Student account not found.");
-                Object cgpa = rs.getObject(1);
-                if (cgpa instanceof Number) data.cgpa = ((Number) cgpa).doubleValue();
+                data.cgpa = nullableDouble(rs, "CGPA");
             }
         }
-        try (PreparedStatement ps = c.prepareStatement(
+        try (PreparedStatement ps = connection.prepareStatement(
                 "SELECT INTERPERSONAL_SCORE, TEAMWORK_SCORE, PROBLEM_SOLVE_SCORE "
-                + "FROM SKILLS_ASSESSMENT WHERE USER_ID=? AND ASSESSMENT_STATUS='COMPLETED' "
+                + "FROM SKILLS_ASSESSMENT WHERE USER_ID = ? "
+                + "AND ASSESSMENT_STATUS = 'COMPLETED' "
                 + "ORDER BY ASSESSMENT_DATE DESC, ASSESSMENT_ID DESC LIMIT 1")) {
-            ps.setInt(1, userId);
+            ps.setInt(1, accountId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    data.interpersonal = readNullableDouble(rs, "INTERPERSONAL_SCORE");
-                    data.teamwork = readNullableDouble(rs, "TEAMWORK_SCORE");
-                    data.problemSolving = readNullableDouble(rs, "PROBLEM_SOLVE_SCORE");
+                    data.interpersonal = nullableDouble(rs, "INTERPERSONAL_SCORE");
+                    data.teamwork = nullableDouble(rs, "TEAMWORK_SCORE");
+                    data.problemSolving = nullableDouble(rs, "PROBLEM_SOLVE_SCORE");
                 }
             }
         }
-        try (PreparedStatement ps = c.prepareStatement(
-                "SELECT SKILL_NAME, SKILL_TYPE FROM USER_SKILL WHERE USER_ID=?")) {
-            ps.setInt(1, userId);
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT SKILL_NAME, SKILL_TYPE FROM USER_SKILL WHERE USER_ID = ?")) {
+            ps.setInt(1, accountId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    String skillName = rs.getString("SKILL_NAME");
-                    String skillType = rs.getString("SKILL_TYPE");
-                    if (skillName == null || skillName.isBlank()) continue;
-                    if ("TECHNICAL".equalsIgnoreCase(skillType)) {
-                        data.technicalSkills.add(normalize(skillName));
-                        data.technicalSkillCount++;
-                    } else if ("TOOL".equalsIgnoreCase(skillType)) {
-                        data.tools.add(normalize(skillName));
-                        data.toolCount++;
+                    String name = rs.getString("SKILL_NAME");
+                    if (name == null || name.isBlank()) continue;
+                    String normalized = normalizeSkill(name);
+                    if ("TECHNICAL".equalsIgnoreCase(rs.getString("SKILL_TYPE"))) {
+                        data.technicalSkills.add(normalized);
+                    } else if ("TOOL".equalsIgnoreCase(rs.getString("SKILL_TYPE"))) {
+                        data.tools.add(normalized);
                     }
                 }
             }
@@ -212,56 +290,121 @@ public final class CareerRuleScoringService {
         return data;
     }
 
-    private static Double readNullableDouble(ResultSet rs, String col) throws SQLException {
-        double v = rs.getDouble(col);
-        return rs.wasNull() ? null : v;
-    }
-
-    private static Double lsasScoreFor(StudentData s, String name) {
-        switch (name) {
-            case "Teamwork": return s.teamwork;
-            case "Problem Solving": return s.problemSolving;
-            case "Interpersonal Communication": return s.interpersonal;
-            default: return null;
+    private static Double numericValue(StudentData student, String evaluateType) {
+        switch (evaluateType) {
+            case "CGPA": return student.cgpa;
+            case "TEAMWORK_SCORE": return student.teamwork;
+            case "PROBLEM_SOLVE_SCORE": return student.problemSolving;
+            case "INTERPERSONAL_SCORE": return student.interpersonal;
+            default: throw new IllegalStateException("Unsupported NORMALIZED_RANGE EVALUATE_TYPE: "
+                    + evaluateType);
         }
     }
 
-    private static String normalize(String text) {
-        return text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9#+]", "");
+    private static String missingMessage(String evaluateType) {
+        switch (evaluateType) {
+            case "CGPA": return "Provide your CGPA in My Profile.";
+            case "TEAMWORK_SCORE":
+            case "PROBLEM_SOLVE_SCORE":
+            case "INTERPERSONAL_SCORE": return "Complete the LSAS skills assessment.";
+            default: return "Student data is missing for " + evaluateType + ".";
+        }
     }
 
-    private static final Map<String, List<String>> ALIASES = createAliases();
-    private static Map<String, List<String>> createAliases() {
-        Map<String, List<String>> map = new HashMap<>();
-        map.put(normalize("Java"), List.of("Java", "Java Development"));
-        map.put(normalize("REST API Integration"), List.of("REST API Integration", "RESTful API Integration"));
-        map.put(normalize("HTML"), List.of("HTML", "HTML5"));
-        map.put(normalize("CSS"), List.of("CSS", "CSS3"));
-        map.put(normalize("React"), List.of("React", "React.js"));
-        map.put(normalize("Agile / Scrum"), List.of("Agile / Scrum", "Agile", "Scrum"));
-        return Collections.unmodifiableMap(map);
+    private static String displayEvaluateType(String evaluateType) {
+        switch (evaluateType) {
+            case "CGPA": return "CGPA";
+            case "TEAMWORK_SCORE": return "Teamwork score";
+            case "PROBLEM_SOLVE_SCORE": return "Problem Solving score";
+            case "INTERPERSONAL_SCORE": return "Interpersonal Communication score";
+            default: return evaluateType;
+        }
+    }
+
+    private static int categoryFor(String type) {
+        switch (type) {
+            case "ACADEMIC": return 0;
+            case "PERSONAL_SKILL": return 1;
+            case "TECHNICAL_SKILL": return 2;
+            case "TOOL": return 3;
+            default: throw new IllegalStateException("Unsupported requirement type " + type);
+        }
+    }
+
+    private static String normalizeType(String type) {
+        String value = type == null ? "" : type.trim().toUpperCase(Locale.ROOT);
+        if ("PERSONAL".equals(value)) return "PERSONAL_SKILL";
+        if ("TECHNICAL".equals(value)) return "TECHNICAL_SKILL";
+        return value;
+    }
+
+    private static String normalizeCode(String value) {
+        return value == null ? "" : value.trim().toUpperCase(Locale.ROOT);
+    }
+
+    private static Double nullableDouble(ResultSet rs, String column) throws SQLException {
+        double value = rs.getDouble(column);
+        return rs.wasNull() ? null : value;
+    }
+
+    private static String normalizeSkill(String text) {
+        return text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9#+]", "");
     }
 
     public static String canonicalizeSkillName(String skillName) {
         String cleaned = skillName == null ? "" : skillName.trim();
-        String normalized = normalize(cleaned);
-        for (Map.Entry<String, List<String>> entry : ALIASES.entrySet()) {
-            for (String alias : entry.getValue()) {
-                if (normalize(alias).equals(normalized)) {
-                    return entry.getValue().get(0);
-                }
-            }
+        if ("Java Development".equalsIgnoreCase(cleaned)) return "Java";
+        if ("RESTful API Integration".equalsIgnoreCase(cleaned)) return "REST API Integration";
+        if ("HTML5".equalsIgnoreCase(cleaned)) return "HTML";
+        if ("CSS3".equalsIgnoreCase(cleaned)) return "CSS";
+        if ("React.js".equalsIgnoreCase(cleaned)) return "React";
+        if ("Agile".equalsIgnoreCase(cleaned) || "Scrum".equalsIgnoreCase(cleaned)) {
+            return "Agile / Scrum";
         }
         return cleaned;
     }
 
-    private static boolean hasSkill(Set<String> reported, String standardizedName) {
-        if (reported.contains(normalize(standardizedName))) return true;
-        List<String> aliases = ALIASES.get(normalize(standardizedName));
-        if (aliases != null) {
-            for (String alias : aliases) if (reported.contains(normalize(alias))) return true;
-        }
+    private static boolean hasSkill(Set<String> skills, String name) {
+        String normalized = normalizeSkill(name);
+        if (skills.contains(normalized)) return true;
+        if ("Java".equalsIgnoreCase(name) && skills.contains(normalizeSkill("Java Development"))) return true;
+        if ("HTML".equalsIgnoreCase(name) && skills.contains("html5")) return true;
+        if ("CSS".equalsIgnoreCase(name) && skills.contains("css3")) return true;
+        if ("REST API Integration".equalsIgnoreCase(name)
+                && skills.contains(normalizeSkill("RESTful API Integration"))) return true;
+        if ("React".equalsIgnoreCase(name) && skills.contains("reactjs")) return true;
+        if ("Agile / Scrum".equalsIgnoreCase(name)
+                && (skills.contains("agile") || skills.contains("scrum"))) return true;
         return false;
+    }
+
+    private static boolean isSupportedCareer(String name) {
+        for (String supported : CAREER_NAMES) if (supported.equals(name)) return true;
+        return false;
+    }
+
+    private static final class Rule {
+        final String requirementType;
+        final String requirementName;
+        final int category;
+        final String evaluateType;
+        final String matchMethod;
+        final String expectedValue;
+        final Double minValue;
+        final Double maxValue;
+
+        Rule(String requirementType, String requirementName, int category,
+             String evaluateType, String matchMethod, String expectedValue,
+             Double minValue, Double maxValue) {
+            this.requirementType = requirementType;
+            this.requirementName = requirementName;
+            this.category = category;
+            this.evaluateType = evaluateType;
+            this.matchMethod = matchMethod;
+            this.expectedValue = expectedValue;
+            this.minValue = minValue;
+            this.maxValue = maxValue;
+        }
     }
 
     private static final class StudentData {
@@ -269,43 +412,41 @@ public final class CareerRuleScoringService {
         Double interpersonal;
         Double teamwork;
         Double problemSolving;
-        int technicalSkillCount;
-        int toolCount;
-        // Keep technical skills and tools separate so a tool cannot satisfy
-        // a technical-skill requirement (or vice versa).
         final Set<String> technicalSkills = new HashSet<>();
         final Set<String> tools = new HashSet<>();
     }
 
-    private static final class Rule {
-        final String requirementType;
-        final String requirementName;
-        final double weightPercent;
-        Rule(String type, String name, double weight) {
-            this.requirementType = type;
-            this.requirementName = name;
-            this.weightPercent = weight;
+    private static final class Evaluation {
+        final double matchFactor;
+        final String status;
+        Evaluation(double matchFactor, String status) {
+            this.matchFactor = matchFactor;
+            this.status = status;
         }
     }
 
     public static final class RuleOutcome {
         private final String requirementType;
         private final String requirementName;
-        private final double weightPercent;
+        private final String matchMethod;
         private final double matchFactor;
-        private final double contributionPercent;
         private final String status;
-        RuleOutcome(String type, String name, double weight, double match, double contribution, String status) {
+        private final int category;
+        private double contributionPercent;
+
+        RuleOutcome(String type, String name, String matchMethod,
+                    double matchFactor, String status, int category) {
             this.requirementType = type;
             this.requirementName = name;
-            this.weightPercent = weight;
-            this.matchFactor = match;
-            this.contributionPercent = contribution;
+            this.matchMethod = matchMethod;
+            this.matchFactor = matchFactor;
             this.status = status;
+            this.category = category;
         }
+        void setContributionPercent(double value) { contributionPercent = value; }
         public String getRequirementType() { return requirementType; }
         public String getRequirementName() { return requirementName; }
-        public double getWeightPercent() { return weightPercent; }
+        public String getMatchMethod() { return matchMethod; }
         public double getMatchFactor() { return matchFactor; }
         public double getContributionPercent() { return contributionPercent; }
         public String getStatus() { return status; }
@@ -319,6 +460,7 @@ public final class CareerRuleScoringService {
         private final int evaluatedRuleCount;
         private final List<String> missingInputs;
         private final List<RuleOutcome> ruleOutcomes;
+
         ScoreReport(long careerId, String careerName, boolean complete, Double suitabilityPercent,
                     int evaluatedRuleCount, List<String> missingInputs, List<RuleOutcome> outcomes) {
             this.careerId = careerId;

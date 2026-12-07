@@ -1,3 +1,4 @@
+
 package com.careerpath.controller;
 
 import com.careerpath.dao.AssessmentDAO;
@@ -20,11 +21,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 @WebServlet("/student/assessment")
-public class AssessmentController
-        extends HttpServlet {
+public class AssessmentController extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
-
 
     // =====================================================
     // DISPLAY ASSESSMENT
@@ -36,228 +35,134 @@ public class AssessmentController
             HttpServletResponse response)
             throws ServletException, IOException {
 
+        HttpSession session = request.getSession(false);
 
-        HttpSession session =
-                request.getSession(false);
-
-
-        // =========================================
         // CHECK LOGIN
-        // =========================================
-
         if (session == null
-                || session.getAttribute("userId") == null) {
+                || session.getAttribute("accountId") == null) {
 
             response.sendRedirect(
-                    request.getContextPath()
-                    + "/login.jsp"
+                    request.getContextPath() + "/login.jsp"
             );
-
             return;
         }
 
+        // ALLOW STUDENT AND GRADUATE
+        String userRole = (String) session.getAttribute("userRole");
 
-        String userRole =
-                (String) session.getAttribute(
-                        "userRole"
-                );
-
-
-        if (!"student".equalsIgnoreCase(userRole)) {
+        if (!"student".equalsIgnoreCase(userRole)
+                && !"graduate".equalsIgnoreCase(userRole)) {
 
             response.sendError(
                     HttpServletResponse.SC_FORBIDDEN,
-                    "Student access only."
+                    "Student or graduate access only."
             );
-
             return;
         }
 
+        int accountId = (Integer) session.getAttribute("accountId");
 
-        int userId =
-                (Integer) session.getAttribute(
-                        "userId"
-                );
+        // LOAD SHARED STUDENT PROFILE
+        // Both Active Students and Graduates exist in STUDENT.
+        // Do not require an ACTIVE_STUDENT child record.
 
+        StudentDAO studentDAO = new StudentDAO();
 
-        // =========================================
-        // LOAD STUDENT
-        // =========================================
-
-        StudentDAO studentDAO =
-                new StudentDAO();
-
-
-        Student student =
-                studentDAO.getStudentById(
-                        userId
-                );
-
+        Student student = studentDAO.getStudentById(accountId);
 
         if (student == null) {
 
             response.sendError(
                     HttpServletResponse.SC_NOT_FOUND,
-                    "Student not found."
+                    "User profile not found."
             );
-
             return;
         }
 
-
-        // =========================================
-        // LOAD QUESTIONS
-        // =========================================
+        // LOAD ACTIVE QUESTIONS
 
         AssessmentQuestionDAO questionDAO =
                 new AssessmentQuestionDAO();
 
-
         List<AssessmentQuestion> questions =
-                questionDAO.getAllQuestions();
+                questionDAO.getActiveQuestions();
 
-
-        // =========================================
         // ASSESSMENT INFORMATION
-        // =========================================
 
-        AssessmentDAO assessmentDAO =
-                new AssessmentDAO();
-
+        AssessmentDAO assessmentDAO = new AssessmentDAO();
 
         Integer latestCompletedAssessmentId =
-                assessmentDAO
-                        .getLatestCompletedAssessmentId(
-                                userId
-                        );
-
+                assessmentDAO.getLatestCompletedAssessmentId(accountId);
 
         Integer inProgressAssessmentId =
-                assessmentDAO
-                        .getInProgressAssessmentId(
-                                userId
-                        );
-
+                assessmentDAO.getInProgressAssessmentId(accountId);
 
         boolean hasCompletedAssessment =
                 latestCompletedAssessmentId != null;
 
-
         boolean retakeRequested =
                 "true".equalsIgnoreCase(
-                        request.getParameter(
-                                "retake"
-                        )
+                        request.getParameter("retake")
                 );
-
 
         Integer assessmentId = null;
 
-
-        // =========================================
-        // RESUME / CREATE ASSESSMENT
-        // =========================================
+        // RESUME OR CREATE ASSESSMENT
 
         if (inProgressAssessmentId != null) {
 
             // Resume unfinished assessment
+            assessmentId = inProgressAssessmentId;
+
+        } else if (!hasCompletedAssessment || retakeRequested) {
+
+            // Create new assessment or retake
             assessmentId =
-                    inProgressAssessmentId;
+                    assessmentDAO.createInProgressAssessment(accountId);
 
-        } else if (
-                !hasCompletedAssessment
-                || retakeRequested
-        ) {
-
-            // New assessment / Retake
-            assessmentId =
-                    assessmentDAO
-                            .createInProgressAssessment(
-                                    userId
-                            );
-
-
-            if (assessmentId == null
-                    || assessmentId <= 0) {
+            if (assessmentId == null || assessmentId <= 0) {
 
                 response.sendError(
-                        HttpServletResponse
-                                .SC_INTERNAL_SERVER_ERROR,
+                        HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
                         "Unable to start assessment."
                 );
-
                 return;
             }
         }
 
-
-        // =========================================
         // LOAD SAVED ANSWERS
-        // =========================================
 
         Map<Integer, Integer> savedResponses =
                 new LinkedHashMap<>();
 
-
         if (assessmentId != null) {
 
             savedResponses =
-                    assessmentDAO
-                            .getSavedResponses(
-                                    assessmentId,
-                                    userId
-                            );
+                    assessmentDAO.getSavedResponses(
+                            assessmentId,
+                            accountId
+                    );
         }
 
-
-        // =========================================
         // SEND DATA TO JSP
-        // =========================================
 
-        request.setAttribute(
-                "student",
-                student
-        );
-
-
-        request.setAttribute(
-                "questions",
-                questions
-        );
-
-
-        request.setAttribute(
-                "assessmentId",
-                assessmentId
-        );
-
-
-        request.setAttribute(
-                "savedResponses",
-                savedResponses
-        );
-
-
+        request.setAttribute("student", student);
+        request.setAttribute("questions", questions);
+        request.setAttribute("assessmentId", assessmentId);
+        request.setAttribute("savedResponses", savedResponses);
         request.setAttribute(
                 "latestAssessmentId",
                 latestCompletedAssessmentId
         );
-
-
         request.setAttribute(
                 "hasCompletedAssessment",
                 hasCompletedAssessment
         );
 
-
         request.getRequestDispatcher(
                 "/student/assessment.jsp"
-        ).forward(
-                request,
-                response
-        );
+        ).forward(request, response);
     }
-
 
     // =====================================================
     // AUTOSAVE / SUBMIT
@@ -269,70 +174,57 @@ public class AssessmentController
             HttpServletResponse response)
             throws ServletException, IOException {
 
+        request.setCharacterEncoding("UTF-8");
 
-        request.setCharacterEncoding(
-                "UTF-8"
-        );
+        HttpSession session = request.getSession(false);
 
-
-        HttpSession session =
-                request.getSession(false);
-
-
-        // =========================================
         // CHECK LOGIN
-        // =========================================
 
         if (session == null
-                || session.getAttribute("userId") == null) {
+                || session.getAttribute("accountId") == null) {
 
             response.sendError(
                     HttpServletResponse.SC_UNAUTHORIZED
             );
-
             return;
         }
 
+        // ALLOW STUDENT AND GRADUATE
 
-        int userId =
-                (Integer) session.getAttribute(
-                        "userId"
-                );
+        String userRole = (String) session.getAttribute("userRole");
 
+        if (!"student".equalsIgnoreCase(userRole)
+                && !"graduate".equalsIgnoreCase(userRole)) {
 
-        // =========================================
+            response.sendError(
+                    HttpServletResponse.SC_FORBIDDEN,
+                    "Student or graduate access only."
+            );
+            return;
+        }
+
+        int accountId = (Integer) session.getAttribute("accountId");
+
         // GET ASSESSMENT ID
-        // =========================================
 
         String assessmentIdValue =
-                request.getParameter(
-                        "assessmentId"
-                );
-
+                request.getParameter("assessmentId");
 
         if (assessmentIdValue == null
-                || assessmentIdValue
-                        .trim()
-                        .isEmpty()) {
+                || assessmentIdValue.trim().isEmpty()) {
 
             response.sendError(
                     HttpServletResponse.SC_BAD_REQUEST,
                     "Assessment ID is missing."
             );
-
             return;
         }
 
-
         int assessmentId;
-
 
         try {
 
-            assessmentId =
-                    Integer.parseInt(
-                            assessmentIdValue
-                    );
+            assessmentId = Integer.parseInt(assessmentIdValue);
 
         } catch (NumberFormatException e) {
 
@@ -340,75 +232,44 @@ public class AssessmentController
                     HttpServletResponse.SC_BAD_REQUEST,
                     "Invalid assessment ID."
             );
-
             return;
         }
 
-
-        // =========================================
         // ACTION
-        // =========================================
 
-        String action =
-                request.getParameter(
-                        "action"
-                );
-
+        String action = request.getParameter("action");
 
         if (action == null) {
             action = "autosave";
         }
 
-
-        // =========================================
-        // LOAD QUESTIONS
-        // =========================================
+        // LOAD ACTIVE QUESTIONS
 
         AssessmentQuestionDAO questionDAO =
                 new AssessmentQuestionDAO();
 
-
         List<AssessmentQuestion> questions =
-                questionDAO.getAllQuestions();
+                questionDAO.getActiveQuestions();
 
-
-        // =========================================
-        // READ ANSWERED QUESTIONS ONLY
-        // =========================================
+        // READ ANSWERS
 
         Map<Integer, Integer> responses =
                 new LinkedHashMap<>();
 
+        for (AssessmentQuestion question : questions) {
 
-        for (AssessmentQuestion question
-                : questions) {
+            String value = request.getParameter(
+                    "answer_" + question.getQuestionId()
+            );
 
-
-            String value =
-                    request.getParameter(
-                            "answer_"
-                            + question.getQuestionId()
-                    );
-
-
-            /*
-             * IMPORTANT:
-             * Missing answers are allowed during autosave.
-             */
-            if (value == null
-                    || value.trim().isEmpty()) {
-
+            // Missing answers are allowed during autosave.
+            if (value == null || value.trim().isEmpty()) {
                 continue;
             }
 
-
             try {
 
-                int score =
-                        Integer.parseInt(
-                                value
-                        );
-
+                int score = Integer.parseInt(value);
 
                 if (score < 1 || score > 5) {
 
@@ -416,16 +277,13 @@ public class AssessmentController
                             HttpServletResponse.SC_BAD_REQUEST,
                             "Invalid response value."
                     );
-
                     return;
                 }
-
 
                 responses.put(
                         question.getQuestionId(),
                         score
                 );
-
 
             } catch (NumberFormatException e) {
 
@@ -433,64 +291,24 @@ public class AssessmentController
                         HttpServletResponse.SC_BAD_REQUEST,
                         "Invalid response value."
                 );
-
                 return;
             }
         }
 
+        AssessmentDAO assessmentDAO = new AssessmentDAO();
 
-        AssessmentDAO assessmentDAO =
-                new AssessmentDAO();
-
-
-        // =========================================
         // AUTO SAVE
-        // =========================================
 
-        if ("autosave".equalsIgnoreCase(
-                action)) {
+        if ("autosave".equalsIgnoreCase(action)) {
 
-
-            System.out.println(
-                    "AUTO SAVE CALLED"
+            boolean saved = assessmentDAO.saveProgress(
+                    assessmentId,
+                    accountId,
+                    responses
             );
-
-            System.out.println(
-                    "Assessment ID = "
-                    + assessmentId
-            );
-
-            System.out.println(
-                    "User ID = "
-                    + userId
-            );
-
-            System.out.println(
-                    "Responses = "
-                    + responses.size()
-            );
-
-
-            boolean saved =
-                    assessmentDAO.saveProgress(
-                            assessmentId,
-                            userId,
-                            responses
-                    );
-
-
-            System.out.println(
-                    "AUTO SAVE RESULT = "
-                    + saved
-            );
-
 
             if (saved) {
 
-                /*
-                 * 204 = successful request,
-                 * no page content needed.
-                 */
                 response.setStatus(
                         HttpServletResponse.SC_NO_CONTENT
                 );
@@ -498,78 +316,57 @@ public class AssessmentController
             } else {
 
                 response.sendError(
-                        HttpServletResponse
-                                .SC_INTERNAL_SERVER_ERROR,
+                        HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
                         "Unable to auto-save assessment."
                 );
             }
 
-
             return;
         }
 
-
-        // =========================================
         // FINAL SUBMISSION
-        // =========================================
 
-        if ("submit".equalsIgnoreCase(
-                action)) {
+        if ("submit".equalsIgnoreCase(action)) {
 
-
-            /*
-             * First save whatever was submitted.
-             */
-            boolean progressSaved =
-                    assessmentDAO.saveProgress(
-                            assessmentId,
-                            userId,
-                            responses
-                    );
-
+            // Save submitted answers first.
+            boolean progressSaved = assessmentDAO.saveProgress(
+                    assessmentId,
+                    accountId,
+                    responses
+            );
 
             if (!progressSaved) {
 
                 response.sendRedirect(
                         request.getContextPath()
-                        + "/student/assessment"
-                        + "?error=save"
+                        + "/student/assessment?error=save"
                 );
-
                 return;
             }
 
-
-            // All 43 questions required
-            if (responses.size()
-                    != questions.size()) {
+            // All active questions must be answered.
+            if (responses.size() != questions.size()) {
 
                 response.sendRedirect(
                         request.getContextPath()
-                        + "/student/assessment"
-                        + "?error=incomplete"
+                        + "/student/assessment?error=incomplete"
                 );
-
                 return;
             }
 
-
             boolean completed =
-                    assessmentDAO
-                            .completeAssessment(
-                                    assessmentId,
-                                    userId,
-                                    questions,
-                                    responses
-                            );
-
+                    assessmentDAO.completeAssessment(
+                            assessmentId,
+                            accountId,
+                            questions,
+                            responses
+                    );
 
             if (completed) {
 
                 response.sendRedirect(
                         request.getContextPath()
-                        + "/student/assessment/result"
-                        + "?assessmentId="
+                        + "/student/assessment/result?assessmentId="
                         + assessmentId
                 );
 
@@ -577,15 +374,12 @@ public class AssessmentController
 
                 response.sendRedirect(
                         request.getContextPath()
-                        + "/student/assessment"
-                        + "?error=submit"
+                        + "/student/assessment?error=submit"
                 );
             }
 
-
             return;
         }
-
 
         response.sendError(
                 HttpServletResponse.SC_BAD_REQUEST,

@@ -1,0 +1,343 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="java.util.List" %>
+<%@ page import="java.text.SimpleDateFormat" %>
+<%@ page import="com.careerpath.model.LearningResource" %>
+
+<%!
+    private String esc(Object value) {
+        if (value == null) return "";
+        return String.valueOf(value).replace("&", "&amp;")
+                .replace("<", "&lt;").replace(">", "&gt;")
+                .replace("\"", "&quot;").replace("'", "&#39;");
+    }
+
+    private String typeLabel(String value) {
+        if (value == null || value.isBlank()) return "Other";
+        String lower = value.toLowerCase(java.util.Locale.ROOT);
+        return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
+    }
+%>
+<%
+    String ctx = request.getContextPath();
+    List<LearningResource> resources = (List<LearningResource>) request.getAttribute("resources");
+    if (resources == null) resources = java.util.Collections.emptyList();
+    LearningResource editResource = (LearningResource) request.getAttribute("editResource");
+    String adminName = (String) request.getAttribute("adminName");
+    if (adminName == null || adminName.isBlank()) adminName = "Administrator";
+    String displayName = adminName.trim().split("\\s+")[0];
+    String csrfToken = (String) request.getAttribute("csrfToken");
+    String flashMessage = (String) request.getAttribute("flashMessage");
+    String flashType = (String) request.getAttribute("flashType");
+    if (flashType == null) flashType = "success";
+    int activeCount = request.getAttribute("activeCount") == null ? 0 : (Integer) request.getAttribute("activeCount");
+    int inactiveCount = request.getAttribute("inactiveCount") == null ? 0 : (Integer) request.getAttribute("inactiveCount");
+    SimpleDateFormat dateFormat = new SimpleDateFormat("dd MMM yyyy");
+    boolean editing = editResource != null;
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Learning Resources | Career Path</title>
+    <link rel="stylesheet" href="<%= esc(ctx) %>/style.css">
+    <link rel="stylesheet" href="<%= esc(ctx) %>/adminDashboard.css">
+    <link rel="stylesheet" href="<%= esc(ctx) %>/learningResources.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body class="dashboard-body admin-body">
+<div class="student-dashboard admin-dashboard-layout" id="adminDashboardLayout">
+    <aside class="student-sidebar admin-sidebar" aria-label="Admin navigation">
+        <div>
+            <div class="dashboard-brand">
+                <div class="dashboard-logo"><i class="bi bi-stars"></i></div>
+                <div><h2>Career Path</h2></div>
+            </div>
+            <p class="sidebar-label">ADMIN PANEL</p>
+            <nav class="dashboard-menu">
+                <a href="<%= esc(ctx) %>/admin/dashboard" class="dashboard-menu-item">
+                    <i class="bi bi-grid"></i><span>Dashboard</span>
+                </a>
+                <a href="<%= esc(ctx) %>/admin/assessment-questions" class="dashboard-menu-item">
+                    <i class="bi bi-clipboard-check"></i><span>Assessment Questions</span>
+                </a>
+                <a href="<%= esc(ctx) %>/admin/career-requirements" class="dashboard-menu-item">
+                    <i class="bi bi-briefcase"></i><span>Career Requirements</span>
+                </a>
+                <a href="<%= esc(ctx) %>/admin/learning-resources" class="dashboard-menu-item active" aria-current="page">
+                    <i class="bi bi-journal-bookmark"></i><span>Learning Resources</span>
+                </a>
+                <a href="<%= esc(ctx) %>/admin/dashboard#career-report" class="dashboard-menu-item">
+                    <i class="bi bi-file-earmark"></i><span>Career Report</span>
+                </a>
+            </nav>
+        </div>
+        <div class="sidebar-footer">
+            <a href="<%= esc(ctx) %>/logout" class="dashboard-menu-item">
+                <i class="bi bi-box-arrow-right"></i><span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="student-main admin-main learning-admin-main">
+        <header class="dashboard-header admin-header">
+            <div class="dashboard-header-left">
+                <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar" aria-expanded="true">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div>
+                    <h1>Manage Learning Resources</h1>
+                    <p>Add and maintain shared learning materials for students and graduates.</p>
+                </div>
+            </div>
+            <div class="dashboard-user admin-account">
+                <div class="dashboard-avatar"><i class="bi bi-person-gear"></i></div>
+                <div><strong><%= esc(adminName) %></strong><span>Administrator</span></div>
+            </div>
+        </header>
+
+        <section class="learning-welcome">
+            <div>
+                <span class="admin-eyebrow">LEARNING RESOURCE LIBRARY</span>
+                <h2>Build a useful learning library, <%= esc(displayName) %>.</h2>
+                <p>Manage courses, tutorials, videos, articles and other materials that can support students and graduates in developing their IT skills.</p>
+            </div>
+            <div class="learning-welcome-icon"><i class="bi bi-journal-richtext"></i></div>
+        </section>
+
+        <section class="learning-stat-grid" aria-label="Learning resource statistics">
+            <article class="learning-stat learning-stat-purple">
+                <span class="learning-stat-icon"><i class="bi bi-collection"></i></span>
+                <span>Total Resources</span>
+                <strong><%= resources.size() %></strong>
+                <small>All saved learning materials</small>
+            </article>
+            <article class="learning-stat learning-stat-mint">
+                <span class="learning-stat-icon"><i class="bi bi-check-circle"></i></span>
+                <span>Active Resources</span>
+                <strong><%= activeCount %></strong>
+                <small>Available to students and graduates</small>
+            </article>
+            <article class="learning-stat learning-stat-pink">
+                <span class="learning-stat-icon"><i class="bi bi-pause-circle"></i></span>
+                <span>Inactive Resources</span>
+                <strong><%= inactiveCount %></strong>
+                <small>Hidden but safely retained</small>
+            </article>
+        </section>
+
+        <% if (flashMessage != null && !flashMessage.isBlank()) { %>
+            <div class="learning-alert <%= "error".equals(flashType) ? "learning-alert-error" : "learning-alert-success" %>" role="status">
+                <i class="bi <%= "error".equals(flashType) ? "bi-exclamation-circle" : "bi-check-circle" %>"></i>
+                <span><%= esc(flashMessage) %></span>
+            </div>
+        <% } %>
+
+        <section class="learning-info-note">
+            <i class="bi bi-info-circle-fill"></i>
+            <p><strong>Shared resource library:</strong> Resources are not assigned to a specific career. They are available to all students and graduates. The related skill tag helps the Learning Suggestion feature match a resource to a student's identified skill gap.</p>
+        </section>
+
+        <section class="learning-admin-grid">
+            <article class="learning-panel learning-form-panel">
+                <div class="learning-panel-heading">
+                    <div>
+                        <span class="learning-eyebrow"><%= editing ? "UPDATE RESOURCE" : "RESOURCE DETAILS" %></span>
+                        <h2><%= editing ? "Edit Learning Resource" : "Add New Resource" %></h2>
+                        <p><%= editing ? "Update the selected learning material." : "Add a useful learning material to the shared library." %></p>
+                    </div>
+                    <span class="learning-heading-icon"><i class="bi <%= editing ? "bi-pencil-square" : "bi-plus-lg" %>"></i></span>
+                </div>
+
+                <form method="post" action="<%= esc(ctx) %>/admin/learning-resources" class="learning-resource-form">
+                    <input type="hidden" name="csrfToken" value="<%= esc(csrfToken) %>">
+                    <input type="hidden" name="action" value="<%= editing ? "update" : "add" %>">
+                    <% if (editing) { %>
+                        <input type="hidden" name="resourceId" value="<%= editResource.getResourceId() %>">
+                    <% } %>
+
+                    <div class="learning-form-field">
+                        <label for="resourceTitle">Resource Title <span>*</span></label>
+                        <input type="text" id="resourceTitle" name="title" maxlength="200" required
+                               placeholder="e.g. Java Programming for Beginners"
+                               value="<%= editing ? esc(editResource.getTitle()) : "" %>">
+                    </div>
+
+                    <div class="learning-form-row">
+                        <div class="learning-form-field">
+                            <label for="resourceType">Resource Type <span>*</span></label>
+                            <select id="resourceType" name="resourceType" required>
+                                <option value="">Select type</option>
+                                <% String currentType = editing ? editResource.getResourceType() : ""; %>
+                                <option value="COURSE" <%= "COURSE".equalsIgnoreCase(currentType) ? "selected" : "" %>>Course</option>
+                                <option value="TUTORIAL" <%= "TUTORIAL".equalsIgnoreCase(currentType) ? "selected" : "" %>>Tutorial</option>
+                                <option value="VIDEO" <%= "VIDEO".equalsIgnoreCase(currentType) ? "selected" : "" %>>Video</option>
+                                <option value="ARTICLE" <%= "ARTICLE".equalsIgnoreCase(currentType) ? "selected" : "" %>>Article</option>
+                                <option value="DOCUMENT" <%= "DOCUMENT".equalsIgnoreCase(currentType) ? "selected" : "" %>>Document</option>
+                                <option value="OTHER" <%= "OTHER".equalsIgnoreCase(currentType) ? "selected" : "" %>>Other</option>
+                            </select>
+                        </div>
+                        <div class="learning-form-field">
+                            <label for="skillName">Related Skill <span>*</span></label>
+                            <input type="text" id="skillName" name="skillName" maxlength="150" required
+                                   placeholder="e.g. Java, HTML, Communication"
+                                   value="<%= editing ? esc(editResource.getSkillName()) : "" %>">
+                        </div>
+                    </div>
+                    <p class="learning-field-help">This is a skill tag, not a career assignment. Use the same skill wording used in Career Requirements where possible.</p>
+
+                    <div class="learning-form-field">
+                        <label for="resourceDescription">Description</label>
+                        <textarea id="resourceDescription" name="description" rows="4" maxlength="10000"
+                                  placeholder="Briefly describe what students can learn from this resource."><%= editing ? esc(editResource.getDescription()) : "" %></textarea>
+                    </div>
+
+                    <div class="learning-form-field">
+                        <label for="resourceUrl">Resource URL</label>
+                        <input type="url" id="resourceUrl" name="resourceUrl" maxlength="1000"
+                               placeholder="https://example.com/learning-resource"
+                               value="<%= editing ? esc(editResource.getResourceUrl()) : "" %>">
+                        <small>Use a valid http:// or https:// link. The URL can be left blank if the material has no online link.</small>
+                    </div>
+
+                    <div class="learning-form-actions">
+                        <button type="submit" class="learning-primary-btn">
+                            <i class="bi <%= editing ? "bi-save" : "bi-plus-circle" %>"></i>
+                            <%= editing ? "Save Changes" : "Add Resource" %>
+                        </button>
+                        <% if (editing) { %>
+                            <a href="<%= esc(ctx) %>/admin/learning-resources" class="learning-secondary-btn">Cancel</a>
+                        <% } %>
+                    </div>
+                </form>
+            </article>
+
+            <article class="learning-panel learning-guidance-panel">
+                <div class="learning-panel-heading">
+                    <div><span class="learning-eyebrow">ADMIN GUIDE</span><h2>Resource Guidelines</h2></div>
+                    <span class="learning-heading-icon"><i class="bi bi-lightbulb"></i></span>
+                </div>
+                <div class="learning-guide-item">
+                    <span><i class="bi bi-link-45deg"></i></span>
+                    <div><strong>Use trusted sources</strong><p>Choose reliable courses, tutorials, videos and documentation.</p></div>
+                </div>
+                <div class="learning-guide-item">
+                    <span><i class="bi bi-tags"></i></span>
+                    <div><strong>Use clear skill tags</strong><p>For example: Java, Python, HTML, CSS, SQL or Communication.</p></div>
+                </div>
+                <div class="learning-guide-item">
+                    <span><i class="bi bi-people"></i></span>
+                    <div><strong>Keep resources general</strong><p>Do not assign a resource to a particular career. The same library can support different students.</p></div>
+                </div>
+                <div class="learning-guide-item">
+                    <span><i class="bi bi-toggle-on"></i></span>
+                    <div><strong>Deactivate instead of deleting</strong><p>Inactive resources are retained in the database and are no longer offered in learning suggestions.</p></div>
+                </div>
+            </article>
+        </section>
+
+        <section class="learning-panel learning-library-panel">
+            <div class="learning-panel-heading learning-library-heading">
+                <div>
+                    <span class="learning-eyebrow">RESOURCE CATALOGUE</span>
+                    <h2>All Learning Resources</h2>
+                    <p>Review and maintain the materials in your shared resource library.</p>
+                </div>
+                <span class="learning-count-pill"><i class="bi bi-collection"></i> <%= resources.size() %> resource(s)</span>
+            </div>
+
+            <% if (resources.isEmpty()) { %>
+                <div class="learning-empty-state">
+                    <div><i class="bi bi-journal-plus"></i></div>
+                    <h3>No learning resources yet</h3>
+                    <p>Use the form above to add the first resource to the shared library.</p>
+                </div>
+            <% } else { %>
+                <div class="learning-table-wrap">
+                    <table class="learning-resource-table">
+                        <thead>
+                            <tr>
+                                <th>Resource</th>
+                                <th>Type</th>
+                                <th>Related Skill</th>
+                                <th>Added</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        <% for (LearningResource resource : resources) { %>
+                            <tr>
+                                <td class="learning-resource-title-cell">
+                                    <strong><%= esc(resource.getTitle()) %></strong>
+                                    <% if (resource.getDescription() != null && !resource.getDescription().isBlank()) { %>
+                                        <small><%= esc(resource.getDescription()) %></small>
+                                    <% } %>
+                                    <% if (resource.getResourceUrl() != null && !resource.getResourceUrl().isBlank()) { %>
+                                        <a class="learning-open-link" href="<%= esc(resource.getResourceUrl()) %>" target="_blank" rel="noopener noreferrer">
+                                            Open resource <i class="bi bi-box-arrow-up-right"></i>
+                                        </a>
+                                    <% } %>
+                                </td>
+                                <td><span class="learning-type-pill"><%= esc(typeLabel(resource.getResourceType())) %></span></td>
+                                <td><span class="learning-skill-tag"><%= esc(resource.getSkillName()) %></span></td>
+                                <td class="learning-date-cell"><%= resource.getCreatedAt() == null ? "—" : dateFormat.format(resource.getCreatedAt()) %></td>
+                                <td>
+                                    <% if (resource.isActive()) { %>
+                                        <span class="learning-status active"><i class="bi bi-check-circle-fill"></i> Active</span>
+                                    <% } else { %>
+                                        <span class="learning-status inactive"><i class="bi bi-pause-circle-fill"></i> Inactive</span>
+                                    <% } %>
+                                </td>
+                                <td>
+                                    <div class="learning-row-actions">
+                                        <a class="learning-edit-btn" href="<%= esc(ctx) %>/admin/learning-resources?edit=<%= resource.getResourceId() %>" title="Edit resource" aria-label="Edit <%= esc(resource.getTitle()) %>">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                        
+                                        <form method="post"
+      action="<%= esc(ctx) %>/admin/learning-resources"
+      onsubmit="return confirm(this.dataset.confirmMessage);"
+      data-confirm-message="<%= resource.isActive() ? "Are you sure you want to deactivate this resource?" : "Are you sure you want to activate this resource?" %>">
+
+                                            <input type="hidden" name="csrfToken" value="<%= esc(csrfToken) %>">
+                                            <input type="hidden" name="resourceId" value="<%= resource.getResourceId() %>">
+                                            <input type="hidden" name="action" value="<%= resource.isActive() ? "deactivate" : "activate" %>">
+                                            <% if (resource.isActive()) { %>
+                                                <button type="submit" class="learning-deactivate-btn" title="Deactivate resource" aria-label="Deactivate <%= esc(resource.getTitle()) %>"><i class="bi bi-pause-circle"></i></button>
+                                            <% } else { %>
+                                                <button type="submit" class="learning-activate-btn" title="Activate resource" aria-label="Activate <%= esc(resource.getTitle()) %>"><i class="bi bi-play-circle"></i></button>
+                                            <% } %>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } %>
+        </section>
+
+                <p class="learning-footer-note">
+            <i class="bi bi-shield-check"></i>
+            Resource records are retained when deactivated.
+            Only active resources are used by the Learning Suggestion feature.
+        </p>
+
+    </main>
+</div>
+
+<script>
+    const adminLayout = document.getElementById("adminDashboardLayout");
+    const sidebarButton = document.getElementById("sidebarToggle");
+
+    if (adminLayout && sidebarButton) {
+        sidebarButton.onclick = function () {
+            adminLayout.classList.toggle("sidebar-collapsed");
+        };
+    }
+</script>
+
+</body>
+</html>

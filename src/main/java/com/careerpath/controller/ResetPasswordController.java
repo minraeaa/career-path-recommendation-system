@@ -105,10 +105,10 @@ public class ResetPasswordController extends HttpServlet {
             con.setAutoCommit(false);
 
             try {
-                long userId = 0;
+                long accountId = 0;
 
                 String selectSql =
-                    "SELECT USER_ID FROM USER_ACCOUNT "
+                    "SELECT USER_ID FROM STUDENT "
                         + "WHERE LOWER(EMAIL) = LOWER(?) "
                         + "AND RESET_CODE_HASH = ? "
                         + "AND RESET_CODE_EXPIRY > NOW() "
@@ -120,14 +120,14 @@ public class ResetPasswordController extends HttpServlet {
 
                     try (ResultSet rs = ps.executeQuery()) {
                         if (rs.next()) {
-                            userId = rs.getLong("USER_ID");
+                            accountId = rs.getLong("USER_ID");
                         }
                     }
                 }
 
-                if (userId != 0) {
+                if (accountId != 0) {
                     String updateSql =
-                        "UPDATE USER_ACCOUNT "
+                        "UPDATE STUDENT "
                             + "SET PASSWORD = ?, "
                             + "RESET_CODE_HASH = NULL, "
                             + "RESET_CODE_EXPIRY = NULL "
@@ -135,7 +135,7 @@ public class ResetPasswordController extends HttpServlet {
 
                     try (PreparedStatement ps = con.prepareStatement(updateSql)) {
                         ps.setString(1, hashedPassword);
-                        ps.setLong(2, userId);
+                        ps.setLong(2, accountId);
                         success = ps.executeUpdate() == 1;
                     }
                 }

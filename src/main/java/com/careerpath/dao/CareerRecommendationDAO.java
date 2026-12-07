@@ -11,18 +11,20 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 public class CareerRecommendationDAO {
 
     public long saveSnapshot(
-            int userId,
+            int accountId,
             List<CareerRecommendation> recommendations)
             throws SQLException {
 
-        validateRecommendations(userId, recommendations);
+        validateRecommendations(accountId, recommendations);
 
         String findLatestRunSql =
             "SELECT RUN_ID FROM recommendation_run " +
@@ -49,7 +51,7 @@ public class CareerRecommendationDAO {
                 try (PreparedStatement ps =
                         connection.prepareStatement(findLatestRunSql)) {
 
-                    ps.setInt(1, userId);
+                    ps.setInt(1, accountId);
 
                     try (ResultSet rs = ps.executeQuery()) {
                         if (rs.next()) {
@@ -63,11 +65,14 @@ public class CareerRecommendationDAO {
                 if (latestRunId != null &&
                     matchesSnapshot(
                         connection,
-                        userId,
+                        accountId,
                         latestRunId,
                         recommendations
                     )) {
 
+                    for (CareerRecommendation item : recommendations) {
+                        item.setRunId(latestRunId);
+                    }
                     connection.commit();
                     return latestRunId;
                 }
@@ -81,7 +86,7 @@ public class CareerRecommendationDAO {
                             Statement.RETURN_GENERATED_KEYS
                         )) {
 
-                    ps.setInt(1, userId);
+                    ps.setInt(1, accountId);
 
                     if (ps.executeUpdate() != 1) {
                         throw new SQLException(
@@ -108,7 +113,8 @@ public class CareerRecommendationDAO {
 
                     for (CareerRecommendation item : recommendations) {
 
-                        ps.setInt(1, userId);
+                        item.setRunId(runId);
+                        ps.setInt(1, accountId);
                         ps.setLong(2, item.getCareerId());
 
                         ps.setBigDecimal(
@@ -144,7 +150,7 @@ public class CareerRecommendationDAO {
 
     private boolean matchesSnapshot(
         Connection connection,
-        int userId,
+        int accountId,
         long runId,
         List<CareerRecommendation> currentRecommendations)
         throws SQLException {
@@ -160,7 +166,7 @@ public class CareerRecommendationDAO {
     try (PreparedStatement statement =
             connection.prepareStatement(sql)) {
 
-        statement.setInt(1, userId);
+        statement.setInt(1, accountId);
         statement.setLong(2, runId);
 
         try (ResultSet rs = statement.executeQuery()) {
@@ -173,6 +179,7 @@ public class CareerRecommendationDAO {
                     new CareerRecommendation();
 
                 item.setCareerId(careerId);
+                item.setRunId(runId);
 
                 item.setSuitabilityScore(
                     rs.getBigDecimal("SUITABILITY_SCORE").doubleValue()
@@ -216,23 +223,28 @@ public class CareerRecommendationDAO {
 }
 
     private void validateRecommendations(
-            int userId,
+            int accountId,
             List<CareerRecommendation> recommendations) {
 
-        if (userId <= 0 ||
+        if (accountId <= 0 ||
             recommendations == null ||
-            recommendations.isEmpty()) {
+            recommendations.size() != 5) {
 
             throw new IllegalArgumentException(
-                "A valid user and recommendations are required."
+                "A valid account and five career recommendations are required."
             );
         }
 
+        Set<Integer> careerIds = new HashSet<>();
+        Set<Integer> ranks = new HashSet<>();
         for (CareerRecommendation item : recommendations) {
 
             if (item == null ||
                 item.getCareerId() <= 0 ||
-                item.getRanking() <= 0 ||
+                item.getRanking() < 1 ||
+                item.getRanking() > 5 ||
+                !careerIds.add(item.getCareerId()) ||
+                !ranks.add(item.getRanking()) ||
                 !Double.isFinite(item.getSuitabilityScore()) ||
                 item.getSuitabilityScore() < 0 ||
                 item.getSuitabilityScore() > 100) {
@@ -243,4 +255,42 @@ public class CareerRecommendationDAO {
             }
         }
     }
+
+public Map<String, Object> getLatestTargetCareerSummary(
+        int accountId, int careerId) throws SQLException {
+
+    String sql =
+        "SELECT c.CAREER_NAME, " +
+        "(SELECT cr.SUITABILITY_SCORE " +
+        " FROM CAREER_RECOMMENDATION cr " +
+        " WHERE cr.USER_ID = ? " +
+        " AND cr.CAREER_ID = c.CAREER_ID " +
+        " ORDER BY cr.RUN_ID DESC, cr.RECOMMENDATION_DATE DESC " +
+        " LIMIT 1) AS SUITABILITY_SCORE " +
+        "FROM CAREER c " +
+        "WHERE c.CAREER_ID = ?";
+
+    try (Connection connection = DBConnection.getConnection();
+         PreparedStatement statement = connection.prepareStatement(sql)) {
+
+        statement.setInt(1, accountId);
+        statement.setInt(2, careerId);
+
+        try (ResultSet rs = statement.executeQuery()) {
+
+            if (!rs.next()) {
+                return null;
+            }
+
+            Map<String, Object> result = new TreeMap<>();
+
+            result.put("careerName", rs.getString("CAREER_NAME"));
+            result.put("suitabilityScore",
+                    rs.getBigDecimal("SUITABILITY_SCORE"));
+
+            return result;
+        }
+    }
+}
+
 }

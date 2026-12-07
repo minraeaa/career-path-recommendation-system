@@ -11,56 +11,37 @@ import java.util.List;
 
 /** Read-only database data for the admin landing page. */
 public class AdminDashboardDAO {
-
     public static class CareerOverview {
         private final long id;
         private final String name;
         private final String domain;
         private final int totalRequirements;
-        private final int prototypeRules;
-        private final double prototypeWeight;
-
-        public CareerOverview(long id, String name, String domain,
-                              int totalRequirements, int prototypeRules,
-                              double prototypeWeight) {
+        public CareerOverview(long id, String name, String domain, int totalRequirements) {
             this.id = id;
             this.name = name;
             this.domain = domain;
             this.totalRequirements = totalRequirements;
-            this.prototypeRules = prototypeRules;
-            this.prototypeWeight = prototypeWeight;
         }
-
         public long getId() { return id; }
         public String getName() { return name; }
         public String getDomain() { return domain; }
         public int getTotalRequirements() { return totalRequirements; }
-        public int getPrototypeRules() { return prototypeRules; }
-        public double getPrototypeWeight() { return prototypeWeight; }
-
-        // This is only a weight/count sanity check, NOT expert validation.
-        public boolean isPrototypeReady() {
-            return prototypeRules > 0 && Math.abs(prototypeWeight - 100.0) < 0.015;
-        }
-        public String getStatus() {
-            if (isPrototypeReady()) return "Prototype ready";
-            return prototypeRules == 0 ? "Rules pending" : "Review weights";
-        }
+        public boolean isConfigured() { return totalRequirements > 0; }
+        public String getStatus() { return isConfigured() ? "Requirements configured" : "Requirements pending"; }
     }
 
     public static class RequirementOverview {
         private final String type;
         private final String name;
-        private final double weight;
-
-        public RequirementOverview(String type, String name, double weight) {
+        private final String description;
+        public RequirementOverview(String type, String name, String description) {
             this.type = type;
             this.name = name;
-            this.weight = weight;
+            this.description = description;
         }
         public String getType() { return type; }
         public String getName() { return name; }
-        public double getWeight() { return weight; }
+        public String getDescription() { return description; }
     }
 
     public static class Snapshot {
@@ -72,7 +53,6 @@ public class AdminDashboardDAO {
         private final List<CareerOverview> careers = new ArrayList<>();
         private final List<RequirementOverview> selectedRequirements = new ArrayList<>();
         private CareerOverview selectedCareer;
-
         public int getStudentCount() { return studentCount; }
         public int getGraduateCount() { return graduateCount; }
         public int getCompletedAssessmentUsers() { return completedAssessmentUsers; }
@@ -82,16 +62,14 @@ public class AdminDashboardDAO {
         public List<RequirementOverview> getSelectedRequirements() { return selectedRequirements; }
         public CareerOverview getSelectedCareer() { return selectedCareer; }
         public int getCareerCount() { return careers.size(); }
-        public int getPrototypeCareerCount() {
+        public int getConfiguredCareerCount() {
             int count = 0;
-            for (CareerOverview career : careers) {
-                if (career.isPrototypeReady()) count++;
-            }
+            for (CareerOverview career : careers) if (career.isConfigured()) count++;
             return count;
         }
-        public int getPrototypeRuleCount() {
+        public int getRequirementCount() {
             int count = 0;
-            for (CareerOverview career : careers) count += career.getPrototypeRules();
+            for (CareerOverview career : careers) count += career.getTotalRequirements();
             return count;
         }
     }
@@ -99,14 +77,11 @@ public class AdminDashboardDAO {
     public Snapshot load(Long selectedCareerId) throws SQLException {
         Snapshot result = new Snapshot();
         try (Connection con = DBConnection.getConnection()) {
-            result.studentCount = count(con, "SELECT COUNT(*) FROM STUDENT");
+            result.studentCount = count(con, "SELECT COUNT(*) FROM ACTIVE_STUDENT");
             result.graduateCount = count(con, "SELECT COUNT(*) FROM GRADUATE");
             result.completedAssessmentUsers = count(con,
-                    "SELECT COUNT(DISTINCT USER_ID) FROM SKILLS_ASSESSMENT " +
-                    "WHERE ASSESSMENT_STATUS = 'COMPLETED'");
-
-            // The learning resource module may not have been populated yet.
-            // Missing table is shown as unavailable, never as a fabricated zero.
+                    "SELECT COUNT(DISTINCT USER_ID) FROM SKILLS_ASSESSMENT "
+                    + "WHERE ASSESSMENT_STATUS = 'COMPLETED'");
             try {
                 result.activeResourceCount = count(con,
                         "SELECT COUNT(*) FROM LEARNING_RESOURCE WHERE IS_ACTIVE = 1");
@@ -118,50 +93,37 @@ public class AdminDashboardDAO {
                 }
             }
 
-            String careersSql =
-                "SELECT c.CAREER_ID, c.CAREER_NAME, c.CAREER_DOMAIN, " +
-                " COUNT(cr.REQUIREMENT_ID) AS TOTAL_REQ, " +
-                " COALESCE(SUM(CASE WHEN cr.DESCRIPTION LIKE 'SAMPLE_AHP_V1|RULE=%' " +
-                " THEN 1 ELSE 0 END), 0) AS PROTO_RULES, " +
-                " COALESCE(SUM(CASE WHEN cr.DESCRIPTION LIKE 'SAMPLE_AHP_V1|RULE=%' " +
-                " THEN cr.WEIGHT ELSE 0 END), 0) AS PROTO_WEIGHT " +
-                "FROM CAREER c " +
-                "LEFT JOIN CAREER_REQUIREMENT cr ON cr.CAREER_ID = c.CAREER_ID " +
-                "GROUP BY c.CAREER_ID, c.CAREER_NAME, c.CAREER_DOMAIN " +
-                "ORDER BY PROTO_RULES DESC, c.CAREER_NAME";
-
+            String careersSql = "SELECT c.CAREER_ID, c.CAREER_NAME, c.CAREER_DOMAIN, "
+                    + "COUNT(cr.REQUIREMENT_ID) AS TOTAL_REQ FROM CAREER c "
+                    + "LEFT JOIN CAREER_REQUIREMENT cr ON cr.CAREER_ID = c.CAREER_ID "
+                    + "WHERE c.CAREER_NAME IN ('Software Developer', 'Full Stack Developer', "
+                    + "'Backend Developer', 'Frontend Developer', 'Mobile Application Developer') "
+                    + "GROUP BY c.CAREER_ID, c.CAREER_NAME, c.CAREER_DOMAIN "
+                    + "ORDER BY c.CAREER_ID";
             try (PreparedStatement ps = con.prepareStatement(careersSql);
                  ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    CareerOverview career = new CareerOverview(
-                            rs.getLong("CAREER_ID"),
-                            rs.getString("CAREER_NAME"),
-                            rs.getString("CAREER_DOMAIN"),
-                            rs.getInt("TOTAL_REQ"),
-                            rs.getInt("PROTO_RULES"),
-                            rs.getDouble("PROTO_WEIGHT"));
+                    CareerOverview career = new CareerOverview(rs.getLong("CAREER_ID"),
+                            rs.getString("CAREER_NAME"), rs.getString("CAREER_DOMAIN"),
+                            rs.getInt("TOTAL_REQ"));
                     result.careers.add(career);
                     if (selectedCareerId != null && career.getId() == selectedCareerId) {
                         result.selectedCareer = career;
                     }
                 }
             }
-
-            // Never trust a request careerId alone; only drill into a known career.
             if (result.selectedCareer != null) {
-                String rulesSql =
-                    "SELECT REQUIREMENT_TYPE, REQUIREMENT_NAME, WEIGHT " +
-                    "FROM CAREER_REQUIREMENT " +
-                    "WHERE CAREER_ID = ? AND DESCRIPTION LIKE 'SAMPLE_AHP_V1|RULE=%' " +
-                    "ORDER BY WEIGHT DESC, REQUIREMENT_NAME";
-                try (PreparedStatement ps = con.prepareStatement(rulesSql)) {
+                String sql = "SELECT REQUIREMENT_TYPE, REQUIREMENT_NAME, DESCRIPTION "
+                        + "FROM CAREER_REQUIREMENT WHERE CAREER_ID = ? "
+                        + "ORDER BY REQUIREMENT_TYPE, REQUIREMENT_NAME";
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
                     ps.setLong(1, result.selectedCareer.getId());
                     try (ResultSet rs = ps.executeQuery()) {
                         while (rs.next()) {
                             result.selectedRequirements.add(new RequirementOverview(
-                                rs.getString("REQUIREMENT_TYPE"),
-                                rs.getString("REQUIREMENT_NAME"),
-                                rs.getDouble("WEIGHT")));
+                                    rs.getString("REQUIREMENT_TYPE"),
+                                    rs.getString("REQUIREMENT_NAME"),
+                                    rs.getString("DESCRIPTION")));
                         }
                     }
                 }

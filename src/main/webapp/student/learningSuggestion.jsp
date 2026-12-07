@@ -1,5 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.util.Locale" %>
+<%@ page import="java.util.List" %>
+<%@ page import="java.util.Map" %>
 <%@ page import="com.careerpath.service.CareerRuleScoringService.ScoreReport" %>
 <%@ page import="com.careerpath.service.LearningSuggestionService.LearningPlan" %>
 <%@ page import="com.careerpath.service.LearningSuggestionService.SkillSuggestion" %>
@@ -16,6 +18,11 @@
     String ctx = request.getContextPath();
     String targetCareerName = (String) request.getAttribute("targetCareerName");
     String learningMessage = (String) request.getAttribute("learningMessage");
+    List<Map<String, Object>> careerOptions =
+            (List<Map<String, Object>>) request.getAttribute("careerOptions");
+    Long selectedCareerId = (Long) request.getAttribute("selectedCareerId");
+    String careerQuery = selectedCareerId == null ? "" : "?careerId=" + selectedCareerId;
+    if (careerOptions == null) careerOptions = java.util.Collections.emptyList();
     ScoreReport report = (ScoreReport) request.getAttribute("learningScoreReport");
     LearningPlan plan = (LearningPlan) request.getAttribute("learningPlan");
     String userRole = String.valueOf(session.getAttribute("userRole"));
@@ -165,6 +172,12 @@
             text-decoration: none;
         }
         .feature-career-change:hover { background: #E6DFF9; }
+        .career-analysis-form { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:14px; }
+        .career-analysis-form label { font-size:12px; font-weight:700; color:#777188; }
+        .career-analysis-form select { min-width:230px; max-width:100%; padding:11px 14px;
+            border:1px solid #ded8ef; border-radius:11px; background:#fff; color:#49416f;
+            font:inherit; font-size:13px; outline:none; }
+        .career-analysis-form select:focus { border-color:#8a79d1; box-shadow:0 0 0 3px rgba(138,121,209,.12); }
         .feature-header-user .dashboard-avatar a {
             display: flex;
             width: 100%;
@@ -215,16 +228,32 @@
                 <div class="feature-result-icon" aria-hidden="true"><i class="bi bi-journal-bookmark"></i></div>
             </section>
 
-            <!-- Selected target career remains database-driven -->
+            <!-- Select any career for this learning analysis without changing the saved target career. -->
             <section class="feature-career-context">
-                <div class="feature-career-icon" aria-hidden="true"><i class="bi bi-bullseye"></i></div>
+                <div class="feature-career-icon" aria-hidden="true"><i class="bi bi-journal-bookmark"></i></div>
                 <div class="feature-career-copy">
-                    <span class="feature-career-label">YOUR TARGET CAREER</span>
-                    <h2><%= targetCareerName == null ? "No target career selected" : esc(targetCareerName) %></h2>
-                    <p>Suggestions are based on career requirements not currently listed in your profile.</p>
+                    <span class="feature-career-label">CAREER BEING EXPLORED</span>
+                    <h2><%= targetCareerName == null ? "Select a career to explore" : esc(targetCareerName) %></h2>
+                    <p>Choose any available IT career to view development areas and matching learning resources.</p>
+                    <form class="career-analysis-form" method="get"
+                          action="<%= esc(ctx) %>/student/learning-suggestion">
+                        <label for="learningCareer">Select career</label>
+                        <select id="learningCareer" name="careerId" onchange="this.form.submit()" required>
+                            <option value="">Choose a career</option>
+                            <% for (Map<String, Object> option : careerOptions) {
+                                long optionId = ((Number) option.get("id")).longValue();
+                                String optionName = String.valueOf(option.get("name")); %>
+                                <option value="<%= optionId %>"
+                                    <%= selectedCareerId != null && selectedCareerId.longValue() == optionId ? "selected" : "" %>>
+                                    <%= esc(optionName) %>
+                                </option>
+                            <% } %>
+                        </select>
+                        <noscript><button type="submit" class="feature-career-change">View Suggestions</button></noscript>
+                    </form>
                 </div>
-                <a class="feature-career-change" href="<%= esc(ctx) %>/student/career-recommendations">
-                    Change career <i class="bi bi-arrow-right"></i>
+                <a class="feature-career-change" href="<%= esc(ctx) %>/student/profile-analysis<%= careerQuery %>">
+                    Profile Analysis <i class="bi bi-arrow-right"></i>
                 </a>
             </section>
 
@@ -266,7 +295,7 @@
                     <section class="ls-panel">
                         <h3><i class="bi bi-check-circle"></i> No unlisted requirements</h3>
                         <p class="ls-muted">All technical skills and tools evaluated for this target career are currently listed in your profile. This does not independently verify proficiency.</p>
-                        <a class="ls-button secondary" href="<%= esc(ctx) %>/student/profile-analysis">View Profile Analysis</a>
+                        <a class="ls-button secondary" href="<%= esc(ctx) %>/student/profile-analysis<%= careerQuery %>">View Profile Analysis</a>
                     </section>
                 <% } else { %>
                     <section class="ls-panel">
@@ -314,9 +343,9 @@
                     <p class="ls-muted">Explore the relevant skills, record new competencies when you have gained them, and revisit your career suitability and Profile Analysis.</p>
                     <div class="ls-action-row">
                         <a class="ls-button" href="<%= esc(ctx) %>/user/detailsForm"><i class="bi bi-pencil-square"></i> Update Career Details</a>
-                        <a class="ls-button secondary" href="<%= esc(ctx) %>/student/profile-analysis"><i class="bi bi-bar-chart"></i> Profile Analysis</a>
+                        <a class="ls-button secondary" href="<%= esc(ctx) %>/student/profile-analysis<%= careerQuery %>"><i class="bi bi-bar-chart"></i> Profile Analysis</a>
                     </div>
-                    <p class="ls-note">This prototype uses sampled job advertisements and sample AHP weighting. Suggestions are guidance, not course enrollment, proof of skill proficiency, or a hiring prediction. Only active learning resources entered in the system are linked.</p>
+                    <p class="ls-note">Suggestions are guidance, not course enrollment, proof of skill proficiency, or a hiring prediction. Only active learning resources entered in the system are linked.</p>
                 </section>
             <% } else { %>
                 <section class="ls-panel"><p class="ls-muted">Your learning suggestions are not available yet.</p></section>

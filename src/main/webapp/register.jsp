@@ -69,10 +69,10 @@
             <!-- MATRIC NO + SEMESTER -->
             <div class="form-row">
                 <div class="form-group">
-                    <label for="studentId">Matric Number</label>
+                    <label for="matricNo">Matric Number</label>
                     <div class="auth-input-wrapper">
                         <i class="bi bi-person-badge auth-input-icon"></i>
-                        <input type="text" id="studentId" name="studentId" placeholder="Enter matric number" required>
+                        <input type="text" id="matricNo" name="matricNo" placeholder="Enter matric number">
                     </div>
                 </div>
 
@@ -158,20 +158,28 @@
         const selectedRole = document.querySelector('input[name="status"]:checked');
         const semesterGroup = document.getElementById("semesterGroup");
         const semester = document.getElementById("semester");
+        const matricNo = document.getElementById("matricNo");
 
         if (!selectedRole) {
             semesterGroup.style.display = "none";
             semester.required = false;
+            matricNo.required = false;
+            matricNo.closest(".form-group").style.display = "none";
             return;
         }
 
         if (selectedRole.value === "student") {
             semesterGroup.style.display = "block";
             semester.required = true;
+            matricNo.closest(".form-group").style.display = "block";
+            matricNo.required = true;
         } else {
             semesterGroup.style.display = "none";
             semester.required = false;
             semester.value = "";
+            matricNo.closest(".form-group").style.display = "none";
+            matricNo.required = false;
+            matricNo.value = "";
         }
     }
 

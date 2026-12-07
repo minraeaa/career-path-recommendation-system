@@ -50,7 +50,7 @@ public final class LearningSuggestionService {
                 gaps.add(outcome);
             }
         }
-        gaps.sort(Comparator.comparingDouble(RuleOutcome::getWeightPercent).reversed()
+        gaps.sort(Comparator.comparingDouble(RuleOutcome::getContributionPercent).reversed()
                 .thenComparing(RuleOutcome::getRequirementName));
 
         Map<String, List<Resource>> resourcesBySkill = Collections.emptyMap();

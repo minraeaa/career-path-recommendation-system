@@ -16,12 +16,12 @@ import java.util.Map;
 /** MySQL 8-compatible DAO for the 43-item Life Skills Ability Scale (LSAS). */
 public class AssessmentDAO {
 
-    public int getOrCreateInProgressAssessment(int userId) {
-        Integer current = getInProgressAssessmentId(userId);
-        return current != null ? current : createInProgressAssessment(userId);
+    public int getOrCreateInProgressAssessment(int accountId) {
+        Integer current = getInProgressAssessmentId(accountId);
+        return current != null ? current : createInProgressAssessment(accountId);
     }
 
-    public Integer getInProgressAssessmentId(int userId) {
+    public Integer getInProgressAssessmentId(int accountId) {
         String sql =
             "SELECT ASSESSMENT_ID FROM SKILLS_ASSESSMENT " +
             "WHERE USER_ID = ? AND ASSESSMENT_STATUS = 'IN_PROGRESS' " +
@@ -29,7 +29,7 @@ public class AssessmentDAO {
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, userId);
+            ps.setInt(1, accountId);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? rs.getInt("ASSESSMENT_ID") : null;
             }
@@ -38,7 +38,7 @@ public class AssessmentDAO {
         }
     }
 
-    public int createInProgressAssessment(int userId) {
+    public int createInProgressAssessment(int accountId) {
         String sql =
             "INSERT INTO SKILLS_ASSESSMENT " +
             "(USER_ID, ASSESSMENT_DATE, ASSESSMENT_STATUS, LAST_UPDATED) " +
@@ -46,7 +46,7 @@ public class AssessmentDAO {
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            ps.setInt(1, userId);
+            ps.setInt(1, accountId);
             if (ps.executeUpdate() != 1) {
                 return -1;
             }
@@ -58,7 +58,7 @@ public class AssessmentDAO {
         }
     }
 
-    public Map<Integer, Integer> getSavedResponses(int assessmentId, int userId) {
+    public Map<Integer, Integer> getSavedResponses(int assessmentId, int accountId) {
         Map<Integer, Integer> answers = new LinkedHashMap<>();
         String sql =
             "SELECT ar.QUESTION_ID, ar.RESPONSE_VALUE " +
@@ -70,7 +70,7 @@ public class AssessmentDAO {
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, assessmentId);
-            ps.setInt(2, userId);
+            ps.setInt(2, accountId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     answers.put(rs.getInt("QUESTION_ID"), rs.getInt("RESPONSE_VALUE"));
@@ -83,7 +83,7 @@ public class AssessmentDAO {
     }
 
     /** Save answered questions only. Unanswered questions are not overwritten. */
-    public boolean saveProgress(int assessmentId, int userId,
+    public boolean saveProgress(int assessmentId, int accountId,
                                 Map<Integer, Integer> responses) {
         if (responses == null || !validResponseValues(responses)) {
             return false;
@@ -91,7 +91,7 @@ public class AssessmentDAO {
         try (Connection conn = DBConnection.getConnection()) {
             conn.setAutoCommit(false);
             try {
-                if (!isInProgressAssessment(conn, assessmentId, userId)) {
+                if (!isInProgressAssessment(conn, assessmentId, accountId)) {
                     conn.rollback();
                     return false;
                 }
@@ -102,7 +102,7 @@ public class AssessmentDAO {
                         "UPDATE SKILLS_ASSESSMENT SET LAST_UPDATED = NOW() " +
                         "WHERE ASSESSMENT_ID = ? AND USER_ID = ?")) {
                     ps.setInt(1, assessmentId);
-                    ps.setInt(2, userId);
+                    ps.setInt(2, accountId);
                     ps.executeUpdate();
                 }
 
@@ -118,7 +118,7 @@ public class AssessmentDAO {
         }
     }
 
-    public boolean completeAssessment(int assessmentId, int userId,
+    public boolean completeAssessment(int assessmentId, int accountId,
                                       List<AssessmentQuestion> questions,
                                       Map<Integer, Integer> responses) {
         if (questions == null || questions.isEmpty() || responses == null ||
@@ -143,7 +143,7 @@ public class AssessmentDAO {
         try (Connection conn = DBConnection.getConnection()) {
             conn.setAutoCommit(false);
             try {
-                if (!isInProgressAssessment(conn, assessmentId, userId)) {
+                if (!isInProgressAssessment(conn, assessmentId, accountId)) {
                     conn.rollback();
                     return false;
                 }
@@ -170,7 +170,7 @@ public class AssessmentDAO {
                     ps.setDouble(7, scores.get("PROBLEM_SOLVING"));
                     ps.setDouble(8, scores.get("INTERPERSONAL"));
                     ps.setInt(9, assessmentId);
-                    ps.setInt(10, userId);
+                    ps.setInt(10, accountId);
                     if (ps.executeUpdate() != 1) {
                         conn.rollback();
                         return false;
@@ -231,14 +231,14 @@ public class AssessmentDAO {
     }
 
     private boolean isInProgressAssessment(Connection conn, int assessmentId,
-                                            int userId) throws SQLException {
+                                            int accountId) throws SQLException {
         String sql =
             "SELECT ASSESSMENT_ID FROM SKILLS_ASSESSMENT " +
             "WHERE ASSESSMENT_ID = ? AND USER_ID = ? " +
             "AND ASSESSMENT_STATUS = 'IN_PROGRESS' FOR UPDATE";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, assessmentId);
-            ps.setInt(2, userId);
+            ps.setInt(2, accountId);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }
@@ -310,14 +310,14 @@ public class AssessmentDAO {
         }
     }
 
-    public Integer getLatestCompletedAssessmentId(int userId) {
+    public Integer getLatestCompletedAssessmentId(int accountId) {
         String sql =
             "SELECT ASSESSMENT_ID FROM SKILLS_ASSESSMENT " +
             "WHERE USER_ID = ? AND ASSESSMENT_STATUS = 'COMPLETED' " +
             "ORDER BY ASSESSMENT_DATE DESC, ASSESSMENT_ID DESC LIMIT 1";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, userId);
+            ps.setInt(1, accountId);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? rs.getInt("ASSESSMENT_ID") : null;
             }
@@ -326,18 +326,18 @@ public class AssessmentDAO {
         }
     }
 
-    public Integer getLatestAssessmentIdByUserId(int userId) {
-        return getLatestCompletedAssessmentId(userId);
+    public Integer getLatestAssessmentIdByAccountId(int accountId) {
+        return getLatestCompletedAssessmentId(accountId);
     }
 
     /** Compatibility for older callers; creates a fresh assessment and completes it. */
-    public int saveAssessment(int userId, List<AssessmentQuestion> questions,
+    public int saveAssessment(int accountId, List<AssessmentQuestion> questions,
                               Map<Integer, Integer> responses) {
-        int assessmentId = createInProgressAssessment(userId);
+        int assessmentId = createInProgressAssessment(accountId);
         if (assessmentId <= 0) {
             return -1;
         }
-        return completeAssessment(assessmentId, userId, questions, responses)
+        return completeAssessment(assessmentId, accountId, questions, responses)
                 ? assessmentId : -1;
     }
 }

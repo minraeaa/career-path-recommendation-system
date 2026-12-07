@@ -1,7 +1,7 @@
 package com.careerpath.dao;
 
 import com.careerpath.model.Graduate;
-import com.careerpath.model.User;
+import com.careerpath.model.Student;
 import com.careerpath.util.DBConnection;
 
 import java.sql.Connection;
@@ -14,13 +14,13 @@ public class GraduateDAO {
     // =====================================================
     // GET GRADUATE BY USER ID
     // =====================================================
-    public Graduate getGraduateById(int userId) {
+    public Graduate getGraduateById(int accountId) {
 
-        UserDAO userDAO =
-                new UserDAO();
+        StudentDAO studentDAO =
+                new StudentDAO();
 
-        User user =
-                userDAO.getUserById(userId);
+        Student user =
+                studentDAO.getStudentById(accountId);
 
         if (user == null) {
             return null;
@@ -41,7 +41,7 @@ public class GraduateDAO {
 
             statement.setInt(
                     1,
-                    userId
+                    accountId
             );
 
             try (ResultSet resultSet =
@@ -56,8 +56,8 @@ public class GraduateDAO {
                     // COPY USER INFORMATION
                     // =====================================
 
-                    graduate.setUserId(
-                            user.getUserId()
+                    graduate.setAccountId(
+                            user.getAccountId()
                     );
 
                     graduate.setFullName(
@@ -78,10 +78,6 @@ public class GraduateDAO {
 
                     graduate.setCgpa(
                             user.getCgpa()
-                    );
-
-                    graduate.setMatricNo(
-                            user.getMatricNo()
                     );
 
                     graduate.setCreatedAt(
@@ -130,7 +126,7 @@ public class GraduateDAO {
     // UPDATE GRADUATE YEAR
     // =====================================================
     public boolean updateGraduateYear(
-            int userId,
+            int accountId,
             int graduateYear) {
 
         String sql =
@@ -153,7 +149,7 @@ public class GraduateDAO {
 
             statement.setInt(
                     2,
-                    userId
+                    accountId
             );
 
             return statement.executeUpdate() > 0;
@@ -169,7 +165,7 @@ public class GraduateDAO {
     // =====================================================
     // CHECK IF USER IS GRADUATE
     // =====================================================
-    public boolean isGraduate(int userId) {
+    public boolean isGraduate(int accountId) {
 
         String sql =
                 "SELECT USER_ID " +
@@ -186,7 +182,7 @@ public class GraduateDAO {
 
             statement.setInt(
                     1,
-                    userId
+                    accountId
             );
 
             try (ResultSet resultSet =

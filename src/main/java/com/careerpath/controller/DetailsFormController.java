@@ -40,18 +40,18 @@ public class DetailsFormController extends HttpServlet {
             HttpServletResponse response)
             throws ServletException, IOException {
 
-        Integer userId = getAuthenticatedUserId(
+        Integer accountId = getAuthenticatedAccountId(
                 request, response);
 
-        if (userId == null) {
+        if (accountId == null) {
             return;
         }
 
         try {
             List<Map<String, Object>> technicalSkills =
-                detailsDAO.getSkills(userId, "TECHNICAL");
+                detailsDAO.getSkills(accountId, "TECHNICAL");
             List<Map<String, Object>> tools =
-                detailsDAO.getSkills(userId, "TOOL");
+                detailsDAO.getSkills(accountId, "TOOL");
             List<String> technicalSuggestions =
                 detailsDAO.getCareerRuleSkillSuggestions("TECHNICAL_SKILL");
             List<String> toolSuggestions =
@@ -89,19 +89,19 @@ public class DetailsFormController extends HttpServlet {
 
             request.setAttribute(
                 "projects",
-                detailsDAO.getProjects(userId)
+                detailsDAO.getProjects(accountId)
             );
 
             request.setAttribute(
                 "certifications",
                 detailsDAO.getAchievements(
-                    userId, "CERTIFICATION")
+                    accountId, "CERTIFICATION")
             );
 
             request.setAttribute(
                 "experiences",
                 detailsDAO.getAchievements(
-                    userId, "EXPERIENCE")
+                    accountId, "EXPERIENCE")
             );
 
             response.setHeader("Cache-Control", "no-store");
@@ -170,10 +170,10 @@ public class DetailsFormController extends HttpServlet {
             HttpServletResponse response)
             throws ServletException, IOException {
 
-        Integer userId = getAuthenticatedUserId(
+        Integer accountId = getAuthenticatedAccountId(
                 request, response);
 
-        if (userId == null) {
+        if (accountId == null) {
             return;
         }
 
@@ -194,7 +194,7 @@ public class DetailsFormController extends HttpServlet {
                         required(request.getParameter("skillName"), 100));
 
                     saved = detailsDAO.addSkill(
-                        userId, technicalSkill, "TECHNICAL");
+                        accountId, technicalSkill, "TECHNICAL");
                     break;
 
                 case "addTool":
@@ -203,14 +203,14 @@ public class DetailsFormController extends HttpServlet {
                         required(request.getParameter("skillName"), 100));
 
                     saved = detailsDAO.addSkill(
-                        userId, tool, "TOOL");
+                        accountId, tool, "TOOL");
                     break;
 
                 case "updateTechnicalSkill": {
                     section = "technical";
                     successStatus = "updated";
                     saved = detailsDAO.updateSkill(
-                        userId,
+                        accountId,
                         requiredId(request.getParameter("skillId")),
                         CareerRuleScoringService.canonicalizeSkillName(
                             required(request.getParameter("skillName"), 100)),
@@ -222,7 +222,7 @@ public class DetailsFormController extends HttpServlet {
                     section = "technical";
                     successStatus = "deleted";
                     saved = detailsDAO.deleteSkill(
-                        userId,
+                        accountId,
                         requiredId(request.getParameter("skillId")),
                         "TECHNICAL");
                     break;
@@ -232,7 +232,7 @@ public class DetailsFormController extends HttpServlet {
                     section = "tools";
                     successStatus = "updated";
                     saved = detailsDAO.updateSkill(
-                        userId,
+                        accountId,
                         requiredId(request.getParameter("skillId")),
                         CareerRuleScoringService.canonicalizeSkillName(
                             required(request.getParameter("skillName"), 100)),
@@ -244,7 +244,7 @@ public class DetailsFormController extends HttpServlet {
                     section = "tools";
                     successStatus = "deleted";
                     saved = detailsDAO.deleteSkill(
-                        userId,
+                        accountId,
                         requiredId(request.getParameter("skillId")),
                         "TOOL");
                     break;
@@ -254,7 +254,7 @@ public class DetailsFormController extends HttpServlet {
                     section = "projects";
 
                     saved = detailsDAO.addProject(
-                        userId,
+                        accountId,
                         required(
                             request.getParameter("projectName"), 150),
                         optional(
@@ -272,7 +272,7 @@ public class DetailsFormController extends HttpServlet {
                     section = "projects";
                     successStatus = "updated";
                     saved = detailsDAO.updateProject(
-                        userId,
+                        accountId,
                         requiredId(request.getParameter("projectId")),
                         required(request.getParameter("projectName"), 150),
                         optional(request.getParameter("description"), 5000),
@@ -286,7 +286,7 @@ public class DetailsFormController extends HttpServlet {
                     section = "projects";
                     successStatus = "deleted";
                     saved = detailsDAO.deleteProject(
-                        userId,
+                        accountId,
                         requiredId(request.getParameter("projectId")));
                     break;
                 }
@@ -295,7 +295,7 @@ public class DetailsFormController extends HttpServlet {
                     section = "certifications";
 
                     saved = detailsDAO.addAchievement(
-                        userId,
+                        accountId,
                         "CERTIFICATION",
                         required(
                             request.getParameter("title"), 150),
@@ -314,7 +314,7 @@ public class DetailsFormController extends HttpServlet {
                     section = "certifications";
                     successStatus = "updated";
                     saved = detailsDAO.updateAchievement(
-                        userId,
+                        accountId,
                         requiredId(request.getParameter("achievementId")),
                         "CERTIFICATION",
                         required(request.getParameter("title"), 150),
@@ -329,7 +329,7 @@ public class DetailsFormController extends HttpServlet {
                     section = "certifications";
                     successStatus = "deleted";
                     saved = detailsDAO.deleteAchievement(
-                        userId,
+                        accountId,
                         requiredId(request.getParameter("achievementId")),
                         "CERTIFICATION");
                     break;
@@ -346,7 +346,7 @@ public class DetailsFormController extends HttpServlet {
                     validateExperienceDates(startDate, endDate);
 
                     saved = detailsDAO.addAchievement(
-                        userId,
+                        accountId,
                         "EXPERIENCE",
                         required(
                             request.getParameter("title"), 150),
@@ -368,7 +368,7 @@ public class DetailsFormController extends HttpServlet {
                         request.getParameter("endDate"));
                     validateExperienceDates(experienceStart, experienceEnd);
                     saved = detailsDAO.updateAchievement(
-                        userId,
+                        accountId,
                         requiredId(request.getParameter("achievementId")),
                         "EXPERIENCE",
                         required(request.getParameter("title"), 150),
@@ -383,7 +383,7 @@ public class DetailsFormController extends HttpServlet {
                     section = "experience";
                     successStatus = "deleted";
                     saved = detailsDAO.deleteAchievement(
-                        userId,
+                        accountId,
                         requiredId(request.getParameter("achievementId")),
                         "EXPERIENCE");
                     break;
@@ -433,7 +433,7 @@ public class DetailsFormController extends HttpServlet {
     // =========================================
     // SESSION AND ROLE VALIDATION
     // =========================================
-    private Integer getAuthenticatedUserId(
+    private Integer getAuthenticatedAccountId(
             HttpServletRequest request,
             HttpServletResponse response)
             throws IOException {
@@ -441,7 +441,7 @@ public class DetailsFormController extends HttpServlet {
         HttpSession session = request.getSession(false);
 
         if (session == null ||
-            !(session.getAttribute("userId") instanceof Number)) {
+            !(session.getAttribute("accountId") instanceof Number)) {
 
             response.sendRedirect(
                 request.getContextPath() + "/login.jsp");
@@ -459,7 +459,7 @@ public class DetailsFormController extends HttpServlet {
             return null;
         }
 
-        return ((Number) session.getAttribute("userId"))
+        return ((Number) session.getAttribute("accountId"))
                 .intValue();
     }
 

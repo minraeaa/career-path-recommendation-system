@@ -3,7 +3,7 @@ package com.careerpath.model;
 public class AcademicResult {
 
     private int resultId;
-    private int userId;
+    private int accountId;
     private String courseCode;
     private String courseName;
     private String grade;
@@ -21,12 +21,12 @@ public class AcademicResult {
         this.resultId = resultId;
     }
 
-    public int getUserId() {
-        return userId;
+    public int getAccountId() {
+        return accountId;
     }
 
-    public void setUserId(int userId) {
-        this.userId = userId;
+    public void setAccountId(int accountId) {
+        this.accountId = accountId;
     }
 
     public String getCourseCode() {

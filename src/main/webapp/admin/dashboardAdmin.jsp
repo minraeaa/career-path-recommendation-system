@@ -50,7 +50,12 @@
                 <a href="<%= esc(ctx) %>/admin/dashboard" class="dashboard-menu-item active" aria-current="page">
                     <i class="bi bi-grid"></i><span>Dashboard</span>
                 </a>
-                <a href="<%= esc(ctx) %>/admin/dashboard#career-overview" class="dashboard-menu-item">
+                <a href="<%= esc(ctx) %>/admin/assessment-questions"
+   class="dashboard-menu-item">
+    <i class="bi bi-clipboard-check"></i>
+    <span>Assessment Questions</span>
+</a>
+                <a href="<%= esc(ctx) %>/admin/career-requirements" class="dashboard-menu-item">
                     <i class="bi bi-briefcase"></i><span>Career Requirements</span>
                 </a>
                 <a href="<%= esc(ctx) %>/admin/dashboard#learning-resources" class="dashboard-menu-item">
@@ -76,7 +81,7 @@
                 </button>
                 <div>
                     <h1>Admin Dashboard</h1>
-                    <p>Manage the career requirement knowledge base.</p>
+                    <p>Manage the data for the career recommendation system.</p>
                 </div>
             </div>
             <div class="dashboard-user admin-account">
@@ -89,7 +94,7 @@
             <div>
                 <span class="admin-eyebrow">ADMIN WORKSPACE</span>
                 <h2>Welcome back, <%= esc(displayName) %>!</h2>
-                <p>Monitor your career knowledge base and review the IT requirements used in recommendations.</p>
+                <p>Monitor your career data and review the IT requirements used in recommendations.</p>
             </div>
             <div class="admin-welcome-art" aria-hidden="true"><i class="bi bi-kanban"></i></div>
         </section>
@@ -104,9 +109,9 @@
             </div>
             <div class="admin-stat admin-stat-mint">
                 <div class="admin-stat-icon"><i class="bi bi-check2-circle"></i></div>
-                <span>Prototype-Ready Careers</span>
-                <strong><%= d.getPrototypeCareerCount() %><em> / <%= d.getCareerCount() %></em></strong>
-                <small>Tagged rules total 100% per career</small>
+                <span>Configured Careers</span>
+                <strong><%= d.getConfiguredCareerCount() %><em> / <%= d.getCareerCount() %></em></strong>
+                <small>Careers with recorded requirements</small>
             </div>
             <div class="admin-stat admin-stat-blue">
                 <div class="admin-stat-icon"><i class="bi bi-people"></i></div>
@@ -127,18 +132,18 @@
                 <div class="admin-panel-heading">
                     <div>
                         <h2>Career Requirements Overview</h2>
-                        <p>Review the standardized rules and weighting status for every IT career.</p>
+                        <p>Review the recorded requirements for each supported IT career.</p>
                     </div>
-                    <span class="admin-panel-counter"><%= d.getPrototypeRuleCount() %> scoring factors</span>
+                    <span class="admin-panel-counter"><%= d.getRequirementCount() %> requirements</span>
                 </div>
                 <div class="admin-table-scroll">
                     <table class="admin-career-table">
                         <thead><tr>
-                            <th>Career</th><th>Prototype rules</th><th>Total weight</th><th>Status</th><th>Details</th>
+                            <th>Career</th><th>Requirements</th><th>Status</th><th>Details</th>
                         </tr></thead>
                         <tbody>
                         <% if (d.getCareers().isEmpty()) { %>
-                            <tr><td colspan="5" class="admin-empty">No careers are stored yet.</td></tr>
+                            <tr><td colspan="4" class="admin-empty">No supported careers are stored yet.</td></tr>
                         <% } else { %>
                             <% for (AdminDashboardDAO.CareerOverview career : d.getCareers()) { %>
                             <tr>
@@ -146,15 +151,16 @@
                                     <strong><%= esc(career.getName()) %></strong>
                                     <span class="admin-domain"><%= esc(career.getDomain()) %></span>
                                 </td>
-                                <td><%= career.getPrototypeRules() %></td>
-                                <td><%= career.getPrototypeRules() > 0
-                                    ? String.format(Locale.US, "%.2f%%", career.getPrototypeWeight()) : "—" %></td>
-                                <td><span class="admin-status <%= career.isPrototypeReady() ? "ready" : career.getPrototypeRules() == 0 ? "pending" : "review" %>">
+                                <td><%= career.getTotalRequirements() %></td>
+                                <td><span class="admin-status <%= career.isConfigured() ? "ready" : "pending" %>">
                                     <%= esc(career.getStatus()) %></span>
                                 </td>
                                 <td>
                                     <a class="admin-detail-link" href="<%= esc(ctx) %>/admin/dashboard?careerId=<%= career.getId() %>#career-detail">
                                         Review <i class="bi bi-arrow-up-right"></i>
+                                    </a>
+                                    <a class="admin-detail-link" href="<%= esc(ctx) %>/admin/career-requirements?careerId=<%= career.getId() %>">
+                                        Manage
                                     </a>
                                 </td>
                             </tr>
@@ -163,25 +169,15 @@
                         </tbody>
                     </table>
                 </div>
-                <p class="admin-table-footnote">"Prototype ready" means the tagged sample-AHP weights add to 100%. It does not mean expert validation is complete.</p>
+                <p class="admin-table-footnote">Suitability scoring is available only when all four requirement categories and student inputs are present.</p>
             </article>
 
             <div class="admin-side-column">
-                <article class="admin-panel admin-progress-panel">
-                    <div class="admin-panel-heading"><div>
-                        <h2>Knowledge Base Progress</h2>
-                        <p>Careers with complete prototype weight totals</p>
-                    </div></div>
-                    <% double pct = d.getCareerCount() == 0 ? 0 : 100.0 * d.getPrototypeCareerCount() / d.getCareerCount(); %>
-                    <div class="admin-progress-number"><%= d.getPrototypeCareerCount() %> <span>of <%= d.getCareerCount() %> careers</span></div>
-                    <div class="admin-progress-track"><div class="admin-progress-fill" data-percent="<%= String.format(Locale.US,"%.1f",pct) %>"></div></div>
-                    <p class="admin-muted">Remaining careers can stay visible to students, but should not receive suitability scores until their rules are ready.</p>
-                </article>
                 <article class="admin-panel admin-work-panel">
                     <div class="admin-panel-heading"><div><h2>System Activity</h2><p>Current registered usage</p></div></div>
                     <div class="admin-activity-row"><span><i class="bi bi-clipboard2-check"></i> Students with completed LSAS</span><strong><%= d.getCompletedAssessmentUsers() %></strong></div>
                     <div class="admin-activity-row"><span><i class="bi bi-mortarboard"></i> Graduate profiles</span><strong><%= d.getGraduateCount() %></strong></div>
-                    <div class="admin-activity-row"><span><i class="bi bi-list-check"></i> Prototype rule factors</span><strong><%= d.getPrototypeRuleCount() %></strong></div>
+                    <div class="admin-activity-row"><span><i class="bi bi-list-check"></i> Requirement records</span><strong><%= d.getRequirementCount() %></strong></div>
                 </article>
                 <article class="admin-panel admin-work-panel" id="learning-resources">
                     <div class="admin-panel-heading"><div><h2>Learning Resources</h2><p>Curated material for skill-based suggestions</p></div></div>
@@ -203,7 +199,7 @@
                     <div>
                         <span class="admin-eyebrow">CAREER RULE REVIEW</span>
                         <h2><%= esc(previewCareerName) %></h2>
-                        <p>Read-only preview of this career's tagged sample-AHP rules.</p>
+                        <p>Read-only preview of this career's recorded requirements.</p>
                     </div>
                     <a href="<%= esc(ctx) %>/admin/dashboard#career-overview" class="admin-back">Close preview</a>
                 </div>
@@ -212,12 +208,12 @@
                 <% } else { %>
                     <div class="admin-table-scroll">
                         <table class="admin-career-table">
-                            <thead><tr><th>Requirement type</th><th>Requirement</th><th>Weight</th></tr></thead>
+                            <thead><tr><th>Requirement type</th><th>Requirement</th><th>Description</th></tr></thead>
                             <tbody>
                             <% for (AdminDashboardDAO.RequirementOverview req : d.getSelectedRequirements()) { %>
                                 <tr><td><span class="admin-type"><%= esc(req.getType().replace('_',' ')) %></span></td>
                                     <td><strong><%= esc(req.getName()) %></strong></td>
-                                    <td><%= String.format(Locale.US,"%.2f%%",req.getWeight()) %></td>
+                                    <td><%= esc(req.getDescription()) %></td>
                                 </tr>
                             <% } %>
                             </tbody>
@@ -226,7 +222,7 @@
                 <% } %>
             </section>
         <% } %>
-        <p class="admin-footer-note">Administrative overview • Prototype scoring rules are based on sampled job advertisements and sample AHP weights.</p>
+        <p class="admin-footer-note">Administrative overview • Each recommendation category contributes equally to suitability scores.</p>
     </main>
 </div>
 

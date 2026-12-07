@@ -1,13 +1,19 @@
+
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 
 <%
-    if (session.getAttribute("studentId") == null) {
-
+    if (session == null || session.getAttribute("accountId") == null) {
         response.sendRedirect(
-            request.getContextPath()
-            + "/login.jsp"
+            request.getContextPath() + "/login.jsp"
         );
+        return;
+    }
 
+    String userRole = (String) session.getAttribute("userRole");
+
+    if (!"student".equalsIgnoreCase(userRole)
+            && !"graduate".equalsIgnoreCase(userRole)) {
+        response.sendError(HttpServletResponse.SC_FORBIDDEN);
         return;
     }
 %>
@@ -71,8 +77,11 @@
                 </div>
 
                 <div>
-                    <strong>${sessionScope.studentName}</strong>
-                    <span>Student</span>
+                    <strong>${sessionScope.userName}</strong>
+
+                    <span>
+                        ${sessionScope.userRole == 'graduate' ? 'Graduate' : 'Active Student'}
+                    </span>
                 </div>
 
             </div>
@@ -237,92 +246,6 @@
 
             </div>
 
-
-            <!-- RESUME -->
-            <div class="upload-document-card">
-
-                <div class="upload-document-header">
-
-                    <div class="upload-document-icon resume-upload-icon">
-
-                        <i class="bi bi-file-earmark-person"></i>
-
-                    </div>
-
-                    <div>
-                        <h2>Resume</h2>
-
-                        <p>
-                            Used to identify projects,
-                            experience and technical skills.
-                        </p>
-                    </div>
-
-                </div>
-
-
-                <form
-    id="resumeForm"
-    action="${pageContext.request.contextPath}/student/uploadResume"
-    method="post"
-    enctype="multipart/form-data">
-
-    <label
-        class="upload-drop-zone"
-        for="resume">
-
-        <i class="bi bi-cloud-arrow-up"></i>
-
-        <h3>Choose Resume</h3>
-
-        <p>
-            Click to select a PDF file
-        </p>
-
-        <span>
-            Maximum file size: 5 MB
-        </span>
-
-    </label>
-
-    <input
-        type="file"
-        id="resume"
-        name="resume"
-        class="hidden-file-input"
-        accept=".pdf,application/pdf">
-
-    <div
-        class="selected-file"
-        id="resumeName">
-
-        No file selected
-
-    </div>
-
-    <button
-        type="submit"
-        class="upload-primary-btn">
-
-        <% if (request.getAttribute(
-                "resumeDocument") != null) { %>
-
-            <i class="bi bi-arrow-repeat"></i>
-            Update Resume
-
-        <% } else { %>
-
-            <i class="bi bi-upload"></i>
-            Upload Resume
-
-        <% } %>
-
-    </button>
-
-</form>
-
-            </div>
-
         </section>
 
         <section class="dashboard-panel upload-current-documents">
@@ -424,85 +347,37 @@
     );
 
 
-    const transcript =
-    document.getElementById("transcript");
+const transcript = document.getElementById("transcript");
+const transcriptName = document.getElementById("transcriptName");
 
-const transcriptName =
-    document.getElementById("transcriptName");
-
-transcript.addEventListener(
-    "change",
-    function () {
+if (transcript && transcriptName) {
+    transcript.addEventListener("change", function () {
 
         if (this.files.length === 0) {
-
-            transcriptName.textContent =
-                "No file selected";
-
+            transcriptName.textContent = "No file selected";
             return;
         }
 
-        const file =
-            this.files[0];
-
-        const maxSize =
-            5 * 1024 * 1024;
+        const file = this.files[0];
+        const maxSize = 5 * 1024 * 1024;
 
         if (file.size > maxSize) {
-
-            alert(
-                "The file must be 5 MB or smaller."
-            );
-
+            alert("The file must be 5 MB or smaller.");
             this.value = "";
-
-            transcriptName.textContent =
-                "No file selected";
-
+            transcriptName.textContent = "No file selected";
             return;
         }
 
-        if (!file.name
-                .toLowerCase()
-                .endsWith(".pdf")) {
-
-            alert(
-                "Only PDF files are allowed."
-            );
-
+        if (!file.name.toLowerCase().endsWith(".pdf")) {
+            alert("Only PDF files are allowed.");
             this.value = "";
-
-            transcriptName.textContent =
-                "No file selected";
-
-            return; 
+            transcriptName.textContent = "No file selected";
+            return;
         }
 
-        transcriptName.textContent =
-            file.name;
-    }
-);
-
-
-    const resume =
-        document.getElementById("resume");
-
-    const resumeName =
-        document.getElementById("resumeName");
-
-    resume.addEventListener(
-        "change",
-        function () {
-
-            if (this.files.length > 0) {
-
-                resumeName.textContent =
-                    this.files[0].name;
-
-            }
-
-        }
-    );
+        transcriptName.textContent = file.name;
+    });
+}
 
     const transcriptForm =
     document.getElementById("transcriptForm");

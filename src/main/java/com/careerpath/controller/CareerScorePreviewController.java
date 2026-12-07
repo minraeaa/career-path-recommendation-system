@@ -18,18 +18,20 @@ public class CareerScorePreviewController extends HttpServlet {
     @Override protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         HttpSession session = request.getSession(false);
-        if (session == null || !(session.getAttribute("userId") instanceof Number)) {
+        if (session == null || !(session.getAttribute("accountId") instanceof Number)) {
             response.sendRedirect(request.getContextPath() + "/login.jsp");
             return;
         }
-        if (!"student".equalsIgnoreCase(String.valueOf(session.getAttribute("userRole")))
-                && !"graduate".equalsIgnoreCase(String.valueOf(session.getAttribute("userRole")))) {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Student access only.");
-            return;
-        }
-        int userId = ((Number) session.getAttribute("userId")).intValue();
+        String userRole = (String) session.getAttribute("userRole");
+
+if (!"student".equalsIgnoreCase(userRole)
+        && !"graduate".equalsIgnoreCase(userRole)) {
+    response.sendError(HttpServletResponse.SC_FORBIDDEN);
+    return;
+}
+        int accountId = ((Number) session.getAttribute("accountId")).intValue();
         try {
-            request.setAttribute("scoreReport", scorer.scoreSoftwareDeveloper(userId));
+            request.setAttribute("scoreReport", scorer.scoreSoftwareDeveloper(accountId));
         } catch (SQLException ex) {
             throw new ServletException("Database problem calculating Software Developer prototype score.", ex);
         } catch (IllegalStateException | IllegalArgumentException ex) {

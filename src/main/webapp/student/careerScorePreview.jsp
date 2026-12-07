@@ -441,8 +441,8 @@
                 <p class="score-preview-notice">
 
                     <small>
-                        This is a prototype using sample AHP
-                        scoring weights. Career suitability
+                        Each of the four recommendation categories
+                        contributes equally. Career suitability
                         represents profile alignment, not the
                         probability of receiving a job offer.
                     </small>

@@ -1,0 +1,603 @@
+/* =====================================================
+   CAREER REQUIREMENTS ADMIN PAGE
+   CPRS lavender / pastel admin styling
+===================================================== */
+
+.cr-welcome {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin: 22px 0;
+    padding: 25px 29px;
+    border: 1px solid #e9e3fa;
+    border-radius: 20px;
+    background: linear-gradient(115deg, #f2efff 0%, #e8e3fb 100%);
+    overflow: hidden;
+}
+
+.cr-eyebrow {
+    display: inline-block;
+    margin-bottom: 8px;
+    color: #8979d5;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+}
+
+.cr-welcome h2 {
+    margin: 0 0 7px;
+    color: #342d64;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.cr-welcome p {
+    max-width: 650px;
+    margin: 0;
+    color: #77718e;
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+.cr-welcome-icon {
+    display: flex;
+    flex: 0 0 76px;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 76px;
+    border-radius: 23px;
+    background: rgba(255,255,255,.65);
+    color: #8979d5;
+    font-size: 35px;
+}
+
+/* Summary cards */
+.cr-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0 0 22px;
+}
+
+.cr-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-height: 112px;
+    padding: 20px 22px;
+    border: 1px solid rgba(255,255,255,.9);
+    border-radius: 18px;
+    box-shadow: 0 6px 18px rgba(52,45,100,.045);
+}
+
+.cr-stat-purple { background: linear-gradient(135deg, #f0edff, #e8e2fb); }
+.cr-stat-mint { background: linear-gradient(135deg, #e8f6f2, #ddf0e9); }
+.cr-stat-blue { background: linear-gradient(135deg, #edf2ff, #e2eafb); }
+
+.cr-stat-icon {
+    display: flex;
+    flex: 0 0 48px;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+    background: rgba(255,255,255,.78);
+    color: #8979d5;
+    font-size: 21px;
+}
+.cr-stat-mint .cr-stat-icon { color: #55a695; }
+.cr-stat-blue .cr-stat-icon { color: #7392d2; }
+
+.cr-stat-copy { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.cr-stat-copy span { color: #77718e; font-size: 11px; font-weight: 700; }
+.cr-stat-copy strong { color: #342d64; font-size: 30px; font-weight: 800; line-height: 1; }
+
+.cr-alert {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 18px;
+    padding: 13px 16px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.cr-alert-success { border: 1px solid #cce9dc; background: #edf8f2; color: #438c72; }
+
+/* Panels */
+.cr-panel {
+    margin-bottom: 21px;
+    padding: 23px 24px;
+    border: 1px solid #eeeaf4;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(52,45,100,.035);
+}
+
+.cr-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 19px;
+}
+.cr-section-heading h2 {
+    margin: 0 0 5px;
+    color: #39315f;
+    font-size: 16px;
+    font-weight: 800;
+}
+.cr-section-heading p {
+    margin: 0;
+    color: #89839b;
+    font-size: 11px;
+    line-height: 1.6;
+}
+.cr-career-count, .cr-total-pill {
+    padding: 7px 11px;
+    border-radius: 20px;
+    background: #f2effb;
+    color: #8172c9;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.cr-career-select-form {
+    display: grid;
+    grid-template-columns: 130px minmax(220px, 1fr) auto;
+    align-items: center;
+    gap: 13px;
+}
+.cr-career-select-form label,
+.cr-field label {
+    color: #5f5879;
+    font-size: 11px;
+    font-weight: 700;
+}
+.cr-career-select-form select,
+.cr-field input,
+.cr-field select,
+.cr-field textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 13px;
+    border: 1px solid #e8e4ef;
+    border-radius: 10px;
+    outline: none;
+    background: #fcfbfe;
+    color: #494263;
+    font-family: inherit;
+    font-size: 12px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+.cr-career-select-form select:focus,
+.cr-field input:focus,
+.cr-field select:focus,
+.cr-field textarea:focus {
+    border-color: #b6a9e9;
+    box-shadow: 0 0 0 3px rgba(137,121,213,.11);
+}
+.cr-current-career {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 13px;
+    color: #89839b;
+    font-size: 11px;
+}
+.cr-current-career i { color: #8979d5; }
+.cr-current-career strong { color: #514873; }
+
+/* Form */
+.cr-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.cr-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.cr-field label span { color: #d77f7b; }
+.cr-field-full { grid-column: 1 / -1; }
+.cr-field textarea { resize: vertical; min-height: 80px; }
+.cr-field small { color: #9690a6; font-size: 10px; line-height: 1.5; }
+.cr-field input[readonly] { background: #f5f3f9; color: #817a96; cursor: not-allowed; }
+
+.cr-rule-editor {
+    margin-top: 20px;
+    padding: 17px 18px;
+    border: 1px solid #e9e4f4;
+    border-radius: 14px;
+    background: #faf9fd;
+}
+.cr-rule-editor-heading { margin-bottom: 14px; }
+.cr-rule-editor-heading h3 {
+    margin: 0 0 4px;
+    color: #514873;
+    font-size: 13px;
+    font-weight: 800;
+}
+.cr-rule-editor-heading h3 i { margin-right: 6px; color: #8979d5; }
+.cr-rule-editor-heading p { margin: 0; color: #9690a6; font-size: 10px; }
+.cr-rule-info {
+    margin-top: 13px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: #f0edfb;
+    color: #7769b6;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+.cr-form-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 19px; }
+
+.cr-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 39px;
+    padding: 10px 15px;
+    border: 0;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform .18s ease, filter .18s ease;
+}
+.cr-btn:hover { transform: translateY(-1px); filter: brightness(.98); }
+.cr-btn-primary { background: #8979d5; color: #fff; box-shadow: 0 4px 10px rgba(137,121,213,.2); }
+.cr-btn-light { background: #f1eff7; color: #77708d; }
+
+/* Table */
+.cr-table-wrap { width: 100%; overflow-x: auto; }
+.cr-table { width: 100%; min-width: 850px; border-collapse: collapse; }
+.cr-table thead { background: #f8f7fb; }
+.cr-table th {
+    padding: 13px 14px;
+    color: #77718e;
+    text-align: left;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.cr-table td {
+    padding: 15px 14px;
+    border-bottom: 1px solid #f0edf4;
+    color: #716b87;
+    font-size: 11px;
+    vertical-align: middle;
+}
+.cr-table tbody tr:last-child td { border-bottom: 0; }
+.cr-table tbody tr:hover { background: #fdfcff; }
+.cr-category-pill {
+    display: inline-block;
+    padding: 7px 10px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.cr-category-academic { background: #eeeafd; color: #8875d5; }
+.cr-category-personal { background: #fff0f7; color: #ce75a6; }
+.cr-category-technical { background: #edf2ff; color: #7392d2; }
+.cr-category-tools { background: #eaf8f7; color: #469fa2; }
+.cr-category-default { background: #f1eff5; color: #89839b; }
+.cr-requirement-name { display: block; color: #514873; font-size: 11px; }
+.cr-description, .cr-rule-detail, .cr-rule-status {
+    display: block;
+    max-width: 230px;
+    margin-top: 5px;
+    color: #9690a6;
+    font-size: 9px;
+    line-height: 1.5;
+}
+.cr-rule-method { color: #635a86; font-size: 10px; }
+.cr-rule-status.is-active { color: #55a18a; }
+.cr-rule-status.is-inactive { color: #c68a69; }
+.cr-rule-missing { color: #c68a69; font-size: 10px; font-weight: 700; }
+.cr-status {
+    display: inline-block;
+    padding: 7px 10px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 800;
+}
+.cr-status-active { background: #e5f5ef; color: #4b9b83; }
+.cr-status-inactive { background: #fff0e8; color: #ce8966; }
+.cr-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cr-actions form { display: inline-flex; margin: 0; }
+.cr-action-edit, .cr-action-deactivate, .cr-action-activate, .cr-action-rule {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 30px;
+    padding: 7px 9px;
+    border: 0;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 9px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.cr-action-edit { background: #eeeafd; color: #8271d2; }
+.cr-action-deactivate { background: #fff0e8; color: #ca805d; }
+.cr-action-activate { background: #e5f5ef; color: #4b9b83; }
+.cr-action-rule.rule-on { background: #edf2ff; color: #7392d2; }
+.cr-action-rule.rule-off { background: #f1eff5; color: #89839b; }
+.cr-action-edit:hover, .cr-action-deactivate:hover, .cr-action-activate:hover, .cr-action-rule:hover { filter: brightness(.97); }
+.cr-empty { padding: 35px !important; color: #9992a8 !important; text-align: center; }
+.cr-table-note { display: flex; gap: 7px; align-items: flex-start; margin-top: 13px; color: #9690a6; font-size: 10px; line-height: 1.5; }
+.cr-table-note i { color: #8979d5; }
+.cr-footer { padding: 10px 0 22px; color: #a19bae; text-align: center; font-size: 10px; }
+
+/* Sidebar toggle / expanded workspace */
+.admin-dashboard-layout.sidebar-collapsed .admin-sidebar { display: none !important; }
+.admin-dashboard-layout.sidebar-collapsed .admin-main { flex: 1 1 100%; width: 100%; max-width: 100%; }
+
+@media (max-width: 1000px) {
+    .cr-stat-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+    .cr-welcome { padding: 20px; }
+    .cr-welcome-icon { flex-basis: 55px; width: 55px; height: 55px; font-size: 26px; }
+    .cr-panel { padding: 18px 15px; }
+    .cr-career-select-form { grid-template-columns: 1fr; gap: 7px; }
+    .cr-form-grid { grid-template-columns: 1fr; }
+    .cr-field-full { grid-column: auto; }
+    .cr-section-heading { align-items: flex-start; }
+}
+
+.current-career-banner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    margin-top: 18px;
+    padding: 20px 22px;
+    background: linear-gradient(120deg, #e9e3ff, #e0f4ef);
+    border: 1px solid #d5cafa;
+    border-left: 6px solid #8170dc;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(80, 65, 140, 0.08);
+}
+
+.current-career-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 50px;
+    width: 50px;
+    height: 50px;
+    background: #8170dc;
+    color: white;
+    border-radius: 14px;
+    font-size: 22px;
+}
+
+.current-career-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.current-career-label {
+    color: #8170dc;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.current-career-info strong {
+    color: #342d68;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.current-career-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    padding: 8px 13px;
+    background: #d2eee3;
+    color: #25866b;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+@media (max-width: 500px) {
+    .current-career-banner {
+        gap: 10px;
+        padding: 15px;
+    }
+
+    .current-career-info strong {
+        font-size: 14px;
+    }
+
+    .current-career-status {
+        padding: 6px 9px;
+        font-size: 10px;
+    }
+}
+
+
+/* =====================================================
+   TYPOGRAPHY ALIGNMENT
+   Match Manage Assessment Questions page sizing
+===================================================== */
+
+/* Keep the same Poppins typography and readable base size */
+.admin-body,
+.admin-main,
+.admin-main button,
+.admin-main input,
+.admin-main select,
+.admin-main textarea {
+    font-family: 'Poppins', sans-serif;
+}
+
+.admin-main {
+    font-size: 14px;
+}
+
+/* Welcome section */
+.cr-eyebrow {
+    font-size: 11px;
+}
+
+.cr-welcome h2 {
+    font-size: 22px;
+}
+
+.cr-welcome p {
+    font-size: 13px;
+}
+
+/* Summary cards */
+.cr-stat-copy span {
+    font-size: 12px;
+}
+
+.cr-stat-copy strong {
+    font-size: 34px;
+}
+
+/* Panels and section headings: AQ page uses 19px headings and 12px helper text */
+.cr-section-heading h2 {
+    font-size: 19px;
+}
+
+.cr-section-heading p {
+    font-size: 12px;
+}
+
+.cr-career-count,
+.cr-total-pill {
+    font-size: 11px;
+}
+
+/* Career selector and form controls */
+.cr-career-select-form label,
+.cr-field label {
+    font-size: 12px;
+}
+
+.cr-career-select-form select,
+.cr-field input,
+.cr-field select,
+.cr-field textarea {
+    font-size: 13px;
+    padding: 12px 14px;
+}
+
+.cr-field small {
+    font-size: 11px;
+}
+
+.cr-rule-editor-heading h3 {
+    font-size: 14px;
+}
+
+.cr-rule-editor-heading p {
+    font-size: 11px;
+}
+
+.cr-rule-info {
+    font-size: 11px;
+}
+
+/* Buttons */
+.cr-btn {
+    font-size: 12px;
+    min-height: 42px;
+    padding: 11px 18px;
+}
+
+/* Recorded requirements table: align with AQ table's 12px body text */
+.cr-table th {
+    font-size: 11px;
+}
+
+.cr-table td {
+    font-size: 12px;
+}
+
+.cr-category-pill,
+.cr-status {
+    font-size: 10px;
+}
+
+.cr-requirement-name {
+    font-size: 12px;
+}
+
+.cr-description,
+.cr-rule-detail,
+.cr-rule-status {
+    font-size: 10px;
+}
+
+.cr-rule-method {
+    font-size: 11px;
+}
+
+.cr-rule-missing {
+    font-size: 11px;
+}
+
+.cr-action-edit,
+.cr-action-deactivate,
+.cr-action-activate,
+.cr-action-rule {
+    font-size: 10px;
+    min-height: 34px;
+    padding: 8px 11px;
+}
+
+.cr-table-note {
+    font-size: 11px;
+}
+
+.cr-footer {
+    font-size: 11px;
+}
+
+/* Selected career banner */
+.current-career-label {
+    font-size: 12px;
+}
+
+.current-career-info strong {
+    font-size: 18px;
+}
+
+.current-career-status {
+    font-size: 12px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 700px) {
+    .cr-welcome h2 {
+        font-size: 20px;
+    }
+
+    .cr-section-heading h2 {
+        font-size: 18px;
+    }
+
+    .cr-stat-copy strong {
+        font-size: 30px;
+    }
+}

@@ -335,7 +335,7 @@
                         <a class="ia-link" href="<%= escapeHtml(ctx) %>/user/detailsForm"><i class="bi bi-pencil-square"></i> Update Career Details</a>
                         <a class="ia-link ia-secondary" href="<%= escapeHtml(ctx) %>/student/career-recommendations"><i class="bi bi-arrow-left"></i> Career Recommendations</a>
                     </div>
-                    <p class="ia-note">Prototype analysis based on sampled job advertisements and sample AHP weights. It is a learning aid, not a formal measure of employability.</p>
+                    <p class="ia-note">This analysis assigns 25% of the score to each recommendation category. It is a learning aid, not a formal measure of employability.</p>
                 </section>
             <% } else { %>
                 <section class="ia-card"><p class="ia-muted">The analysis is not available. Please return to Career Recommendations.</p></section>
