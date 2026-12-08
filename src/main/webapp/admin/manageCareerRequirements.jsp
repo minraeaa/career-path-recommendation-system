@@ -51,6 +51,20 @@
             : (Integer) request.getAttribute("inactiveRequirementCount");
     int activeRuleCount = request.getAttribute("activeRuleCount") == null ? 0
             : (Integer) request.getAttribute("activeRuleCount");
+    int academicRequirementCount = 0;
+    int personalSkillRequirementCount = 0;
+    int technicalSkillRequirementCount = 0;
+    int toolRequirementCount = 0;
+    for (CareerRequirement requirement : requirements == null
+            ? Collections.<CareerRequirement>emptyList() : requirements) {
+        switch (requirement.getRequirementType()) {
+            case "ACADEMIC": academicRequirementCount++; break;
+            case "PERSONAL_SKILL": personalSkillRequirementCount++; break;
+            case "TECHNICAL_SKILL": technicalSkillRequirementCount++; break;
+            case "TOOL": toolRequirementCount++; break;
+            default: break;
+        }
+    }
     if (careers == null || requirements == null || careerId == null) {
         response.sendError(500, "Career requirement data is unavailable.");
         return;
@@ -70,6 +84,13 @@
     String expectedValue = editingRule != null && editingRule.getExpectedValue() != null
             ? editingRule.getExpectedValue()
             : (editing == null ? "" : editing.getRequirementName());
+    String requirementName = editing == null ? "" : editing.getRequirementName();
+    String[] personalSkillOptions = {
+        "Teamwork", "Goal Setting", "Time Management", "Emotional Skills",
+        "Interpersonal Communication", "Social Skills", "Leadership", "Problem Solving"
+    };
+    String editingRequirementId = editing == null
+        ? "" : String.valueOf(editing.getRequirementId());
 %>
 <!DOCTYPE html>
 <html lang="en">
@@ -81,6 +102,66 @@
     <link rel="stylesheet" href="<%= esc(ctx) %>/adminDashboard.css">
     <link rel="stylesheet" href="<%= esc(ctx) %>/careerRequirements.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        .cr-requirement-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 4px 0 18px;
+        }
+        .cr-filter-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 15px;
+            border: 1px solid #e9e5f1;
+            border-radius: 12px;
+            background: #fff;
+            color: #6f6a7e;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .18s ease;
+        }
+        .cr-filter-tab:hover {
+            border-color: #c9b9ed;
+            color: #7660b5;
+            background: #faf8ff;
+        }
+        .cr-filter-tab.is-active {
+            border-color: #d8cdf3;
+            background: #f1edfb;
+            color: #7259b2;
+        }
+        .cr-filter-tab-count {
+            display: inline-flex;
+            min-width: 23px;
+            height: 23px;
+            align-items: center;
+            justify-content: center;
+            padding: 0 6px;
+            border-radius: 20px;
+            background: #f1eff5;
+            color: #777184;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .cr-filter-tab.is-active .cr-filter-tab-count {
+            background: #fff;
+            color: #7259b2;
+        }
+        .cr-filter-empty {
+            display: none;
+            text-align: center;
+            padding: 28px 16px;
+            color: #8a8496;
+        }
+        @media (max-width: 700px) {
+            .cr-requirement-filters { gap: 7px; }
+            .cr-filter-tab { padding: 9px 11px; font-size: 12px; }
+        }
+    </style>
 </head>
 <body class="dashboard-body admin-body">
 <div class="student-dashboard admin-dashboard-layout" id="adminDashboardLayout">
@@ -161,6 +242,12 @@
         <% if ("1".equals(request.getParameter("saved"))) { %>
             <div class="cr-alert cr-alert-success"><i class="bi bi-check-circle-fill"></i> Changes saved successfully.</div>
         <% } %>
+        <% if ("1".equals(request.getParameter("duplicate"))) { %>
+            <div class="cr-alert cr-alert-error">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                This requirement already exists for the selected career. Please choose a different requirement.
+            </div>
+        <% } %>
 
         <section class="cr-panel cr-career-picker">
             <div class="cr-section-heading">
@@ -233,14 +320,17 @@
                     <div class="cr-field">
                         <label for="requirementName">Requirement Name <span>*</span></label>
                         <input id="requirementName" name="requirementName" maxlength="150" required
-                               list="personalSkillOptions"
-                               value="<%= editing == null ? "" : esc(editing.getRequirementName()) %>"
-                               placeholder="e.g. Java, Teamwork, MySQL">
-                        <datalist id="personalSkillOptions">
-                            <option value="Teamwork"></option>
-                            <option value="Problem Solving"></option>
-                            <option value="Interpersonal Communication"></option>
-                        </datalist>
+                               value="<%= esc(requirementName) %>"
+                               placeholder="e.g. Java, MySQL">
+                        <select id="personalSkillSelect" name="requirementName" required disabled>
+                            <option value="">Select a personal skill</option>
+                            <% for (String skillOption : personalSkillOptions) { %>
+                                <option value="<%= esc(skillOption) %>"
+                                    <%= skillOption.equals(requirementName) ? "selected" : "" %>>
+                                    <%= esc(skillOption) %>
+                                </option>
+                            <% } %>
+                        </select>
                         <small id="requirementNameHint">Enter the requirement name.</small>
                     </div>
                     <div class="cr-field cr-field-full">
@@ -260,11 +350,17 @@
                     <div class="cr-form-grid">
                         <div class="cr-field cr-numeric-fields" id="numericRuleFields">
                             <label for="minValue">Minimum Value</label>
-                            <input type="number" id="minValue" name="minValue" step="0.01" value="<%= esc(minValue) %>">
+                            <input type="number" id="minValue" name="minValue" step="0.01"
+                                   min="<%= "ACADEMIC".equals(selectedType) ? "0.00" : "1.00" %>"
+                                   max="<%= "ACADEMIC".equals(selectedType) ? "4.00" : "5.00" %>"
+                                   value="<%= esc(minValue) %>">
                         </div>
                         <div class="cr-field cr-numeric-fields" id="numericRuleFields2">
                             <label for="maxValue">Maximum Value</label>
-                            <input type="number" id="maxValue" name="maxValue" step="0.01" value="<%= esc(maxValue) %>">
+                            <input type="number" id="maxValue" name="maxValue" step="0.01"
+                                   min="<%= "ACADEMIC".equals(selectedType) ? "0.00" : "1.00" %>"
+                                   max="<%= "ACADEMIC".equals(selectedType) ? "4.00" : "5.00" %>"
+                                   value="<%= esc(maxValue) %>">
                         </div>
                         <div class="cr-field cr-binary-fields cr-field-full" id="binaryRuleFields">
                             <label for="expectedValue">Expected Value</label>
@@ -297,6 +393,24 @@
                 <span class="cr-total-pill"><%= requirements.size() %> records</span>
             </div>
 
+            <div class="cr-requirement-filters" role="group" aria-label="Filter recorded requirements by category">
+                <button type="button" class="cr-filter-tab is-active" data-requirement-filter="ALL" aria-pressed="true">
+                    All Requirements <span class="cr-filter-tab-count"><%= requirements.size() %></span>
+                </button>
+                <button type="button" class="cr-filter-tab" data-requirement-filter="ACADEMIC" aria-pressed="false">
+                    Academic Performance <span class="cr-filter-tab-count"><%= academicRequirementCount %></span>
+                </button>
+                <button type="button" class="cr-filter-tab" data-requirement-filter="PERSONAL_SKILL" aria-pressed="false">
+                    Personal Skills <span class="cr-filter-tab-count"><%= personalSkillRequirementCount %></span>
+                </button>
+                <button type="button" class="cr-filter-tab" data-requirement-filter="TECHNICAL_SKILL" aria-pressed="false">
+                    Technical Skills <span class="cr-filter-tab-count"><%= technicalSkillRequirementCount %></span>
+                </button>
+                <button type="button" class="cr-filter-tab" data-requirement-filter="TOOL" aria-pressed="false">
+                    Tools <span class="cr-filter-tab-count"><%= toolRequirementCount %></span>
+                </button>
+            </div>
+
             <div class="cr-table-wrap">
                 <table class="cr-table">
                     <thead>
@@ -314,7 +428,7 @@
                     <% } else { for (CareerRequirement item : requirements) {
                         CareerRequirementRule rule = rulesByRequirementId.get(item.getRequirementId());
                     %>
-                        <tr>
+                        <tr data-requirement-category="<%= esc(item.getRequirementType()) %>">
                             <td><span class="cr-category-pill <%= categoryClass(item.getRequirementType()) %>"><%= esc(categoryLabel(item.getRequirementType())) %></span></td>
                             <td>
                                 <strong class="cr-requirement-name"><%= esc(item.getRequirementName()) %></strong>
@@ -379,6 +493,9 @@
                             </td>
                         </tr>
                     <% } } %>
+                        <tr class="cr-filter-empty" id="requirementFilterEmpty">
+                            <td colspan="5">There are no requirements in this category for the selected career.</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -392,6 +509,16 @@
     </main>
 </div>
 
+<div id="existingRequirementsData" hidden>
+    <% for (CareerRequirement existing : requirements) { %>
+        <span class="existing-requirement"
+              data-id="<%= existing.getRequirementId() %>"
+              data-type="<%= esc(existing.getRequirementType()) %>"
+              data-name="<%= esc(existing.getRequirementName()) %>">
+        </span>
+    <% } %>
+</div>
+
 <script>
 document.addEventListener("DOMContentLoaded", function () {
     const layout = document.getElementById("adminDashboardLayout");
@@ -403,6 +530,37 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    // Filter the Recorded Requirements table by category without reloading the page.
+    const requirementFilterTabs = document.querySelectorAll("[data-requirement-filter]");
+    const requirementRows = document.querySelectorAll(".cr-table tbody tr[data-requirement-category]");
+    const filterEmptyRow = document.getElementById("requirementFilterEmpty");
+
+    requirementFilterTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+            const selectedFilter = tab.dataset.requirementFilter;
+            let visibleCount = 0;
+
+            requirementFilterTabs.forEach(function (otherTab) {
+                const isSelected = otherTab === tab;
+                otherTab.classList.toggle("is-active", isSelected);
+                otherTab.setAttribute("aria-pressed", String(isSelected));
+            });
+
+            requirementRows.forEach(function (row) {
+                const matches = selectedFilter === "ALL"
+                    || row.dataset.requirementCategory === selectedFilter;
+                row.hidden = !matches;
+                if (matches) visibleCount++;
+            });
+
+            if (filterEmptyRow) {
+                filterEmptyRow.style.display = visibleCount === 0 && requirementRows.length > 0
+                    ? "table-row" : "none";
+            }
+        });
+    });
+
+    const form = document.getElementById("careerRequirementForm");
     const typeSelect = document.getElementById("requirementType");
     const numericOne = document.getElementById("numericRuleFields");
     const numericTwo = document.getElementById("numericRuleFields2");
@@ -411,33 +569,58 @@ document.addEventListener("DOMContentLoaded", function () {
     const maxInput = document.getElementById("maxValue");
     const expectedInput = document.getElementById("expectedValue");
     const nameInput = document.getElementById("requirementName");
+    const personalSkillSelect = document.getElementById("personalSkillSelect");
     const hint = document.getElementById("requirementNameHint");
     const info = document.getElementById("ruleInfo");
+
+    function setNumericBounds(minimum, maximum) {
+        minInput.min = minimum;
+        minInput.max = maximum;
+        maxInput.min = minimum;
+        maxInput.max = maximum;
+    }
 
     function updateRuleFields() {
         if (!typeSelect) return;
         const type = typeSelect.value;
-        const numeric = type === "ACADEMIC" || type === "PERSONAL_SKILL";
+        const academic = type === "ACADEMIC";
+        const personal = type === "PERSONAL_SKILL";
+        const numeric = academic || personal;
+
         numericOne.style.display = numeric ? "block" : "none";
         numericTwo.style.display = numeric ? "block" : "none";
         binaryFields.style.display = numeric ? "none" : "block";
+
         minInput.required = numeric;
         maxInput.required = numeric;
+        minInput.disabled = !numeric;
+        maxInput.disabled = !numeric;
         expectedInput.required = !numeric;
+        expectedInput.disabled = numeric;
 
-        if (type === "ACADEMIC") {
+        // Only one requirementName control is enabled and submitted at a time.
+        nameInput.style.display = personal ? "none" : "block";
+        nameInput.disabled = personal;
+        personalSkillSelect.style.display = personal ? "block" : "none";
+        personalSkillSelect.disabled = !personal;
+        personalSkillSelect.required = personal;
+        nameInput.required = !personal;
+
+        if (academic) {
+            setNumericBounds("0.00", "4.00");
             if (!minInput.value || minInput.value === "1.00") minInput.value = "0.00";
             if (!maxInput.value || maxInput.value === "5.00") maxInput.value = "4.00";
             nameInput.value = "Academic Performance (CGPA)";
             nameInput.readOnly = true;
             hint.textContent = "Academic requirements use the student's CGPA.";
-            info.textContent = "NORMALIZED_RANGE · EVALUATE_TYPE: CGPA · Default range: 0.00 to 4.00";
-        } else if (type === "PERSONAL_SKILL") {
+            info.textContent = "NORMALIZED_RANGE · EVALUATE_TYPE: CGPA · Allowed range: 0.00 to 4.00.";
+        } else if (personal) {
+            setNumericBounds("1.00", "5.00");
             if (!minInput.value || minInput.value === "0.00") minInput.value = "1.00";
             if (!maxInput.value || maxInput.value === "4.00") maxInput.value = "5.00";
             nameInput.readOnly = false;
-            hint.textContent = "Supported LSAS categories: Teamwork, Problem Solving, Interpersonal Communication.";
-            info.textContent = "NORMALIZED_RANGE · LSAS score · Default range: 1.00 to 5.00";
+            hint.textContent = "Select one of the eight fixed LSAS personal skill categories.";
+            info.textContent = "NORMALIZED_RANGE · LSAS score · Allowed range: 1.00 to 5.00.";
         } else if (type === "TECHNICAL_SKILL") {
             nameInput.readOnly = false;
             hint.textContent = "Enter a technical skill, e.g. Java, Backend Development or REST API Integration.";
@@ -449,12 +632,76 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!expectedInput.value) expectedInput.value = nameInput.value;
             info.textContent = "BINARY_MATCH · EVALUATE_TYPE: TOOL · Student has the tool = 1; otherwise = 0.";
         }
+        validateNumericRange();
     }
+
+    
+function validateNumericRange() {
+    if (!minInput || !maxInput || !typeSelect) return true;
+
+    const type = typeSelect.value;
+
+    if (type !== "ACADEMIC" && type !== "PERSONAL_SKILL") {
+        minInput.setCustomValidity("");
+        maxInput.setCustomValidity("");
+        return true;
+    }
+
+    // CGPA: 0.00–4.00
+    // Personal Skills (LSAS): 1.00–5.00
+    const minimum = type === "ACADEMIC" ? 0 : 1;
+    const maximum = type === "ACADEMIC" ? 4 : 5;
+
+    const min = Number(minInput.value);
+    const max = Number(maxInput.value);
+
+    // Allow whole numbers or decimals with up to 2 decimal places.
+    const validFormat = value => /^\d+(\.\d{1,2})?$/.test(value);
+
+    let minMessage = "";
+    let maxMessage = "";
+
+    // Validate minimum value
+    if (!minInput.value || !validFormat(minInput.value)) {
+        minMessage = "Enter a number with no more than two decimal places.";
+    } else if (min < minimum || min > maximum) {
+        minMessage = "Minimum value must be between "
+            + minimum.toFixed(2) + " and " + maximum.toFixed(2) + ".";
+    }
+
+    // Validate maximum value
+    if (!maxInput.value || !validFormat(maxInput.value)) {
+        maxMessage = "Enter a number with no more than two decimal places.";
+    } else if (max < minimum || max > maximum) {
+        maxMessage = "Maximum value must be between "
+            + minimum.toFixed(2) + " and " + maximum.toFixed(2) + ".";
+    } else if (
+        minInput.value &&
+        validFormat(minInput.value) &&
+        min >= minimum &&
+        min <= maximum &&
+        max <= min
+    ) {
+        maxMessage = "Maximum value must be greater than minimum value.";
+    }
+
+    minInput.setCustomValidity(minMessage);
+    maxInput.setCustomValidity(maxMessage);
+
+    return !minMessage && !maxMessage;
+}
 
     if (typeSelect) {
         typeSelect.addEventListener("change", updateRuleFields);
         updateRuleFields();
     }
+    [minInput, maxInput].forEach(function (input) {
+        if (input) {
+            input.addEventListener("input", validateNumericRange);
+            input.addEventListener("change", validateNumericRange);
+        }
+    });
+
     if (nameInput && expectedInput) {
         nameInput.addEventListener("input", function () {
             if (typeSelect.value === "TECHNICAL_SKILL" || typeSelect.value === "TOOL") {
@@ -462,6 +709,103 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         });
     }
+
+    if (form) {
+        form.addEventListener("submit", function (event) {
+            if (!validateNumericRange()) {
+                event.preventDefault();
+                if (minInput.validationMessage) minInput.reportValidity();
+                else maxInput.reportValidity();
+                return;
+            }
+            if (typeSelect.value === "PERSONAL_SKILL" && !personalSkillSelect.value) {
+                event.preventDefault();
+                personalSkillSelect.reportValidity();
+                return;
+            }
+
+            if (!checkDuplicateRequirement()) {
+    event.preventDefault();
+
+    const activeInput = typeSelect.value === "PERSONAL_SKILL"
+        ? personalSkillSelect
+        : nameInput;
+
+    activeInput.reportValidity();
+    return;
+}
+        });
+    }
+
+    function checkDuplicateRequirement() {
+    const type = typeSelect.value;
+
+    const name = type === "PERSONAL_SKILL"
+        ? personalSkillSelect.value.trim()
+        : nameInput.value.trim();
+
+    if (!name) return true;
+
+    const editingId = "<%= editingRequirementId %>";
+
+    const existingRequirements = Array.from(
+        document.querySelectorAll(".existing-requirement")
+    );
+
+    const normalize = value => value.trim().toLowerCase();
+
+    const duplicate = existingRequirements.some(item => {
+        const existingId = item.dataset.id;
+        const existingType = item.dataset.type;
+        const existingName = item.dataset.name;
+
+        // Ignore the current record when editing.
+        if (editingId && existingId === editingId) {
+            return false;
+        }
+
+        // Only compare requirements belonging to the same category.
+        if (existingType !== type) {
+            return false;
+        }
+
+        // Academic Performance can only exist once per career.
+        if (type === "ACADEMIC") {
+            return true;
+        }
+
+        return normalize(existingName) === normalize(name);
+    });
+
+    const activeInput = type === "PERSONAL_SKILL"
+        ? personalSkillSelect
+        : nameInput;
+
+    activeInput.setCustomValidity(
+        duplicate
+            ? "This requirement already exists for the selected career."
+            : ""
+    );
+
+    return !duplicate;
+}
+
+    // Recheck immediately when the admin changes the category or requirement name.
+    if (typeSelect) {
+        typeSelect.addEventListener("change", function () {
+            nameInput.setCustomValidity("");
+            personalSkillSelect.setCustomValidity("");
+            checkDuplicateRequirement();
+        });
+    }
+    if (nameInput) {
+        nameInput.addEventListener("input", checkDuplicateRequirement);
+        nameInput.addEventListener("change", checkDuplicateRequirement);
+    }
+    if (personalSkillSelect) {
+        personalSkillSelect.addEventListener("change", checkDuplicateRequirement);
+    }
+
 });
 </script>
 </body>

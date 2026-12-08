@@ -16,7 +16,7 @@
 %>
 <%
     String ctx = request.getContextPath();
-    String targetCareerName = (String) request.getAttribute("targetCareerName");
+    String selectedCareerName = (String) request.getAttribute("selectedCareerName");
     String learningMessage = (String) request.getAttribute("learningMessage");
     List<Map<String, Object>> careerOptions =
             (List<Map<String, Object>>) request.getAttribute("careerOptions");
@@ -172,12 +172,42 @@
             text-decoration: none;
         }
         .feature-career-change:hover { background: #E6DFF9; }
-        .career-analysis-form { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:14px; }
-        .career-analysis-form label { font-size:12px; font-weight:700; color:#777188; }
-        .career-analysis-form select { min-width:230px; max-width:100%; padding:11px 14px;
-            border:1px solid #ded8ef; border-radius:11px; background:#fff; color:#49416f;
-            font:inherit; font-size:13px; outline:none; }
-        .career-analysis-form select:focus { border-color:#8a79d1; box-shadow:0 0 0 3px rgba(138,121,209,.12); }
+
+        .career-analysis-form {
+            margin-top: 14px;
+            max-width: 420px;
+        }
+
+        .career-analysis-form label {
+            display: block;
+            margin-bottom: 7px;
+            color: #746e86;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .career-analysis-form select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #e2dcef;
+            border-radius: 11px;
+            background: #faf9ff;
+            color: #40386e;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .career-analysis-form select:focus {
+            border-color: #9283dc;
+            box-shadow: 0 0 0 3px rgba(146, 131, 220, 0.12);
+        }
+
+        .feature-career-context {
+            align-items: flex-start;
+        }
+
         .feature-header-user .dashboard-avatar a {
             display: flex;
             width: 100%;
@@ -207,7 +237,7 @@
             <header class="dashboard-header">
                 <div class="dashboard-header-left">
                     <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar"><i class="bi bi-list"></i></button>
-                    <div><h1>Learning Suggestion</h1><p>Explore learning areas connected to your target career.</p></div>
+                    <div><h1>Learning Suggestion</h1><p>Explore skills to develop and learning resources for your selected IT career.</p></div>
                 </div>
                 <% if (headerName != null && !headerName.isBlank()) { %>
                 <div class="dashboard-user feature-header-user">
@@ -224,38 +254,84 @@
                 <span class="feature-result-overline">PERSONALIZED LEARNING</span>
                 <h1 id="learningHeroTitle">Your <span>Learning Suggestions</span></h1>
                 <p>Explore skills to develop and curated learning resources that may help
-                   you progress toward your chosen IT career.</p>
+                   you develop skills for the IT career you select.</p>
                 <div class="feature-result-icon" aria-hidden="true"><i class="bi bi-journal-bookmark"></i></div>
             </section>
+            
+<!-- User-selected career for learning suggestions. No saved Target Career is used. -->
+<section class="feature-career-context">
 
-            <!-- Select any career for this learning analysis without changing the saved target career. -->
-            <section class="feature-career-context">
-                <div class="feature-career-icon" aria-hidden="true"><i class="bi bi-journal-bookmark"></i></div>
-                <div class="feature-career-copy">
-                    <span class="feature-career-label">CAREER BEING EXPLORED</span>
-                    <h2><%= targetCareerName == null ? "Select a career to explore" : esc(targetCareerName) %></h2>
-                    <p>Choose any available IT career to view development areas and matching learning resources.</p>
-                    <form class="career-analysis-form" method="get"
-                          action="<%= esc(ctx) %>/student/learning-suggestion">
-                        <label for="learningCareer">Select career</label>
-                        <select id="learningCareer" name="careerId" onchange="this.form.submit()" required>
-                            <option value="">Choose a career</option>
-                            <% for (Map<String, Object> option : careerOptions) {
-                                long optionId = ((Number) option.get("id")).longValue();
-                                String optionName = String.valueOf(option.get("name")); %>
-                                <option value="<%= optionId %>"
-                                    <%= selectedCareerId != null && selectedCareerId.longValue() == optionId ? "selected" : "" %>>
-                                    <%= esc(optionName) %>
-                                </option>
-                            <% } %>
-                        </select>
-                        <noscript><button type="submit" class="feature-career-change">View Suggestions</button></noscript>
-                    </form>
-                </div>
-                <a class="feature-career-change" href="<%= esc(ctx) %>/student/profile-analysis<%= careerQuery %>">
-                    Profile Analysis <i class="bi bi-arrow-right"></i>
-                </a>
-            </section>
+    <div class="feature-career-icon" aria-hidden="true">
+        <i class="bi bi-journal-bookmark"></i>
+    </div>
+
+    <div class="feature-career-copy">
+
+        <span class="feature-career-label">
+            CAREER SELECTED
+        </span>
+
+        <h2>
+            <%= selectedCareerName == null
+                ? "Select a career"
+                : esc(selectedCareerName) %>
+        </h2>
+
+        <p>
+            Choose any available IT career to view its development
+            areas and matching learning resources.
+        </p>
+
+        <form method="get"
+              action="<%= esc(ctx) %>/student/learning-suggestion"
+              class="career-analysis-form">
+
+            <label for="learningCareer">
+                Select a career
+            </label>
+
+            <select id="learningCareer"
+                    name="careerId"
+                    onchange="this.form.submit()"
+                    required>
+
+                <option value="">Select a career</option>
+
+                <% for (Map<String, Object> option : careerOptions) {
+
+                    long optionId =
+                        ((Number) option.get("id")).longValue();
+
+                    String optionName =
+                        String.valueOf(option.get("name"));
+
+                %>
+
+                    <option value="<%= optionId %>"
+                        <%= selectedCareerId != null
+                            && selectedCareerId.longValue() == optionId
+                            ? "selected"
+                            : "" %>>
+
+                        <%= esc(optionName) %>
+
+                    </option>
+
+                <% } %>
+
+            </select>
+
+            <noscript>
+                <button type="submit" class="feature-career-change">
+                    View Suggestions
+                </button>
+            </noscript>
+
+        </form>
+
+    </div>
+
+</section>
 
             <% if (plan != null) { %>
                 <div class="ls-stats" aria-label="Learning suggestion summary">
@@ -271,7 +347,7 @@
                 <section class="ls-panel">
                     <h3><i class="bi bi-info-circle"></i> Learning suggestions not available</h3>
                     <p class="ls-muted"><%= esc(learningMessage) %></p>
-                    <a class="ls-button" href="<%= esc(ctx) %>/student/career-recommendations">Choose Target Career <i class="bi bi-arrow-right"></i></a>
+                    <p class="ls-muted">Use the career selector above to choose a different career.</p>
                 </section>
             <% } else if (report != null && !report.isComplete()) { %>
                 <section class="ls-panel">
@@ -294,7 +370,7 @@
                 <% if (plan.getSuggestions().isEmpty()) { %>
                     <section class="ls-panel">
                         <h3><i class="bi bi-check-circle"></i> No unlisted requirements</h3>
-                        <p class="ls-muted">All technical skills and tools evaluated for this target career are currently listed in your profile. This does not independently verify proficiency.</p>
+                        <p class="ls-muted">All technical skills and tools evaluated for this selected career are currently listed in your profile. This does not independently verify proficiency.</p>
                         <a class="ls-button secondary" href="<%= esc(ctx) %>/student/profile-analysis<%= careerQuery %>">View Profile Analysis</a>
                     </section>
                 <% } else { %>

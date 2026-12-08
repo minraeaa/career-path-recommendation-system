@@ -89,13 +89,8 @@ public class LearningSuggestionController extends HttpServlet {
                     loadCareerOptions()
             );
 
-            // Resolve the selected career.
-            // This does not change the saved target career.
-            Long careerId = getSelectedCareerId(
-                    request,
-                    session,
-                    accountId
-            );
+            // Resolve only the career explicitly selected on this page.
+            Long careerId = getSelectedCareerId(request);
 
             if (request.getAttribute("careerSelectionError") != null) {
                 showPage(request, response);
@@ -126,7 +121,7 @@ public class LearningSuggestionController extends HttpServlet {
                 return;
             }
 
-            request.setAttribute("targetCareerName", careerName);
+            request.setAttribute("selectedCareerName", careerName);
             request.setAttribute("selectedCareerId", careerId);
 
             // Score the profile against the selected career.
@@ -185,79 +180,39 @@ public class LearningSuggestionController extends HttpServlet {
     }
 
     /**
-     * A careerId query parameter is temporary.
-     * It does not update STUDENT.TARGET_CAREER_ID.
+     * Only an explicitly selected career is used.
+     * No saved career preference or session selection is loaded.
      */
     private Long getSelectedCareerId(
-            HttpServletRequest request,
-            HttpSession session,
-            int accountId) throws SQLException {
+            HttpServletRequest request) throws SQLException {
 
         String requested = request.getParameter("careerId");
 
-        if (requested != null && !requested.isBlank()) {
-
-            try {
-
-                long id = Long.parseLong(requested.trim());
-
-                if (id > 0 && loadCareerName(id) != null) {
-                    return id;
-                }
-
-            } catch (NumberFormatException ignored) {
-                // Display the validation message below.
-            }
-
-            request.setAttribute(
-                    "learningMessage",
-                    "The selected career is invalid or unavailable. Please choose another career."
-            );
-
-            request.setAttribute(
-                    "careerSelectionError",
-                    Boolean.TRUE
-            );
-
+        // First page visit: wait for the user to choose a career.
+        if (requested == null || requested.isBlank()) {
             return null;
         }
 
-        // Use the student's saved target career by default.
-        String sql =
-                "SELECT TARGET_CAREER_ID " +
-                "FROM STUDENT " +
-                "WHERE USER_ID = ?";
+        try {
+            long id = Long.parseLong(requested.trim());
 
-        try (Connection con = DBConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-
-            ps.setInt(1, accountId);
-
-            try (ResultSet rs = ps.executeQuery()) {
-
-                if (rs.next()) {
-
-                    long id = rs.getLong("TARGET_CAREER_ID");
-
-                    if (!rs.wasNull() && id > 0) {
-                        return id;
-                    }
-                }
-            }
-        }
-
-        // Fall back to the session selection if available.
-        Object selected =
-                session.getAttribute("selectedCareerId");
-
-        if (selected instanceof Number) {
-
-            long id = ((Number) selected).longValue();
-
-            if (id > 0) {
+            if (id > 0 && loadCareerName(id) != null) {
                 return id;
             }
+
+        } catch (NumberFormatException ignored) {
+            // Show the validation message below.
         }
+
+        request.setAttribute(
+                "learningMessage",
+                "The selected career is invalid or unavailable. Please choose another career."
+        );
+
+        request.setAttribute(
+                "careerSelectionError",
+                Boolean.TRUE
+        );
 
         return null;
     }

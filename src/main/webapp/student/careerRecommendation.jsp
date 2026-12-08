@@ -8,7 +8,6 @@
 
 <%@ page import="java.util.List" %>
 <%@ page import="java.util.Collections" %>
-<%@ page import="java.util.Objects" %>
 <%@ page import="java.util.Set" %>
 <%@ page import="java.util.TreeSet" %>
 <%@ page import="com.careerpath.model.Career" %>
@@ -47,12 +46,6 @@
     if (careers == null) {
         careers = Collections.emptyList();
     }
-
-    Integer selectedCareerId =
-        (Integer) request.getAttribute("selectedCareerId");
-
-    String csrfToken =
-        (String) session.getAttribute("careerCsrfToken");
 
     Set<String> domains = new TreeSet<>();
 
@@ -182,8 +175,8 @@ boolean rankingReady = Boolean.TRUE.equals(
             </h2>
 
             <p>
-                Discover IT career paths that interest you
-                and select a target career to work toward.
+                Explore IT career paths and compare how well
+                your current profile matches each career.
             </p>
 
             <div class="rec-hero-icon">
@@ -191,18 +184,6 @@ boolean rankingReady = Boolean.TRUE.equals(
             </div>
 
         </section>
-
-
-        <!-- SUCCESS MESSAGE -->
-
-        <% if ("1".equals(request.getParameter("saved"))) { %>
-
-            <div class="rec-success">
-                <i class="bi bi-check-circle-fill"></i>
-                Target career selected successfully
-            </div>
-
-        <% } %>
 
 
         <!-- =====================================
@@ -286,11 +267,6 @@ boolean rankingReady = Boolean.TRUE.equals(
 
                 <% for (Career career : careers) {
 
-                    boolean selected = Objects.equals(
-                        selectedCareerId,
-                        career.getCareerId()
-                    );
-
                     String icon = getCareerIcon(
                         career.getCareerName()
                     );
@@ -315,18 +291,6 @@ boolean rankingReady = Boolean.TRUE.equals(
                     <div class="rec-card-icon">
                         <i class="bi <%= icon %>"></i>
                     </div>
-
-
-                    <!-- SELECTED BADGE -->
-
-                    <% if (selected) { %>
-
-                        <span class="rec-selected-badge">
-                            <i class="bi bi-check-circle-fill"></i>
-                            My Target
-                        </span>
-
-                    <% } %>
 
 
                     <span class="rec-card-domain">
@@ -472,36 +436,6 @@ boolean rankingReady = Boolean.TRUE.equals(
                     </div>
 
 
-                    <form action="<%= esc(ctx) %>/student/career-recommendations"
-                          method="post">
-
-                        <input type="hidden"
-                               name="careerId"
-                               value="<%= career.getCareerId() %>">
-
-                        <input type="hidden"
-                               name="csrfToken"
-                               value="<%= esc(csrfToken) %>">
-
-                        <button type="submit"
-                                class="rec-select-button"
-                                <%= selected ? "disabled" : "" %>>
-
-                            <% if (selected) { %>
-
-                                <i class="bi bi-check2"></i>
-                                Current Target
-
-                            <% } else { %>
-
-                                Select Target Career
-                                <i class="bi bi-arrow-right"></i>
-
-                            <% } %>
-
-                        </button>
-
-                    </form>
 
                 </article>
 

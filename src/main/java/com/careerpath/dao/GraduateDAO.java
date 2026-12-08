@@ -84,15 +84,6 @@ public class GraduateDAO {
                             user.getCreatedAt()
                     );
 
-                    graduate.setTargetCareerId(
-                            user.getTargetCareerId()
-                    );
-
-                    graduate.setTargetCareerSelectedDate(
-                            user.getTargetCareerSelectedDate()
-                    );
-
-
                     // =====================================
                     // GRADUATE-SPECIFIC INFORMATION
                     // =====================================

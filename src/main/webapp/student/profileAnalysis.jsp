@@ -2,6 +2,7 @@
 <%@ page import="java.util.List" %>
 <%@ page import="java.util.Collections" %>
 <%@ page import="java.util.Locale" %>
+<%@ page import="java.util.Map" %>
 <%@ page import="com.careerpath.service.CareerRuleScoringService.RuleOutcome" %>
 <%@ page import="com.careerpath.service.CareerRuleScoringService.ScoreReport" %>
 <%!
@@ -17,8 +18,24 @@
     String headerName = (String) session.getAttribute("userName");
     String headerRole = (String) session.getAttribute("userRole");
     if (headerRole == null || headerRole.isBlank()) headerRole = "Student";
-    String targetCareer = (String) request.getAttribute("targetCareerName");
-    String message = (String) request.getAttribute("analysisMessage");
+
+    String selectedCareerName = (String) request.getAttribute("selectedCareerName");
+String message = (String) request.getAttribute("analysisMessage");
+
+List<Map<String, Object>> careerOptions =
+    (List<Map<String, Object>>) request.getAttribute("careerOptions");
+
+if (careerOptions == null) {
+    careerOptions = Collections.emptyList();
+}
+
+Object selectedCareerValue =
+    request.getAttribute("selectedCareerId");
+
+Long selectedCareerId = selectedCareerValue instanceof Number
+    ? ((Number) selectedCareerValue).longValue()
+    : null;
+
     ScoreReport report = (ScoreReport) request.getAttribute("analysisReport");
     List<RuleOutcome> strengths = (List<RuleOutcome>) request.getAttribute("strengths");
     List<RuleOutcome> notListed = (List<RuleOutcome>) request.getAttribute("notListed");
@@ -80,6 +97,77 @@
         .ia-muted{font-size:14px; color:#746e86;line-height:1.75;}
         .ia-empty{display:flex;gap:12px;align-items:flex-start;border-radius:15px;padding:19px;background:#f6f3fd; color:#59507e;}
         .ia-empty i{font-size:22px;color:#8e7dcb;}
+
+        /* Clear matched-versus-missing competency comparison */
+        .ia-competency-card { min-width: 0; }
+        .ia-competency-card {
+            min-width: 0;
+            border: 1px solid #ebe7f2;
+            border-top: 1px solid #ebe7f2;
+            border-radius: 18px;
+            background: #ffffff;
+            box-shadow: 0 4px 18px rgba(65, 51, 105, 0.04);
+        }
+
+        .ia-competency-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        .ia-competency-heading h3 { margin: 0; }
+        .ia-competency-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 38px;
+            height: 38px;
+            padding: 0 10px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        .strength-card .ia-competency-count { color: #21845d; background: #e7f7ef; }
+        .missing-card .ia-competency-count { color: #c45b50; background: #fff0ed; }
+        .ia-competency-subtitle { margin: 0 0 14px; font-size: 13px; color: #746e86; line-height: 1.6; }
+        .ia-competency-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+        .ia-competency-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            min-width: 0;
+            padding: 10px 11px;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.45;
+            overflow-wrap: anywhere;
+        }
+        .strength-card .ia-competency-item { color: #34745d; background: #edf8f2; }
+        .missing-card .ia-competency-item { color: #a64f46; background: #fff2ef; }
+        .ia-competency-item i { flex: 0 0 auto; margin-top: 1px; }
+        .ia-competency-empty {
+            padding: 13px 14px;
+            border-radius: 11px;
+            background: #f8f6fc;
+            color: #746e86;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .ia-competency-note {
+            margin-top: 14px;
+            padding: 11px 13px;
+            border-radius: 11px;
+            background: #fff8e9;
+            color: #806a3d;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        @media (max-width: 600px) {
+            .ia-competency-list { grid-template-columns: 1fr; }
+        }
         @media(max-width:850px){.ia-grid{grid-template-columns:1fr;}.ia-wrap{padding:16px;}}
 
         /* Same centered hero language as Skills Assessment Result */
@@ -197,6 +285,42 @@
             .feature-career-change { margin-left: 0; }
             .feature-header-user > div:last-child { display: none; }
         }
+
+        .career-analysis-form {
+    margin-top: 14px;
+    max-width: 420px;
+}
+
+.career-analysis-form label {
+    display: block;
+    margin-bottom: 7px;
+    color: #746e86;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.career-analysis-form select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #e2dcef;
+    border-radius: 11px;
+    background: #faf9ff;
+    color: #40386e;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+}
+
+.career-analysis-form select:focus {
+    border-color: #9283dc;
+    box-shadow: 0 0 0 3px rgba(146, 131, 220, 0.12);
+}
+
+.feature-career-context {
+    align-items: flex-start;
+}
+
     </style>
 </head>
 <body class="dashboard-body">
@@ -224,27 +348,86 @@
                 <span class="feature-result-overline">YOUR CAREER PROFILE</span>
                 <h1 id="profileHeroTitle">Your <span>Profile Analysis</span></h1>
                 <p>Explore how your current academic performance, reported technical skills
-                   and personal skills align with your chosen IT career.</p>
+                   and personal skills align with the IT career you select.</p>
                 <div class="feature-result-icon" aria-hidden="true"><i class="bi bi-bar-chart-line"></i></div>
             </section>
 
-            <!-- Selected target career remains database-driven -->
-            <section class="feature-career-context">
-                <div class="feature-career-icon" aria-hidden="true"><i class="bi bi-bullseye"></i></div>
-                <div class="feature-career-copy">
-                    <span class="feature-career-label">YOUR TARGET CAREER</span>
-                    <h2><%= targetCareer == null ? "No target career selected" : escapeHtml(targetCareer) %></h2>
-                    <p>Compare your current profile with the requirements for this career.</p>
-                </div>
-                <a class="feature-career-change" href="<%= escapeHtml(ctx) %>/student/career-recommendations">
-                    Change career <i class="bi bi-arrow-right"></i>
-                </a>
-            </section>
+            <!-- User-selected career for this analysis -->
+            
+<!-- Select a career for the current profile analysis -->
+<section class="feature-career-context">
+
+    <div class="feature-career-icon" aria-hidden="true">
+        <i class="bi bi-bar-chart-line"></i>
+    </div>
+
+    <div class="feature-career-copy">
+
+        <span class="feature-career-label">
+            CAREER SELECTED
+        </span>
+
+        <h2>
+            <%= selectedCareerName == null
+                ? "Select a career"
+                : escapeHtml(selectedCareerName) %>
+        </h2>
+
+        <p>
+            Choose any available IT career to compare your current
+            profile with its requirements.
+        </p>
+
+        <form method="get"
+              action="<%= escapeHtml(ctx) %>/student/profile-analysis"
+              class="career-analysis-form">
+
+            <label for="analysisCareer">Select a career</label>
+
+            <select id="analysisCareer"
+                    name="careerId"
+                    onchange="this.form.submit()"
+                    required>
+
+                <option value="">Select a career</option>
+
+                <% for (Map<String, Object> career : careerOptions) {
+
+                    long careerId =
+                        ((Number) career.get("id")).longValue();
+
+                    String careerName =
+                        String.valueOf(career.get("name"));
+
+                %>
+
+                    <option value="<%= careerId %>"
+                        <%= selectedCareerId != null
+                            && selectedCareerId.longValue() == careerId
+                            ? "selected"
+                            : "" %>>
+
+                        <%= escapeHtml(careerName) %>
+
+                    </option>
+
+                <% } %>
+
+            </select>
+
+            <noscript>
+                <button type="submit">Analyse Career</button>
+            </noscript>
+
+        </form>
+
+    </div>
+
+</section>
 
             <% if (message != null) { %>
                 <section class="ia-card">
                     <div class="ia-empty"><i class="bi bi-info-circle"></i><div><strong>Analysis not available yet</strong><p class="ia-muted"><%= escapeHtml(message) %></p></div></div>
-                    <a class="ia-link" href="<%= escapeHtml(ctx) %>/student/career-recommendations"><i class="bi bi-arrow-left"></i> Choose Target Career</a>
                 </section>
             <% } else if (report != null && !report.isComplete()) { %>
                 <section class="ia-card">
@@ -265,51 +448,71 @@
                     <h3><i class="bi bi-stars"></i> Current Career Suitability</h3>
                     <div class="ia-percent"><%= percent %>%</div>
                     <div class="ia-track"><div class="ia-fill" data-value="<%= percent %>"></div></div>
-                    <p class="ia-muted">Your current profile alignment for <strong><%= escapeHtml(targetCareer) %></strong>. This is not a prediction of getting hired.</p>
+                    <p class="ia-muted">Your current profile alignment for <strong><%= escapeHtml(selectedCareerName) %></strong>. This is not a prediction of getting hired.</p>
                 </section>
                 <div class="ia-grid">
-                    <section class="ia-card">
-                        <h3><i class="bi bi-check-circle"></i> Demonstrated Strengths</h3>
-                        <p class="ia-muted">Technical skills and tools you have reported that match this career's requirements.</p>
+                    <section class="ia-card ia-competency-card strength-card">
+                        <div class="ia-competency-heading">
+                            <h3><i class="bi bi-check-circle-fill" style="color:#27a36b;"></i> Strengths</h3>
+                            <span class="ia-competency-count"><%= strengths.size() %></span>
+                        </div>
+                        <p class="ia-competency-subtitle">
+                            Requirements you have reported in your profile that match this career.
+                        </p>
                         <% if (strengths.isEmpty()) { %>
-                            <p class="ia-muted">No matching technical skills or tools are currently listed. You can update your Career Details form.</p>
+                            <div class="ia-competency-empty">
+                                No matching technical skills or tools are currently listed in your profile.
+                                You can update your Career Details form.
+                            </div>
                         <% } else { %>
-                            <div class="ia-chips">
+                            <div class="ia-competency-list">
                                 <% for (RuleOutcome item : strengths) { %>
-                                    <span class="ia-chip <%= "TOOL".equals(item.getRequirementType()) ? "tool" : "" %>"><%= escapeHtml(item.getRequirementName()) %></span>
+                                    <div class="ia-competency-item">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        <span><%= escapeHtml(item.getRequirementName()) %></span>
+                                    </div>
                                 <% } %>
                             </div>
                         <% } %>
                     </section>
-                    <section class="ia-card">
-                        <h3><i class="bi bi-lightbulb"></i> Areas to Develop</h3>
-                        <p class="ia-muted">These career-related skills or tools aren't currently listed in your profile. Explore them or add them if you already know them.</p>
-                        <% if (notListed.isEmpty()) { %>
-                            <p class="ia-muted">All assessed technical skills and tools for this career are listed in your profile.</p>
-                        <% } else { %>
-    <div class="ia-development-grid">
-        <% for (RuleOutcome item : notListed) { %>
-            <div class="ia-item">
-                <div>
-                    <strong>
-                        <i class="bi bi-plus-circle ia-dot"></i>
-                        <%= escapeHtml(item.getRequirementName()) %>
-                    </strong>
 
-                    <small>
-                        <%= "TOOL".equals(item.getRequirementType())
-                            ? "Tool or technology"
-                            : "Technical skill" %>
-                    </small>
-                </div>
-            </div>
-        <% } %>
-    </div>
-<% } %>
-                        <p class="ia-note">Not listed does not mean you lack the skill. This list is based on your self-reported details.</p>
+                    <section class="ia-card ia-competency-card missing-card">
+                        <div class="ia-competency-heading">
+                            <h3><i class="bi bi-exclamation-circle-fill" style="color:#d85d50;"></i> Missing Skills</h3>
+                            <span class="ia-competency-count"><%= notListed.size() %></span>
+                        </div>
+                        <p class="ia-competency-subtitle">
+                            Career requirements that are not currently listed in your profile.
+                        </p>
+                        <% if (notListed.isEmpty()) { %>
+                            <div class="ia-competency-empty">
+                                All assessed technical skills and tools for this career are currently listed in your profile.
+                            </div>
+                        <% } else { %>
+                            <div class="ia-competency-list">
+                                <% for (RuleOutcome item : notListed) { %>
+                                    <div class="ia-competency-item">
+                                        <i class="bi bi-plus-circle-fill"></i>
+                                        <span>
+                                            <%= escapeHtml(item.getRequirementName()) %>
+                                            <small style="display:block;font-size:11px;font-weight:400;opacity:.8;margin-top:3px;">
+                                                <%= "TOOL".equals(item.getRequirementType())
+                                                    ? "Tool or technology"
+                                                    : "Technical skill" %>
+                                            </small>
+                                        </span>
+                                    </div>
+                                <% } %>
+                            </div>
+                            <div class="ia-competency-note">
+                                <i class="bi bi-info-circle"></i>
+                                Not listed does not necessarily mean you lack the skill. It means it has not been reported in your current profile.
+                            </div>
+                        <% } %>
                     </section>
+
                     <section class="ia-card">
-                        <h3><i class="bi bi-people"></i> Personal Skills Snapshot</h3>
+                        <h3><i class="bi bi-people"></i> Personal Skills</h3>
                         <p class="ia-muted">Your latest completed LSAS assessment results. Scores are shown descriptively, without unvalidated pass/fail thresholds.</p>
                         <% for (RuleOutcome item : personal) {
                             double lsasAverage = 1.0 + 4.0 * item.getMatchFactor(); %>

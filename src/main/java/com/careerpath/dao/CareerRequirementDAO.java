@@ -46,6 +46,34 @@ public class CareerRequirementDAO {
         }
     }
 
+    /**
+     * Checks whether the same requirement already exists for this career.
+     * Inactive rows are included so deactivating a requirement cannot be used
+     * to create a duplicate. Pass 0 for excludeRequirementId when adding.
+     */
+    public boolean existsDuplicate(int careerId, String requirementType,
+                                   String requirementName, int excludeRequirementId)
+            throws SQLException {
+        String sql = "SELECT 1 FROM CAREER_REQUIREMENT "
+                + "WHERE CAREER_ID = ? "
+                + "AND REQUIREMENT_TYPE = ? "
+                + "AND LOWER(TRIM(REQUIREMENT_NAME)) = LOWER(TRIM(?)) "
+                + "AND REQUIREMENT_ID <> ? "
+                + "LIMIT 1";
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, careerId);
+            ps.setString(2, requirementType);
+            ps.setString(3, requirementName);
+            ps.setInt(4, excludeRequirementId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
     public int insert(CareerRequirement requirement) throws SQLException {
         String sql = "INSERT INTO CAREER_REQUIREMENT "
                 + "(CAREER_ID, REQUIREMENT_TYPE, REQUIREMENT_NAME, DESCRIPTION, IS_ACTIVE) "

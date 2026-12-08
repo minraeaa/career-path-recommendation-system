@@ -152,17 +152,12 @@ public class ManageAssessmentQuestionsController extends HttpServlet {
                 String category =
                         request.getParameter("skillCategory");
 
-                int questionOrder =
-                        Integer.parseInt(
-                                request.getParameter("questionOrder"));
-
                 if (questionText == null
                         || questionText.isBlank()
                         || questionText.length() > 500
                         || category == null
                         || category.isBlank()
-                        || category.length() > 100
-                        || questionOrder <= 0) {
+                        || category.length() > 100) {
 
                     redirectWithStatus(
                             request, response, "invalid");
@@ -173,9 +168,9 @@ public class ManageAssessmentQuestionsController extends HttpServlet {
                         new AssessmentQuestion();
 
                 question.setQuestionText(questionText.trim());
-                question.setQuestionOrder(questionOrder);
                 question.setSkillCategory(category.trim());
 
+                // QUESTION_ORDER is assigned by the DAO based on category.
                 boolean added =
                         questionDAO.addQuestion(question);
 

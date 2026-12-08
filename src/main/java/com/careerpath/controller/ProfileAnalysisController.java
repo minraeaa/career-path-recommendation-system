@@ -75,8 +75,7 @@ public class ProfileAnalysisController extends HttpServlet {
             request.setAttribute("careerOptions", careerOptions);
 
             // Resolve the selected career without changing saved preference.
-            Long careerId =
-                    resolveCareerId(request, session, accountId);
+            Long careerId = resolveCareerId(request);
 
             if (request.getAttribute("careerSelectionError") != null) {
 
@@ -109,7 +108,7 @@ public class ProfileAnalysisController extends HttpServlet {
                 return;
             }
 
-            request.setAttribute("targetCareerName", careerName);
+            request.setAttribute("selectedCareerName", careerName);
             request.setAttribute("selectedCareerId", careerId);
 
             // Evaluate the student's profile against the selected career.
@@ -227,56 +226,40 @@ public class ProfileAnalysisController extends HttpServlet {
     }
 
     /**
-     * The careerId parameter is only for the current analysis.
-     * It does not update STUDENT.TARGET_CAREER_ID.
+     * Only an explicitly selected career is analysed.
+     * No saved career preference or session selection is loaded.
      */
     private Long resolveCareerId(
-            HttpServletRequest request,
-            HttpSession session,
-            int accountId) throws SQLException {
+            HttpServletRequest request) throws SQLException {
 
         String requested = request.getParameter("careerId");
 
-        if (requested != null && !requested.isBlank()) {
-
-            try {
-
-                long id = Long.parseLong(requested.trim());
-
-                if (id <= 0 || loadCareerName(id) == null) {
-
-                    request.setAttribute(
-                            "analysisMessage",
-                            "The selected career is unavailable. Please choose another career."
-                    );
-
-                    request.setAttribute(
-                            "careerSelectionError",
-                            Boolean.TRUE
-                    );
-
-                    return null;
-                }
-
-                return id;
-
-            } catch (NumberFormatException ex) {
-
-                request.setAttribute(
-                        "analysisMessage",
-                        "The selected career is invalid. Please choose a career from the list."
-                );
-
-                request.setAttribute(
-                        "careerSelectionError",
-                        Boolean.TRUE
-                );
-
-                return null;
-            }
+        // First page visit: wait for the user to choose a career.
+        if (requested == null || requested.isBlank()) {
+            return null;
         }
 
-        return readTargetCareerId(session, accountId);
+        try {
+            long id = Long.parseLong(requested.trim());
+
+            if (id > 0 && loadCareerName(id) != null) {
+                return id;
+            }
+
+            request.setAttribute(
+                    "analysisMessage",
+                    "The selected career is unavailable. Please choose another career."
+            );
+
+        } catch (NumberFormatException ex) {
+            request.setAttribute(
+                    "analysisMessage",
+                    "The selected career is invalid. Please choose a career from the list."
+            );
+        }
+
+        request.setAttribute("careerSelectionError", Boolean.TRUE);
+        return null;
     }
 
     private List<Map<String, Object>> loadCareerOptions()
@@ -306,50 +289,6 @@ public class ProfileAnalysisController extends HttpServlet {
         }
 
         return careers;
-    }
-
-    private Long readTargetCareerId(
-            HttpSession session,
-            int accountId) throws SQLException {
-
-        // First use the student's saved target career.
-        String sql =
-                "SELECT TARGET_CAREER_ID " +
-                "FROM STUDENT " +
-                "WHERE USER_ID = ?";
-
-        try (Connection con = DBConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-
-            ps.setInt(1, accountId);
-
-            try (ResultSet rs = ps.executeQuery()) {
-
-                if (rs.next()) {
-
-                    long id = rs.getLong("TARGET_CAREER_ID");
-
-                    if (!rs.wasNull() && id > 0) {
-                        return id;
-                    }
-                }
-            }
-        }
-
-        // Fall back to the existing session selection.
-        Object selected =
-                session.getAttribute("selectedCareerId");
-
-        if (selected instanceof Number) {
-
-            long id = ((Number) selected).longValue();
-
-            if (id > 0) {
-                return id;
-            }
-        }
-
-        return null;
     }
 
     private String loadCareerName(long careerId)

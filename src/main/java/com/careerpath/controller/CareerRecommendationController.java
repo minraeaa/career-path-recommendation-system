@@ -22,7 +22,6 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 @WebServlet("/student/career-recommendations")
 public class CareerRecommendationController extends HttpServlet {
@@ -153,20 +152,7 @@ private HttpSession requireStudent(
 
             List<Career> careers = careerDAO.getAllCareers();
 
-            if (session.getAttribute("careerCsrfToken") == null) {
-
-                session.setAttribute(
-                    "careerCsrfToken",
-                    UUID.randomUUID().toString()
-                );
-            }
-
             request.setAttribute("careers", careers);
-
-            request.setAttribute(
-                "selectedCareerId",
-                session.getAttribute("selectedCareerId")
-            );
 
             loadSoftwareDeveloperScore(request, session);
 
@@ -280,84 +266,4 @@ private HttpSession requireStudent(
         }
     }
 
-
-    // =====================================================
-    // SELECT TARGET CAREER
-    // POST /student/career-recommendations
-    // =====================================================
-
-    @Override
-    protected void doPost(
-            HttpServletRequest request,
-            HttpServletResponse response)
-            throws ServletException, IOException {
-
-        HttpSession session = requireStudent(request, response);
-
-        if (session == null) {
-            return;
-        }
-
-        request.setCharacterEncoding("UTF-8");
-
-        String expectedToken = (String)
-            session.getAttribute("careerCsrfToken");
-
-        String submittedToken =
-            request.getParameter("csrfToken");
-
-        if (expectedToken == null
-                || !expectedToken.equals(submittedToken)) {
-
-            response.sendError(
-                HttpServletResponse.SC_FORBIDDEN,
-                "Invalid form token. Reload and retry."
-            );
-
-            return;
-        }
-
-        try {
-
-            int careerId = Integer.parseInt(
-                request.getParameter("careerId")
-            );
-
-            if (!careerDAO.exists(careerId)) {
-
-                response.sendError(
-                    HttpServletResponse.SC_BAD_REQUEST,
-                    "Unknown career."
-                );
-
-                return;
-            }
-
-            // Keep the selected career in the session,
-            // matching the existing implementation.
-            session.setAttribute(
-                "selectedCareerId",
-                careerId
-            );
-
-            response.sendRedirect(
-                request.getContextPath()
-                    + "/student/career-recommendations?saved=1"
-            );
-
-        } catch (NumberFormatException e) {
-
-            response.sendError(
-                HttpServletResponse.SC_BAD_REQUEST,
-                "Invalid career ID."
-            );
-
-        } catch (SQLException e) {
-
-            throw new ServletException(
-                "Unable to validate selected career.",
-                e
-            );
-        }
-    }
 }

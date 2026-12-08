@@ -193,7 +193,7 @@
                         <p>
                             <%= ready
                                 ? "Your career details have been completed."
-                                : "Provide your technical skills, tools and target career preference." %>
+                                : "Provide your technical skills and tools." %>
                         </p>
 
                         <% if (!ready) { %>
@@ -391,41 +391,24 @@
                     <h2>Areas for Development</h2>
                     <a href="<%= esc(ctx) %>/student/profile-analysis">View Analysis →</a>
                 </div>
-                <% if (d.targetCareerId <= 0) { %>
-                    <p class="dashboard-placeholder">Select a target career first to see relevant skills and technologies to develop.</p>
-                    <a class="dashboard-learning-link" href="<%= esc(ctx) %>/student/career-recommendations">Select Target Career →</a>
-                <% } else if (!d.targetAnalysisReady) { %>
-                    <p class="dashboard-placeholder">Analysis is not available yet for <%= esc(d.targetCareerName) %>. Complete your profile or choose a career with finalized rules.</p>
-                <% } else if (d.areasToDevelop.isEmpty()) { %>
-                    <p class="dashboard-placeholder">All assessed technical skills and tools for your selected career are currently listed in your profile.</p>
-                <% } else { %>
-                    <p class="dashboard-muted-note dashboard-note-top">Target career: <strong><%= esc(d.targetCareerName) %></strong></p>
-                    <div class="improvement-dashboard-list">
-                        <% for (String area : d.areasToDevelop) { %>
-                            <div class="improvement-dashboard-item">
-                                <div class="improvement-dashboard-icon purple"><i class="bi bi-lightbulb"></i></div>
-                                <div><h4><%= esc(area) %></h4>
-                                    <p>Not currently listed in your career details. Consider reviewing this requirement.</p>
-                                </div>
-                            </div>
-                        <% } %>
-                    </div>
-                    <p class="dashboard-muted-note">Not listed does not necessarily mean you lack the skill.</p>
-                <% } %>
+                <p class="dashboard-placeholder">
+                    Review your profile analysis to identify technical skills and tools
+                    that you may want to develop for your career opportunities.
+                </p>
             </div>
         </section>
 
         <section class="dashboard-panel roadmap-dashboard-panel" id="learningSuggestions">
             <div class="dashboard-panel-header">
                 <div><h2>Your Learning Suggestions</h2>
-                    <p>Saved recommendations for your selected target career.</p>
+                    <p>Saved recommendations based on your career profile.</p>
                 </div>
                 <!-- Dedicated Learning Suggestion page has not been implemented yet. -->
             </div>
             <% if (!d.learningDataAvailable) { %>
                 <p class="dashboard-placeholder">Learning Suggestion data is currently unavailable. Please check the server logs.</p>
             <% } else if (d.learningItems.isEmpty()) { %>
-                <p class="dashboard-placeholder">No learning suggestions have been generated for your selected career yet. Once the Learning Suggestion feature is developed, saved recommendations will appear here.</p>
+                <p class="dashboard-placeholder">No learning suggestions have been generated yet. Once recommendations are available, saved learning items will appear here.</p>
             <% } else { %>
                 <div class="dashboard-roadmap">
                     <% for (int i = 0; i < d.learningItems.size(); i++) {

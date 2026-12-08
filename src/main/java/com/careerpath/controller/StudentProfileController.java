@@ -158,23 +158,6 @@ if (latestAssessmentId != null) {
 CareerRecommendationDAO recommendationDAO =
         new CareerRecommendationDAO();
 
-Map<String, Object> targetCareerSummary = null;
-
-Integer targetCareerId = student.getTargetCareerId();
-
-if (targetCareerId != null && targetCareerId > 0) {
-    try {
-    targetCareerSummary =
-        recommendationDAO.getLatestTargetCareerSummary(
-            accountId,
-            targetCareerId
-        );
-    } catch (SQLException ex) {
-    throw new ServletException(
-        "Unable to load target career suitability summary", ex);
-    }
-}
-
 // Determine whether the basic profile information is complete.
 boolean basicInformationComplete =
         student.getFullName() != null
@@ -234,9 +217,7 @@ boolean profileComplete =
         request.setAttribute("skillResults", skillResults);
 
         request.setAttribute("latestAssessmentId", latestAssessmentId);
-
-        request.setAttribute("targetCareerSummary", targetCareerSummary);
-
+        
         request.setAttribute("profileComplete", profileComplete);
 
         response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");

@@ -34,12 +34,7 @@ public class StudentDAO {
 
                 student.setCreatedAt(rs.getDate("CREATED_AT"));
                 student.setMatricNo(rs.getString("MATRIC_NO"));
-
-                int targetCareerId = rs.getInt("TARGET_CAREER_ID");
-                if (!rs.wasNull()) student.setTargetCareerId(targetCareerId);
-
-                student.setTargetCareerSelectedDate(
-                        rs.getDate("TARGET_CAREER_SELECTED_DATE"));
+                
                 return student;
             }
         } catch (SQLException e) {

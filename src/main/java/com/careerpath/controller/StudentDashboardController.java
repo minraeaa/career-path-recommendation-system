@@ -21,10 +21,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /** Dashboard: only data belonging to the logged-in user; no example scores or placeholder skills. */
 @WebServlet("/student/dashboard")
@@ -63,11 +61,6 @@ public class StudentDashboardController extends HttpServlet {
                 response.sendError(HttpServletResponse.SC_NOT_FOUND, "Account not found");
                 return;
             }
-            Object selectedCareer = session.getAttribute("selectedCareerId");
-            if (selectedCareer instanceof Number && ((Number) selectedCareer).longValue() > 0) {
-                data.targetCareerId = ((Number) selectedCareer).longValue();
-            }
-            data.targetCareerName = loadCareerName(connection, data.targetCareerId);
             data.hasTranscript = hasTranscript(connection, accountId);
             loadLatestAssessment(connection, accountId, data);
             loadSkillTypes(connection, accountId, data);
@@ -124,27 +117,6 @@ public class StudentDashboardController extends HttpServlet {
                 data.bestMatch = data.topCareers.get(0);
             }
 
-            // Improvements must be based on the selected target career, not simply the top-ranked career.
-            ScoreReport target = scores.get(data.targetCareerId);
-            if (target != null && target.isComplete()) {
-                data.targetAnalysisReady = true;
-                List<RuleOutcome> gaps = new ArrayList<>();
-                for (RuleOutcome outcome : target.getRuleOutcomes()) {
-                    if ("NOT_LISTED".equals(outcome.getStatus())
-                            && ("TECHNICAL_SKILL".equals(outcome.getRequirementType())
-                                || "TOOL".equals(outcome.getRequirementType()))) {
-                        gaps.add(outcome);
-                    }
-                }
-                gaps.sort(Comparator.comparingDouble(RuleOutcome::getContributionPercent).reversed()
-                        .thenComparing(RuleOutcome::getRequirementName));
-                Set<String> names = new LinkedHashSet<>();
-                for (RuleOutcome gap : gaps) {
-                    names.add(gap.getRequirementName());
-                    if (names.size() == 3) break;
-                }
-                data.areasToDevelop.addAll(names);
-            }
         } catch (SQLException | IllegalStateException ex) {
             getServletContext().log("Career dashboard preview unavailable", ex);
         }
@@ -154,7 +126,7 @@ public class StudentDashboardController extends HttpServlet {
     }
 
     private static boolean loadAccount(Connection con, int accountId, DashboardData d) throws SQLException {
-        String sql = "SELECT FULL_NAME, CGPA, TARGET_CAREER_ID FROM STUDENT WHERE USER_ID=?";
+        String sql = "SELECT FULL_NAME, CGPA FROM STUDENT WHERE USER_ID=?";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, accountId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -165,20 +137,7 @@ public class StudentDashboardController extends HttpServlet {
                     double v = ((Number) cgpa).doubleValue();
                     if (v >= 0 && v <= 4) d.cgpa = v;
                 }
-                long target = rs.getLong("TARGET_CAREER_ID");
-                if (!rs.wasNull() && target > 0) d.targetCareerId = target;
                 return true;
-            }
-        }
-    }
-
-    private static String loadCareerName(Connection con, long careerId) throws SQLException {
-        if (careerId <= 0) return null;
-        try (PreparedStatement ps = con.prepareStatement(
-                "SELECT CAREER_NAME FROM CAREER WHERE CAREER_ID=?")) {
-            ps.setLong(1, careerId);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? rs.getString(1) : null;
             }
         }
     }
@@ -258,21 +217,20 @@ public class StudentDashboardController extends HttpServlet {
     }
 
     private static void loadLearningItems(Connection con, int accountId, DashboardData d) throws SQLException {
-        // Display only the latest learning suggestion for the currently selected target career.
-        if (d.targetCareerId <= 0) return;
+        // Display the latest saved learning suggestion for this user, regardless of career.
         String sql = "SELECT l.ROADMAP_ID FROM LEARNING_SUGGESTION l "
                 + "JOIN PROFILE_ANALYSIS pa ON pa.ANALYSIS_ID=l.ANALYSIS_ID "
-                + "WHERE pa.USER_ID=? AND pa.CAREER_ID=? "
+                + "WHERE pa.USER_ID=? "
                 + "ORDER BY l.ROADMAP_DATE DESC, l.ROADMAP_ID DESC LIMIT 1";
         Long roadmapId = null;
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, accountId);
-            ps.setLong(2, d.targetCareerId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) roadmapId = rs.getLong("ROADMAP_ID");
             }
         }
         if (roadmapId == null) return;
+
         try (PreparedStatement ps = con.prepareStatement(
                 "SELECT COUNT(*) FROM LEARNING_SUGGESTION_ITEM WHERE ROADMAP_ID=?")) {
             ps.setLong(1, roadmapId);
@@ -280,6 +238,7 @@ public class StudentDashboardController extends HttpServlet {
                 if (rs.next()) d.learningCount = rs.getInt(1);
             }
         }
+
         String itemsSql = "SELECT li.SKILL_NAME, li.ACTION_TEXT, lr.TITLE "
                 + "FROM LEARNING_SUGGESTION_ITEM li "
                 + "LEFT JOIN LEARNING_RESOURCE lr ON lr.RESOURCE_ID=li.RESOURCE_ID "
@@ -288,7 +247,8 @@ public class StudentDashboardController extends HttpServlet {
             ps.setLong(1, roadmapId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    d.learningItems.add(new LearningPreview(rs.getString(1), rs.getString(2), rs.getString(3)));
+                    d.learningItems.add(new LearningPreview(
+                            rs.getString(1), rs.getString(2), rs.getString(3)));
                 }
             }
         }
@@ -298,8 +258,6 @@ public class StudentDashboardController extends HttpServlet {
     public static final class DashboardData {
         public String fullName;
         public Double cgpa;
-        public long targetCareerId;
-        public String targetCareerName;
         public boolean hasTranscript;
         public boolean hasAssessment;
         public boolean hasTechnicalSkills;
@@ -308,12 +266,10 @@ public class StudentDashboardController extends HttpServlet {
         public int learningCount;
         public boolean learningDataAvailable;
         public boolean rankingReady;
-        public boolean targetAnalysisReady;
         public CareerPreview bestMatch;
         public final List<CareerPreview> topCareers = new ArrayList<>();
         public final List<SkillPreview> skills = new ArrayList<>();
         public final List<SemesterPreview> semesters = new ArrayList<>();
-        public final List<String> areasToDevelop = new ArrayList<>();
         public final List<LearningPreview> learningItems = new ArrayList<>();
         public boolean isProfileReadyForScoring() {
             return cgpa != null && hasAssessment && hasTechnicalSkills && hasTools;

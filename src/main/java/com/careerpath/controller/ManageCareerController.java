@@ -19,6 +19,7 @@ import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -34,6 +35,17 @@ public class ManageCareerController extends HttpServlet {
 
     private static final Set<String> REQUIREMENT_TYPES = Set.of(
             "ACADEMIC", "PERSONAL_SKILL", "TECHNICAL_SKILL", "TOOL");
+
+    // These labels must match the eight fixed categories used by the LSAS assessment.
+    private static final Set<String> PERSONAL_SKILLS = Set.of(
+            "Teamwork",
+            "Goal Setting",
+            "Time Management",
+            "Emotional Skills",
+            "Interpersonal Communication",
+            "Social Skills",
+            "Leadership",
+            "Problem Solving");
 
     private HttpSession requireAdmin(HttpServletRequest request, HttpServletResponse response)
             throws IOException {
@@ -167,23 +179,47 @@ public class ManageCareerController extends HttpServlet {
             String action = request.getParameter("action");
             if ("add".equals(action) || "update".equals(action)) {
                 CareerRequirement requirement = readRequirement(request, careerId);
-                // Validate the rule fields before inserting or updating the requirement.
-                CareerRequirementRule rule = buildRule(request, requirement);
-                if ("add".equals(action)) {
-                    requirement.setRequirementId(requirementDAO.insert(requirement));
-                } else {
-                    int requirementId = parsePositiveId(request.getParameter("requirementId"));
-                    CareerRequirement existing = requirementDAO.getById(requirementId);
+
+                // When editing, exclude the current row from the duplicate check.
+                int editingRequirementId = 0;
+                if ("update".equals(action)) {
+                    editingRequirementId = parsePositiveId(
+                            request.getParameter("requirementId"));
+                    CareerRequirement existing =
+                            requirementDAO.getById(editingRequirementId);
                     if (existing == null || existing.getCareerId() != careerId) {
-                        response.sendError(HttpServletResponse.SC_NOT_FOUND, "Requirement not found.");
-                        return;
-                    }
-                    requirement.setRequirementId(requirementId);
-                    if (!requirementDAO.update(requirement)) {
-                        response.sendError(HttpServletResponse.SC_NOT_FOUND, "Requirement not found.");
+                        response.sendError(HttpServletResponse.SC_NOT_FOUND,
+                                "Requirement not found.");
                         return;
                     }
                 }
+
+                // Check all rows, including deactivated requirements, before saving.
+                if (requirementDAO.existsDuplicate(
+                        careerId,
+                        requirement.getRequirementType(),
+                        requirement.getRequirementName(),
+                        editingRequirementId)) {
+                    response.sendRedirect(request.getContextPath()
+                            + "/admin/career-requirements?careerId=" + careerId
+                            + "&duplicate=1");
+                    return;
+                }
+
+                // Validate the rule fields before inserting or updating the requirement.
+                CareerRequirementRule rule = buildRule(request, requirement);
+
+                if ("add".equals(action)) {
+                    requirement.setRequirementId(requirementDAO.insert(requirement));
+                } else {
+                    requirement.setRequirementId(editingRequirementId);
+                    if (!requirementDAO.update(requirement)) {
+                        response.sendError(HttpServletResponse.SC_NOT_FOUND,
+                                "Requirement not found.");
+                        return;
+                    }
+                }
+
                 rule.setRequirementId(requirement.getRequirementId());
                 ruleDAO.saveSingleRule(rule);
             } else if ("activateRequirement".equals(action)
@@ -238,8 +274,15 @@ public class ManageCareerController extends HttpServlet {
         }
 
         String cleanedName = name.trim();
-        if ("ACADEMIC".equals(type)) cleanedName = "Academic Performance (CGPA)";
-        if ("PERSONAL_SKILL".equals(type)) personalEvaluateType(cleanedName);
+        if ("ACADEMIC".equals(type)) {
+            cleanedName = "Academic Performance (CGPA)";
+        } else if ("PERSONAL_SKILL".equals(type)) {
+            if (!PERSONAL_SKILLS.contains(cleanedName)) {
+                throw new IllegalArgumentException("Choose one of the eight available LSAS personal skill categories.");
+            }
+            // Confirm the selected label has a corresponding LSAS score column.
+            personalEvaluateType(cleanedName);
+        }
 
         CareerRequirement requirement = new CareerRequirement();
         requirement.setCareerId(careerId);
@@ -297,7 +340,11 @@ public class ManageCareerController extends HttpServlet {
     private BigDecimal readDecimal(String value, String defaultValue, String label) {
         try {
             String actual = value == null || value.isBlank() ? defaultValue : value.trim();
-            return new BigDecimal(actual);
+            BigDecimal parsed = new BigDecimal(actual);
+            if (parsed.stripTrailingZeros().scale() > 2) {
+                throw new IllegalArgumentException(label + " must have no more than two decimal places.");
+            }
+            return parsed;
         } catch (NumberFormatException ex) {
             throw new IllegalArgumentException(label + " must be a valid number.");
         }
@@ -308,20 +355,25 @@ public class ManageCareerController extends HttpServlet {
         if (min.compareTo(max) >= 0) {
             throw new IllegalArgumentException("Maximum value must be greater than minimum value.");
         }
-        if (min.compareTo(allowedMin) < 0 || max.compareTo(allowedMax) > 0) {
-            throw new IllegalArgumentException("The selected range must stay between "
-                    + allowedMin + " and " + allowedMax + ".");
+        if (min.compareTo(allowedMin) < 0 || min.compareTo(allowedMax) > 0
+                || max.compareTo(allowedMin) < 0 || max.compareTo(allowedMax) > 0) {
+            throw new IllegalArgumentException("Both minimum and maximum values must stay between "
+                    + allowedMin.toPlainString() + " and " + allowedMax.toPlainString() + ".");
         }
     }
 
     private String personalEvaluateType(String name) {
-        switch (name.trim().toLowerCase()) {
-            case "teamwork": return "TEAMWORK_SCORE";
-            case "problem solving": return "PROBLEM_SOLVE_SCORE";
-            case "interpersonal communication": return "INTERPERSONAL_SCORE";
+        switch (name.trim()) {
+            case "Teamwork": return "TEAMWORK_SCORE";
+            case "Goal Setting": return "GOAL_SETTING_SCORE";
+            case "Time Management": return "TIME_MANAGE_SCORE";
+            case "Emotional Skills": return "EMOTIONAL_SCORE";
+            case "Interpersonal Communication": return "INTERPERSONAL_SCORE";
+            case "Social Skills": return "SOCIAL_SCORE";
+            case "Leadership": return "LEADERSHIP_SCORE";
+            case "Problem Solving": return "PROBLEM_SOLVE_SCORE";
             default:
-                throw new IllegalArgumentException("Personal skill must be Teamwork, Problem Solving, "
-                        + "or Interpersonal Communication based on the current LSAS score fields.");
+                throw new IllegalArgumentException("Choose a valid LSAS personal skill category.");
         }
     }
 }

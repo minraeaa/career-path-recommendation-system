@@ -73,8 +73,7 @@ public final class CareerRuleScoringService {
         if (categoryCounts[0] > 0 && (student.cgpa == null || student.cgpa < 0 || student.cgpa > 4)) {
             missing.add("Provide a valid CGPA between 0 and 4 in My Profile.");
         }
-        if (categoryCounts[1] > 0 && student.teamwork == null
-                && student.interpersonal == null && student.problemSolving == null) {
+        if (categoryCounts[1] > 0 && !student.hasAnyPersonalSkillScore()) {
             missing.add("Complete the LSAS skills assessment.");
         }
         if (categoryCounts[2] > 0 && student.technicalSkills.isEmpty()) {
@@ -216,9 +215,7 @@ public final class CareerRuleScoringService {
                 valid = "CGPA".equals(evaluateType) && "NORMALIZED_RANGE".equals(matchMethod);
                 break;
             case "PERSONAL_SKILL":
-                valid = ("TEAMWORK_SCORE".equals(evaluateType)
-                        || "PROBLEM_SOLVE_SCORE".equals(evaluateType)
-                        || "INTERPERSONAL_SCORE".equals(evaluateType))
+                valid = isPersonalSkillEvaluateType(evaluateType)
                         && "NORMALIZED_RANGE".equals(matchMethod);
                 break;
             case "TECHNICAL_SKILL":
@@ -258,15 +255,22 @@ public final class CareerRuleScoringService {
             }
         }
         try (PreparedStatement ps = connection.prepareStatement(
-                "SELECT INTERPERSONAL_SCORE, TEAMWORK_SCORE, PROBLEM_SOLVE_SCORE "
+                "SELECT TEAMWORK_SCORE, GOAL_SETTING_SCORE, TIME_MANAGE_SCORE, "
+                + "EMOTIONAL_SCORE, INTERPERSONAL_SCORE, SOCIAL_SCORE, "
+                + "LEADERSHIP_SCORE, PROBLEM_SOLVE_SCORE "
                 + "FROM SKILLS_ASSESSMENT WHERE USER_ID = ? "
                 + "AND ASSESSMENT_STATUS = 'COMPLETED' "
                 + "ORDER BY ASSESSMENT_DATE DESC, ASSESSMENT_ID DESC LIMIT 1")) {
             ps.setInt(1, accountId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    data.interpersonal = nullableDouble(rs, "INTERPERSONAL_SCORE");
                     data.teamwork = nullableDouble(rs, "TEAMWORK_SCORE");
+                    data.goalSetting = nullableDouble(rs, "GOAL_SETTING_SCORE");
+                    data.timeManagement = nullableDouble(rs, "TIME_MANAGE_SCORE");
+                    data.emotionalSkills = nullableDouble(rs, "EMOTIONAL_SCORE");
+                    data.interpersonal = nullableDouble(rs, "INTERPERSONAL_SCORE");
+                    data.socialSkills = nullableDouble(rs, "SOCIAL_SCORE");
+                    data.leadership = nullableDouble(rs, "LEADERSHIP_SCORE");
                     data.problemSolving = nullableDouble(rs, "PROBLEM_SOLVE_SCORE");
                 }
             }
@@ -294,8 +298,13 @@ public final class CareerRuleScoringService {
         switch (evaluateType) {
             case "CGPA": return student.cgpa;
             case "TEAMWORK_SCORE": return student.teamwork;
-            case "PROBLEM_SOLVE_SCORE": return student.problemSolving;
+            case "GOAL_SETTING_SCORE": return student.goalSetting;
+            case "TIME_MANAGE_SCORE": return student.timeManagement;
+            case "EMOTIONAL_SCORE": return student.emotionalSkills;
             case "INTERPERSONAL_SCORE": return student.interpersonal;
+            case "SOCIAL_SCORE": return student.socialSkills;
+            case "LEADERSHIP_SCORE": return student.leadership;
+            case "PROBLEM_SOLVE_SCORE": return student.problemSolving;
             default: throw new IllegalStateException("Unsupported NORMALIZED_RANGE EVALUATE_TYPE: "
                     + evaluateType);
         }
@@ -305,8 +314,14 @@ public final class CareerRuleScoringService {
         switch (evaluateType) {
             case "CGPA": return "Provide your CGPA in My Profile.";
             case "TEAMWORK_SCORE":
+            case "GOAL_SETTING_SCORE":
+            case "TIME_MANAGE_SCORE":
+            case "EMOTIONAL_SCORE":
+            case "INTERPERSONAL_SCORE":
+            case "SOCIAL_SCORE":
+            case "LEADERSHIP_SCORE":
             case "PROBLEM_SOLVE_SCORE":
-            case "INTERPERSONAL_SCORE": return "Complete the LSAS skills assessment.";
+                return "Complete the LSAS skills assessment.";
             default: return "Student data is missing for " + evaluateType + ".";
         }
     }
@@ -315,10 +330,26 @@ public final class CareerRuleScoringService {
         switch (evaluateType) {
             case "CGPA": return "CGPA";
             case "TEAMWORK_SCORE": return "Teamwork score";
-            case "PROBLEM_SOLVE_SCORE": return "Problem Solving score";
+            case "GOAL_SETTING_SCORE": return "Goal Setting score";
+            case "TIME_MANAGE_SCORE": return "Time Management score";
+            case "EMOTIONAL_SCORE": return "Emotional Skills score";
             case "INTERPERSONAL_SCORE": return "Interpersonal Communication score";
+            case "SOCIAL_SCORE": return "Social Skills score";
+            case "LEADERSHIP_SCORE": return "Leadership score";
+            case "PROBLEM_SOLVE_SCORE": return "Problem Solving score";
             default: return evaluateType;
         }
+    }
+
+    private static boolean isPersonalSkillEvaluateType(String evaluateType) {
+        return "TEAMWORK_SCORE".equals(evaluateType)
+                || "GOAL_SETTING_SCORE".equals(evaluateType)
+                || "TIME_MANAGE_SCORE".equals(evaluateType)
+                || "EMOTIONAL_SCORE".equals(evaluateType)
+                || "INTERPERSONAL_SCORE".equals(evaluateType)
+                || "SOCIAL_SCORE".equals(evaluateType)
+                || "LEADERSHIP_SCORE".equals(evaluateType)
+                || "PROBLEM_SOLVE_SCORE".equals(evaluateType);
     }
 
     private static int categoryFor(String type) {
@@ -409,11 +440,22 @@ public final class CareerRuleScoringService {
 
     private static final class StudentData {
         Double cgpa;
-        Double interpersonal;
         Double teamwork;
+        Double goalSetting;
+        Double timeManagement;
+        Double emotionalSkills;
+        Double interpersonal;
+        Double socialSkills;
+        Double leadership;
         Double problemSolving;
         final Set<String> technicalSkills = new HashSet<>();
         final Set<String> tools = new HashSet<>();
+
+        boolean hasAnyPersonalSkillScore() {
+            return teamwork != null || goalSetting != null || timeManagement != null
+                    || emotionalSkills != null || interpersonal != null
+                    || socialSkills != null || leadership != null || problemSolving != null;
+        }
     }
 
     private static final class Evaluation {
