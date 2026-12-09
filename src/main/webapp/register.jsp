@@ -90,6 +90,22 @@
                 </div>
             </div>
 
+            <!-- GRADUATION YEAR (GRADUATES ONLY) -->
+            <div class="form-group" id="graduateYearGroup" style="display: none;">
+                <label for="graduateYear">Graduation Year</label>
+                <div class="auth-input-wrapper">
+                    <i class="bi bi-calendar-event auth-input-icon"></i>
+                    <input
+                        type="number"
+                        id="graduateYear"
+                        name="graduateYear"
+                        placeholder="e.g. 2025"
+                        min="1900"
+                        max="<%= java.time.Year.now().getValue() %>"
+                        step="1">
+                </div>
+            </div>
+
             <!-- EMAIL -->
             <div class="form-group">
                 <label for="email">Email Address</label>
@@ -159,12 +175,16 @@
         const semesterGroup = document.getElementById("semesterGroup");
         const semester = document.getElementById("semester");
         const matricNo = document.getElementById("matricNo");
+        const graduateYearGroup = document.getElementById("graduateYearGroup");
+        const graduateYear = document.getElementById("graduateYear");
 
         if (!selectedRole) {
             semesterGroup.style.display = "none";
             semester.required = false;
             matricNo.required = false;
             matricNo.closest(".form-group").style.display = "none";
+            graduateYearGroup.style.display = "none";
+            graduateYear.required = false;
             return;
         }
 
@@ -173,6 +193,10 @@
             semester.required = true;
             matricNo.closest(".form-group").style.display = "block";
             matricNo.required = true;
+
+            graduateYearGroup.style.display = "none";
+            graduateYear.required = false;
+            graduateYear.value = "";
         } else {
             semesterGroup.style.display = "none";
             semester.required = false;
@@ -180,6 +204,9 @@
             matricNo.closest(".form-group").style.display = "none";
             matricNo.required = false;
             matricNo.value = "";
+
+            graduateYearGroup.style.display = "block";
+            graduateYear.required = true;
         }
     }
 

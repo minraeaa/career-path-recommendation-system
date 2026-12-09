@@ -115,7 +115,9 @@ categoryColors.put("Other", "category-default");
 
     <link rel="stylesheet" href="<%= esc(ctx) %>/style.css">
     <link rel="stylesheet" href="<%= esc(ctx) %>/adminDashboard.css">
+    <link rel="stylesheet" href="<%= esc(ctx) %>/adminPageConsistency.css">
     <link rel="stylesheet" href="<%= esc(ctx) %>/assessmentQuestions.css">
+    <link rel="stylesheet" href="<%= esc(ctx) %>/adminPageConsistency.css?v=3">
 
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -240,9 +242,10 @@ if (menuButton && dashboardLayout) {
             <div class="dashboard-header-left">
 
                 <button type="button"
-        class="aq-menu-button"
+        class="sidebar-toggle"
         id="sidebarToggle"
-        aria-label="Toggle sidebar">
+        aria-label="Toggle sidebar"
+        aria-expanded="true">
 
     <i class="bi bi-list"></i>
 
@@ -267,6 +270,30 @@ if (menuButton && dashboardLayout) {
             </div>
 
         </header>
+
+        <section class="cr-welcome">
+            <div>
+                <span class="cr-eyebrow">ASSESSMENT QUESTIONS</span>
+                <h2>Assessment question settings</h2>
+                <p>Manage the questions used to evaluate students' personal skills and competencies.</p>
+            </div>
+            <div class="cr-welcome-icon"><i class="bi bi-clipboard-check"></i></div>
+        </section>
+
+        <section class="cr-stat-grid" aria-label="Assessment question summary">
+            <article class="cr-stat-card cr-stat-purple">
+                <div class="cr-stat-icon"><i class="bi bi-card-list"></i></div>
+                <div class="cr-stat-copy"><span>Total Questions</span><strong><%= questions == null ? 0 : questions.size() %></strong></div>
+            </article>
+            <article class="cr-stat-card cr-stat-mint">
+                <div class="cr-stat-icon"><i class="bi bi-check-circle"></i></div>
+                <div class="cr-stat-copy"><span>Active Questions</span><strong><%= activeCount %></strong></div>
+            </article>
+            <article class="cr-stat-card cr-stat-blue">
+                <div class="cr-stat-icon"><i class="bi bi-pause-circle"></i></div>
+                <div class="cr-stat-copy"><span>Inactive Questions</span><strong><%= inactiveCount %></strong></div>
+            </article>
+        </section>
 
         <!-- FEEDBACK MESSAGES -->
         <%
@@ -324,47 +351,8 @@ if (menuButton && dashboardLayout) {
             }
         %>
 
-        <!-- SUMMARY CARDS -->
-        <!-- SUMMARY CARDS -->
-<section class="aq-summary-grid">
-
-    <article class="aq-summary-card aq-purple">
-        <div class="aq-summary-left">
-            <div class="aq-summary-icon">
-                <i class="bi bi-card-list"></i>
-            </div>
-            <span>Total Questions</span>
-        </div>
-
-        <strong><%= questions == null ? 0 : questions.size() %></strong>
-    </article>
-
-    <article class="aq-summary-card aq-green">
-        <div class="aq-summary-left">
-            <div class="aq-summary-icon">
-                <i class="bi bi-check-circle"></i>
-            </div>
-            <span>Active Questions</span>
-        </div>
-
-        <strong><%= activeCount %></strong>
-    </article>
-
-    <article class="aq-summary-card aq-grey">
-        <div class="aq-summary-left">
-            <div class="aq-summary-icon">
-                <i class="bi bi-pause-circle"></i>
-            </div>
-            <span>Inactive Questions</span>
-        </div>
-
-        <strong><%= inactiveCount %></strong>
-    </article>
-
-</section>
-
         <!-- QUESTION LIST -->
-        <section class="aq-panel">
+        <section class="cr-panel aq-panel">
 
             <div class="aq-panel-heading">
 

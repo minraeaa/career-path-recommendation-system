@@ -38,7 +38,7 @@
 
         <!-- LOGO -->
         <div class="auth-logo">
-            <span>C</span>
+             <span> <img src="${pageContext.request.contextPath}/image/logo.png" class="logo-img"> </span>
 
             <div class="auth-logo-dot"></div>
 

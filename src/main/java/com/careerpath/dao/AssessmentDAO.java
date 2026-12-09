@@ -189,14 +189,15 @@ public class AssessmentDAO {
         }
     }
 
-    /** Save/update answers without Oracle MERGE; requires the ordinary RESPONSE_ID column. */
+    /** Save/update answers using ASSESSMENT_ID and QUESTION_ID (no RESPONSE_ID dependency). */
     private void saveResponses(Connection conn, int assessmentId,
                                Map<Integer, Integer> responses) throws SQLException {
         String selectSql =
-            "SELECT RESPONSE_ID FROM ASSESSMENT_RESPONSE " +
+            "SELECT 1 FROM ASSESSMENT_RESPONSE " +
             "WHERE ASSESSMENT_ID = ? AND QUESTION_ID = ?";
         String updateSql =
-            "UPDATE ASSESSMENT_RESPONSE SET RESPONSE_VALUE = ? WHERE RESPONSE_ID = ?";
+            "UPDATE ASSESSMENT_RESPONSE SET RESPONSE_VALUE = ? " +
+            "WHERE ASSESSMENT_ID = ? AND QUESTION_ID = ?";
         String insertSql =
             "INSERT INTO ASSESSMENT_RESPONSE " +
             "(ASSESSMENT_ID, QUESTION_ID, RESPONSE_VALUE) VALUES (?, ?, ?)";
@@ -207,18 +208,19 @@ public class AssessmentDAO {
             for (Map.Entry<Integer, Integer> entry : responses.entrySet()) {
                 int questionId = entry.getKey();
                 int value = entry.getValue();
+
                 select.setInt(1, assessmentId);
                 select.setInt(2, questionId);
-                Integer responseId = null;
+
+                boolean responseExists;
                 try (ResultSet rs = select.executeQuery()) {
-                    if (rs.next()) {
-                        responseId = rs.getInt("RESPONSE_ID");
-                    }
+                    responseExists = rs.next();
                 }
 
-                if (responseId != null) {
+                if (responseExists) {
                     update.setInt(1, value);
-                    update.setInt(2, responseId);
+                    update.setInt(2, assessmentId);
+                    update.setInt(3, questionId);
                     update.executeUpdate();
                 } else {
                     insert.setInt(1, assessmentId);
@@ -259,6 +261,7 @@ public class AssessmentDAO {
             List<AssessmentQuestion> questions,
             Map<Integer, Integer> responses) throws SQLException {
 
+        
         Map<String, Integer> total = new LinkedHashMap<>();
         Map<String, Integer> count = new LinkedHashMap<>();
 

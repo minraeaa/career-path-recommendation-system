@@ -12,7 +12,7 @@ public class StudentDAO {
 
     public Student getStudentById(int accountId) {
         String sql = "SELECT USER_ID, FULL_NAME, EMAIL, PASSWORD, PROGRAMME, "
-                + "CGPA, CREATED_AT, MATRIC_NO, TARGET_CAREER_ID, TARGET_CAREER_SELECTED_DATE "
+                + "CGPA, CREATED_AT, MATRIC_NO "
                 + "FROM STUDENT WHERE USER_ID = ?";
 
         try (Connection connection = DBConnection.getConnection();

@@ -6,6 +6,7 @@ public class LearningResource {
     private long resourceId;
     private String title;
     private String resourceType;
+    private String provider;
     private String skillName;
     private String description;
     private String resourceUrl;
@@ -19,6 +20,8 @@ public class LearningResource {
     public void setTitle(String title) { this.title = title; }
     public String getResourceType() { return resourceType; }
     public void setResourceType(String resourceType) { this.resourceType = resourceType; }
+    public String getProvider() { return provider; }
+    public void setProvider(String provider) { this.provider = provider; }
     public String getSkillName() { return skillName; }
     public void setSkillName(String skillName) { this.skillName = skillName; }
     public String getDescription() { return description; }

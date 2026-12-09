@@ -33,6 +33,14 @@
     int inactiveCount = request.getAttribute("inactiveCount") == null ? 0 : (Integer) request.getAttribute("inactiveCount");
     SimpleDateFormat dateFormat = new SimpleDateFormat("dd MMM yyyy");
     boolean editing = editResource != null;
+    int courseCount = 0, tutorialCount = 0, videoCount = 0, otherCount = 0;
+    for (LearningResource item : resources) {
+        String type = item.getResourceType() == null ? "" : item.getResourceType().toUpperCase(java.util.Locale.ROOT);
+        if ("COURSE".equals(type)) courseCount++;
+        else if ("TUTORIAL".equals(type)) tutorialCount++;
+        else if ("VIDEO".equals(type)) videoCount++;
+        else otherCount++;
+    }
 %>
 <!DOCTYPE html>
 <html lang="en">
@@ -42,7 +50,9 @@
     <title>Manage Learning Resources | Career Path</title>
     <link rel="stylesheet" href="<%= esc(ctx) %>/style.css">
     <link rel="stylesheet" href="<%= esc(ctx) %>/adminDashboard.css">
+    <link rel="stylesheet" href="<%= esc(ctx) %>/adminPageConsistency.css">
     <link rel="stylesheet" href="<%= esc(ctx) %>/learningResources.css">
+<link rel="stylesheet" href="<%= esc(ctx) %>/adminPageConsistency.css?v=3">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 <body class="dashboard-body admin-body">
@@ -96,33 +106,27 @@
             </div>
         </header>
 
-        <section class="learning-welcome">
+        <section class="cr-welcome">
             <div>
-                <span class="admin-eyebrow">LEARNING RESOURCE LIBRARY</span>
-                <h2>Build a useful learning library, <%= esc(displayName) %>.</h2>
-                <p>Manage courses, tutorials, videos, articles and other materials that can support students and graduates in developing their IT skills.</p>
+                <span class="cr-eyebrow">LEARNING RESOURCES</span>
+                <h2>Learning resource settings</h2>
+                <p>Manage courses, tutorials, videos and other learning materials that support students in developing their IT skills.</p>
             </div>
-            <div class="learning-welcome-icon"><i class="bi bi-journal-richtext"></i></div>
+            <div class="cr-welcome-icon"><i class="bi bi-journal-richtext"></i></div>
         </section>
 
-        <section class="learning-stat-grid" aria-label="Learning resource statistics">
-            <article class="learning-stat learning-stat-purple">
-                <span class="learning-stat-icon"><i class="bi bi-collection"></i></span>
-                <span>Total Resources</span>
-                <strong><%= resources.size() %></strong>
-                <small>All saved learning materials</small>
+        <section class="cr-stat-grid" aria-label="Learning resource summary">
+            <article class="cr-stat-card cr-stat-purple">
+                <div class="cr-stat-icon"><i class="bi bi-collection"></i></div>
+                <div class="cr-stat-copy"><span>Total Resources</span><strong><%= resources.size() %></strong></div>
             </article>
-            <article class="learning-stat learning-stat-mint">
-                <span class="learning-stat-icon"><i class="bi bi-check-circle"></i></span>
-                <span>Active Resources</span>
-                <strong><%= activeCount %></strong>
-                <small>Available to students and graduates</small>
+            <article class="cr-stat-card cr-stat-mint">
+                <div class="cr-stat-icon"><i class="bi bi-check-circle"></i></div>
+                <div class="cr-stat-copy"><span>Active Resources</span><strong><%= activeCount %></strong></div>
             </article>
-            <article class="learning-stat learning-stat-pink">
-                <span class="learning-stat-icon"><i class="bi bi-pause-circle"></i></span>
-                <span>Inactive Resources</span>
-                <strong><%= inactiveCount %></strong>
-                <small>Hidden but safely retained</small>
+            <article class="cr-stat-card cr-stat-blue">
+                <div class="cr-stat-icon"><i class="bi bi-pause-circle"></i></div>
+                <div class="cr-stat-copy"><span>Inactive Resources</span><strong><%= inactiveCount %></strong></div>
             </article>
         </section>
 
@@ -163,6 +167,13 @@
                                value="<%= editing ? esc(editResource.getTitle()) : "" %>">
                     </div>
 
+                    <div class="learning-form-field">
+                        <label for="resourceProvider">Provider</label>
+                        <input type="text" id="resourceProvider" name="provider" maxlength="150"
+                               placeholder="e.g. W3Schools, freeCodeCamp, Cisco"
+                               value="<%= editing ? esc(editResource.getProvider()) : "" %>">
+                    </div>
+
                     <div class="learning-form-row">
                         <div class="learning-form-field">
                             <label for="resourceType">Resource Type <span>*</span></label>
@@ -172,8 +183,6 @@
                                 <option value="COURSE" <%= "COURSE".equalsIgnoreCase(currentType) ? "selected" : "" %>>Course</option>
                                 <option value="TUTORIAL" <%= "TUTORIAL".equalsIgnoreCase(currentType) ? "selected" : "" %>>Tutorial</option>
                                 <option value="VIDEO" <%= "VIDEO".equalsIgnoreCase(currentType) ? "selected" : "" %>>Video</option>
-                                <option value="ARTICLE" <%= "ARTICLE".equalsIgnoreCase(currentType) ? "selected" : "" %>>Article</option>
-                                <option value="DOCUMENT" <%= "DOCUMENT".equalsIgnoreCase(currentType) ? "selected" : "" %>>Document</option>
                                 <option value="OTHER" <%= "OTHER".equalsIgnoreCase(currentType) ? "selected" : "" %>>Other</option>
                             </select>
                         </div>
@@ -219,7 +228,7 @@
                 </div>
                 <div class="learning-guide-item">
                     <span><i class="bi bi-link-45deg"></i></span>
-                    <div><strong>Use trusted sources</strong><p>Choose reliable courses, tutorials, videos and documentation.</p></div>
+                    <div><strong>Use trusted sources</strong><p>Choose reliable courses, tutorials and videos.</p></div>
                 </div>
                 <div class="learning-guide-item">
                     <span><i class="bi bi-tags"></i></span>
@@ -240,11 +249,21 @@
             <div class="learning-panel-heading learning-library-heading">
                 <div>
                     <span class="learning-eyebrow">RESOURCE CATALOGUE</span>
-                    <h2>All Learning Resources</h2>
-                    <p>Review and maintain the materials in your shared resource library.</p>
+                    <h2>Recorded Learning Resources</h2>
+                    <p>Review and manage all learning materials in the shared resource library.</p>
                 </div>
-                <span class="learning-count-pill"><i class="bi bi-collection"></i> <%= resources.size() %> resource(s)</span>
+                <span class="learning-count-pill"><i class="bi bi-collection"></i> <%= resources.size() %> records</span>
             </div>
+
+            <% if (!resources.isEmpty()) { %>
+                <div class="learning-resource-filters" role="group" aria-label="Filter learning resources">
+                    <button type="button" class="learning-filter-tab is-active" data-filter="all">All Resources <span><%= resources.size() %></span></button>
+                    <button type="button" class="learning-filter-tab" data-filter="COURSE">Courses <span><%= courseCount %></span></button>
+                    <button type="button" class="learning-filter-tab" data-filter="TUTORIAL">Tutorials <span><%= tutorialCount %></span></button>
+                    <button type="button" class="learning-filter-tab" data-filter="VIDEO">Videos <span><%= videoCount %></span></button>
+                    <button type="button" class="learning-filter-tab" data-filter="OTHER">Other <span><%= otherCount %></span></button>
+                </div>
+            <% } %>
 
             <% if (resources.isEmpty()) { %>
                 <div class="learning-empty-state">
@@ -267,9 +286,10 @@
                         </thead>
                         <tbody>
                         <% for (LearningResource resource : resources) { %>
-                            <tr>
+                            <tr data-resource-type="<%= esc(resource.getResourceType() == null ? "OTHER" : resource.getResourceType().toUpperCase(java.util.Locale.ROOT)) %>">
                                 <td class="learning-resource-title-cell">
                                     <strong><%= esc(resource.getTitle()) %></strong>
+                                    <% if (resource.getProvider() != null && !resource.getProvider().isBlank()) { %><small>Provider: <%= esc(resource.getProvider()) %></small><% } %>
                                     <% if (resource.getDescription() != null && !resource.getDescription().isBlank()) { %>
                                         <small><%= esc(resource.getDescription()) %></small>
                                     <% } %>
@@ -292,7 +312,7 @@
                                 <td>
                                     <div class="learning-row-actions">
                                         <a class="learning-edit-btn" href="<%= esc(ctx) %>/admin/learning-resources?edit=<%= resource.getResourceId() %>" title="Edit resource" aria-label="Edit <%= esc(resource.getTitle()) %>">
-                                            <i class="bi bi-pencil-square"></i>
+                                            <i class="bi bi-pencil-square"></i><span>Edit</span>
                                         </a>
                                         
                                         <form method="post"
@@ -304,9 +324,9 @@
                                             <input type="hidden" name="resourceId" value="<%= resource.getResourceId() %>">
                                             <input type="hidden" name="action" value="<%= resource.isActive() ? "deactivate" : "activate" %>">
                                             <% if (resource.isActive()) { %>
-                                                <button type="submit" class="learning-deactivate-btn" title="Deactivate resource" aria-label="Deactivate <%= esc(resource.getTitle()) %>"><i class="bi bi-pause-circle"></i></button>
+                                                <button type="submit" class="learning-deactivate-btn" title="Deactivate resource" aria-label="Deactivate <%= esc(resource.getTitle()) %>"><i class="bi bi-pause-circle"></i><span>Deactivate</span></button>
                                             <% } else { %>
-                                                <button type="submit" class="learning-activate-btn" title="Activate resource" aria-label="Activate <%= esc(resource.getTitle()) %>"><i class="bi bi-play-circle"></i></button>
+                                                <button type="submit" class="learning-activate-btn" title="Activate resource" aria-label="Activate <%= esc(resource.getTitle()) %>"><i class="bi bi-play-circle"></i><span>Activate</span></button>
                                             <% } %>
                                         </form>
                                     </div>
@@ -337,6 +357,21 @@
             adminLayout.classList.toggle("sidebar-collapsed");
         };
     }
+
+    // Resource category filters (presentation only; records remain stored).
+    const resourceFilterButtons = document.querySelectorAll(".learning-filter-tab");
+    const resourceRows = document.querySelectorAll(".learning-resource-table tbody tr[data-resource-type]");
+    resourceFilterButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+            const selected = button.dataset.filter;
+            resourceFilterButtons.forEach(function (item) {
+                item.classList.toggle("is-active", item === button);
+            });
+            resourceRows.forEach(function (row) {
+                row.hidden = selected !== "all" && row.dataset.resourceType !== selected;
+            });
+        });
+    });
 </script>
 
 </body>

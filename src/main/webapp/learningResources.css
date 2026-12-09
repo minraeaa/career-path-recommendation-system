@@ -462,3 +462,135 @@
     .learning-guidance-panel { display: block; }
     .learning-library-heading { align-items: flex-start; flex-direction: column; }
 }
+
+
+/* Resource catalogue tabs styled to match the Career Requirements page. */
+.learning-library-panel {
+    padding: 25px;
+    border: 1px solid rgba(255,255,255,.92);
+    border-radius: 23px;
+    background: rgba(255,255,255,.94);
+    box-shadow: 0 10px 30px rgba(52,45,100,.07);
+}
+.learning-library-heading { margin-bottom: 18px; }
+.learning-resource-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 4px 0 18px;
+}
+.learning-filter-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 15px;
+    border: 1px solid #e9e5f1;
+    border-radius: 12px;
+    background: #fff;
+    color: #6f6a7e;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .18s ease;
+}
+.learning-filter-tab:hover {
+    border-color: #c9b9ed;
+    color: #7660b5;
+    background: #faf8ff;
+}
+.learning-filter-tab.is-active {
+    border-color: #d8cdf3;
+    background: #f1edfb;
+    color: #7259b2;
+}
+.learning-filter-tab span {
+    display: inline-flex;
+    min-width: 23px;
+    height: 23px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+    border-radius: 20px;
+    background: #f1eff5;
+    color: #777184;
+    font-size: 11px;
+    font-weight: 700;
+}
+.learning-filter-tab.is-active span { background: #fff; color: #7259b2; }
+.learning-resource-table { font-size: 12px; }
+.learning-resource-table th { padding: 13px 12px; color: #716b83; background: #f7f5fb; font-size: 11px; }
+.learning-resource-table td { padding: 15px 12px; }
+.learning-resource-table tbody tr[hidden] { display: none !important; }
+@media (max-width: 700px) {
+    .learning-resource-filters { gap: 7px; }
+    .learning-filter-tab { padding: 9px 11px; font-size: 12px; }
+}
+
+
+/* Match the text-and-icon action buttons used on Manage Career Requirements. */
+.learning-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+.learning-row-actions form {
+    display: inline-flex;
+    margin: 0;
+}
+.learning-edit-btn,
+.learning-deactivate-btn,
+.learning-activate-btn {
+    display: inline-flex;
+    width: auto;
+    min-width: 0;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 13px;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    transition: transform .16s ease, filter .16s ease;
+}
+.learning-edit-btn:hover,
+.learning-deactivate-btn:hover,
+.learning-activate-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(.98);
+}
+.learning-edit-btn {
+    color: #8171D0;
+    background: #EEEAFE;
+}
+.learning-deactivate-btn {
+    color: #D47E59;
+    background: #FFF0E8;
+}
+.learning-activate-btn {
+    color: #429B82;
+    background: #E4F4EE;
+}
+.learning-edit-btn i,
+.learning-deactivate-btn i,
+.learning-activate-btn i {
+    font-size: 13px;
+}
+@media (max-width: 900px) {
+    .learning-row-actions { gap: 6px; }
+    .learning-edit-btn,
+    .learning-deactivate-btn,
+    .learning-activate-btn {
+        height: 38px;
+        padding: 0 10px;
+        font-size: 11px;
+    }
+}

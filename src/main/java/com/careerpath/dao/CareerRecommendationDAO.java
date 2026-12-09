@@ -256,41 +256,4 @@ public class CareerRecommendationDAO {
         }
     }
 
-public Map<String, Object> getLatestTargetCareerSummary(
-        int accountId, int careerId) throws SQLException {
-
-    String sql =
-        "SELECT c.CAREER_NAME, " +
-        "(SELECT cr.SUITABILITY_SCORE " +
-        " FROM CAREER_RECOMMENDATION cr " +
-        " WHERE cr.USER_ID = ? " +
-        " AND cr.CAREER_ID = c.CAREER_ID " +
-        " ORDER BY cr.RUN_ID DESC, cr.RECOMMENDATION_DATE DESC " +
-        " LIMIT 1) AS SUITABILITY_SCORE " +
-        "FROM CAREER c " +
-        "WHERE c.CAREER_ID = ?";
-
-    try (Connection connection = DBConnection.getConnection();
-         PreparedStatement statement = connection.prepareStatement(sql)) {
-
-        statement.setInt(1, accountId);
-        statement.setInt(2, careerId);
-
-        try (ResultSet rs = statement.executeQuery()) {
-
-            if (!rs.next()) {
-                return null;
-            }
-
-            Map<String, Object> result = new TreeMap<>();
-
-            result.put("careerName", rs.getString("CAREER_NAME"));
-            result.put("suitabilityScore",
-                    rs.getBigDecimal("SUITABILITY_SCORE"));
-
-            return result;
-        }
-    }
-}
-
 }

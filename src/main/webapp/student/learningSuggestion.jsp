@@ -258,7 +258,7 @@
                 <div class="feature-result-icon" aria-hidden="true"><i class="bi bi-journal-bookmark"></i></div>
             </section>
             
-<!-- User-selected career for learning suggestions. No saved Target Career is used. -->
+<!-- Career selected for this learning-suggestion view. -->
 <section class="feature-career-context">
 
     <div class="feature-career-icon" aria-hidden="true">

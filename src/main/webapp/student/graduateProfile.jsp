@@ -589,67 +589,7 @@
 
         </section>
 
-
-        <!-- TARGET CAREER -->
-        <section class="dashboard-panel profile-section">
-
-            <div class="dashboard-panel-header">
-
-                <div>
-
-                    <h2>Target Career</h2>
-
-                    <p>
-                        Career currently selected for your
-                        improvement analysis and roadmap.
-                    </p>
-
-                </div>
-
-                <a href="#">
-                    Change Target →
-                </a>
-
-            </div>
-
-
-            <div class="target-career-card">
-
-                <div class="target-career-icon">
-
-                    <i class="bi bi-code-slash"></i>
-
-                </div>
-
-                <div class="target-career-info">
-
-                    <span>
-                        Selected Career
-                    </span>
-
-                    <h3>
-                        Software Developer
-                    </h3>
-
-                    <p>
-                        Current suitability:
-                        <strong>92%</strong>
-                    </p>
-
-                </div>
-
-                <a href="#"
-                   class="target-career-action">
-
-                    View Career Details →
-
-                </a>
-
-            </div>
-
-        </section>
-
-    </main>
+</main>
 
 </div>
 

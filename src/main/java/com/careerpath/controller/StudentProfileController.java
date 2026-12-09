@@ -4,7 +4,6 @@ import com.careerpath.dao.AcademicDocumentDAO;
 import com.careerpath.dao.AcademicResultDAO;
 import com.careerpath.dao.ActiveStudentDAO;
 import com.careerpath.dao.AssessmentDAO;
-import com.careerpath.dao.CareerRecommendationDAO;
 import com.careerpath.dao.DetailsFormDAO;
 import com.careerpath.dao.GraduateDAO;
 import com.careerpath.dao.SkillResultDAO;
@@ -154,10 +153,6 @@ if (latestAssessmentId != null) {
     );
 }
 
-// Load the selected target career and its latest suitability score.
-CareerRecommendationDAO recommendationDAO =
-        new CareerRecommendationDAO();
-
 // Determine whether the basic profile information is complete.
 boolean basicInformationComplete =
         student.getFullName() != null
@@ -167,8 +162,10 @@ boolean basicInformationComplete =
         && student.getProgramme() != null
         && !student.getProgramme().trim().isEmpty();
 
+Integer savedGraduateYear = hasGraduateRecord ? graduate.getGraduateYear() : null;
+
 boolean academicInformationComplete = hasGraduateRecord
-        ? graduate.getGraduateYear() > 0
+        ? savedGraduateYear != null && savedGraduateYear > 0
         : activeStudent.getSemester() > 0;
 
 boolean profileComplete =
@@ -374,6 +371,7 @@ request.getRequestDispatcher(profilePage)
         String fullName = trimToNull(request.getParameter("fullName"));
         String matricNo = trimToNull(request.getParameter("matricNo"));
         String semesterValue = trimToNull(request.getParameter("semester"));
+        String graduateYearValue = trimToNull(request.getParameter("graduateYear"));
         String email = trimToNull(request.getParameter("email"));
         String programme = trimToNull(request.getParameter("programme"));
         String password = request.getParameter("password");
@@ -412,6 +410,7 @@ request.getRequestDispatcher(profilePage)
         }
 
         Integer semester = null;
+        Integer graduateYear = null;
 
         if ("student".equals(status)) {
             try {
@@ -423,6 +422,22 @@ request.getRequestDispatcher(profilePage)
 
             if (semester < 1 || semester > 12) {
                 showRegistrationError(request, response, "Please select a valid semester.");
+                return;
+            }
+        } else {
+            try {
+                graduateYear = Integer.valueOf(graduateYearValue);
+            } catch (Exception ex) {
+                showRegistrationError(request, response, "Please enter your graduation year.");
+                return;
+            }
+
+            int currentYear = Year.now().getValue();
+            if (graduateYear < 1900 || graduateYear > currentYear) {
+                showRegistrationError(
+                    request, response,
+                    "Graduation year must be between 1900 and " + currentYear + "."
+                );
                 return;
             }
         }
@@ -443,7 +458,7 @@ request.getRequestDispatcher(profilePage)
             "INSERT INTO ACTIVE_STUDENT (USER_ID, SEMESTER) VALUES (?, ?)";
 
         String insertGraduateSql =
-            "INSERT INTO GRADUATE (USER_ID, GRADUATE_YEAR) VALUES (?, NULL)";
+            "INSERT INTO GRADUATE (USER_ID, GRADUATE_YEAR) VALUES (?, ?)";
 
         String passwordHash = BCrypt.hashpw(password, BCrypt.gensalt(12));
 
@@ -501,6 +516,7 @@ request.getRequestDispatcher(profilePage)
                 } else {
                     try (PreparedStatement ps = con.prepareStatement(insertGraduateSql)) {
                         ps.setInt(1, accountId);
+                        ps.setInt(2, graduateYear);
                         ps.executeUpdate();
                     }
                 }

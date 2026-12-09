@@ -70,6 +70,7 @@ public class ManageLearningResourcesController extends HttpServlet {
     private LearningResource readForm(HttpServletRequest request) {
         String title = clean(request.getParameter("title"));
         String type = clean(request.getParameter("resourceType")).toUpperCase();
+        String provider = clean(request.getParameter("provider"));
         String skill = clean(request.getParameter("skillName"));
         String description = clean(request.getParameter("description"));
         String url = validateUrl(request.getParameter("resourceUrl"));
@@ -77,6 +78,7 @@ public class ManageLearningResourcesController extends HttpServlet {
         if (title.isEmpty()) throw new IllegalArgumentException("Resource title is required.");
         if (title.length() > 200) throw new IllegalArgumentException("Title must not exceed 200 characters.");
         if (!RESOURCE_TYPES.contains(type)) throw new IllegalArgumentException("Please select a valid resource type.");
+        if (provider.length() > 150) throw new IllegalArgumentException("Provider must not exceed 150 characters.");
         if (skill.isEmpty()) throw new IllegalArgumentException("Related skill is required so the Learning Suggestion feature can match resources to skill gaps.");
         if (skill.length() > 150) throw new IllegalArgumentException("Related skill must not exceed 150 characters.");
         if (description.length() > 10000) throw new IllegalArgumentException("Description is too long.");
@@ -84,6 +86,7 @@ public class ManageLearningResourcesController extends HttpServlet {
         LearningResource resource = new LearningResource();
         resource.setTitle(title);
         resource.setResourceType(type);
+        resource.setProvider(provider.isEmpty() ? null : provider);
         resource.setSkillName(skill);
         resource.setDescription(description.isEmpty() ? null : description);
         resource.setResourceUrl(url);

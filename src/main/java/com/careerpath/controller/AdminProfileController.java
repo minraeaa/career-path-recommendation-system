@@ -61,7 +61,7 @@ public class AdminProfileController extends HttpServlet {
             }
 
             request.setAttribute("admin", admin);
-            request.getRequestDispatcher("/adminProfile.jsp")
+            request.getRequestDispatcher("/admin/adminProfile.jsp")
                    .forward(request, response);
 
         } catch (SQLException e) {

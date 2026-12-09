@@ -36,6 +36,28 @@
     <link rel="stylesheet" href="<%= esc(ctx) %>/style.css">
     <link rel="stylesheet" href="<%= esc(ctx) %>/adminDashboard.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        .admin-profile-link {
+            color: inherit;
+            text-decoration: none;
+            cursor: pointer;
+            border-radius: 14px;
+            transition: background-color .2s ease, transform .2s ease;
+        }
+        .admin-profile-link:hover {
+            background: rgba(126, 104, 190, .08);
+            transform: translateY(-1px);
+        }
+        .admin-profile-link:focus-visible {
+            outline: 2px solid #8b78c8;
+            outline-offset: 4px;
+        }
+        .admin-profile-arrow {
+            margin-left: 8px;
+            color: #8b78c8;
+            font-size: .85rem;
+        }
+    </style>
 </head>
 <body class="dashboard-body admin-body">
 <div class="student-dashboard admin-dashboard-layout">
@@ -58,7 +80,7 @@
                 <a href="<%= esc(ctx) %>/admin/career-requirements" class="dashboard-menu-item">
                     <i class="bi bi-briefcase"></i><span>Career Requirements</span>
                 </a>
-                <a href="<%= esc(ctx) %>/admin/dashboard#learning-resources" class="dashboard-menu-item">
+                <a href="<%= esc(ctx) %>/admin/learning-resources" class="dashboard-menu-item">
                     <i class="bi bi-journal-bookmark"></i><span>Learning Resources</span>
                 </a>
                 <a href="<%= esc(ctx) %>/admin/dashboard#career-report" class="dashboard-menu-item">
@@ -84,10 +106,17 @@
                     <p>Manage the data for the career recommendation system.</p>
                 </div>
             </div>
-            <div class="dashboard-user admin-account">
+            <a href="<%= esc(ctx) %>/admin/profile"
+               class="dashboard-user admin-account admin-profile-link"
+               aria-label="View admin profile"
+               title="View my profile">
                 <div class="dashboard-avatar"><i class="bi bi-person-gear"></i></div>
-                <div><strong><%= esc(adminName) %></strong><span>Administrator</span></div>
-            </div>
+                <div>
+                    <strong><%= esc(adminName) %></strong>
+                    <span>Administrator</span>
+                </div>
+                <i class="bi bi-chevron-right admin-profile-arrow" aria-hidden="true"></i>
+            </a>
         </header>
 
         <section class="admin-welcome">
