@@ -337,8 +337,8 @@
                 href="${pageContext.request.contextPath}/student/dashboard"
                 class="assessment-brand">
 
-                <div class="assessment-brand-icon">
-                    <i class="bi bi-stars"></i>
+                <div class="assessment-brand-icon assessment-brand-image">
+                    <img src="${pageContext.request.contextPath}/image/logo.png" alt="Career Path">
                 </div>
 
                 <span>

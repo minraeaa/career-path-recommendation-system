@@ -226,8 +226,8 @@ if (menuButton && dashboardLayout) {
 
         <div>
             <div class="dashboard-brand">
-                <div class="dashboard-logo">
-                    <i class="bi bi-stars"></i>
+                <div class="dashboard-logo dashboard-logo-image">
+                    <img src="<%= esc(ctx) %>/image/logo.png" alt="Career Path" class="dashboard-logo-img">
                 </div>
 
                 <div>
@@ -237,32 +237,22 @@ if (menuButton && dashboardLayout) {
 
             <p class="sidebar-label">ADMIN PANEL</p>
 
-            <nav class="dashboard-menu">
-
-                <a href="<%= esc(ctx) %>/admin/dashboard"
-                   class="dashboard-menu-item">
-                    <i class="bi bi-grid"></i>
-                    <span>Dashboard</span>
+                        <nav class="dashboard-menu">
+                <a href="<%= esc(ctx) %>/admin/dashboard" class="dashboard-menu-item">
+                    <i class="bi bi-grid"></i><span>Dashboard</span>
                 </a>
-
-                <a href="<%= esc(ctx) %>/admin/assessment-questions"
-                   class="dashboard-menu-item active">
-                    <i class="bi bi-clipboard-check"></i>
-                    <span>Assessment Questions</span>
+                <a href="<%= esc(ctx) %>/admin/assessment-questions" class="dashboard-menu-item active" aria-current="page">
+                    <i class="bi bi-clipboard-check"></i><span>Assessment Questions</span>
                 </a>
-
-                <a href="<%= esc(ctx) %>/admin/career-requirements"
-                   class="dashboard-menu-item">
-                    <i class="bi bi-briefcase"></i>
-                    <span>Career Requirements</span>
+                <a href="<%= esc(ctx) %>/admin/career-requirements" class="dashboard-menu-item">
+                    <i class="bi bi-briefcase"></i><span>Career Requirements</span>
                 </a>
-
-                <a href="<%= esc(ctx) %>/admin/dashboard#learning-resources"
-                   class="dashboard-menu-item">
-                    <i class="bi bi-journal-bookmark"></i>
-                    <span>Learning Resources</span>
+                <a href="<%= esc(ctx) %>/admin/learning-resources" class="dashboard-menu-item">
+                    <i class="bi bi-journal-bookmark"></i><span>Learning Resources</span>
                 </a>
-
+                <a href="<%= esc(ctx) %>/admin/dashboard#career-report" class="dashboard-menu-item">
+                    <i class="bi bi-file-earmark"></i><span>Career Report</span>
+                </a>
             </nav>
         </div>
 

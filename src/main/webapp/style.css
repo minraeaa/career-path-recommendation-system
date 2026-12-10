@@ -6598,3 +6598,90 @@ a {
     right: 1px;
     top: 5px;
 }
+
+
+/* === Career Path brand mark: consistent image logo, no coloured tile === */
+.dashboard-brand .dashboard-logo.dashboard-logo-image {
+    display:flex !important; align-items:center !important; justify-content:center !important;
+    width:48px; height:48px; padding:0 !important; margin:0 !important;
+    background:transparent !important; box-shadow:none !important; border:0 !important;
+    overflow:visible !important; flex:0 0 48px;
+}
+.dashboard-brand .dashboard-logo-img {
+    display:block !important; width:100% !important; height:100% !important;
+    max-width:48px; max-height:48px; object-fit:contain !important;
+    object-position:center center !important; margin:0 auto !important;
+}
+.assessment-brand-image {
+    display:flex !important; align-items:center !important; justify-content:center !important;
+    background:transparent !important; box-shadow:none !important; border:0 !important;
+}
+.assessment-brand-image img {
+    display:block; width:42px; height:42px; object-fit:contain; object-position:center;
+}
+
+
+
+/* ==========================================================
+   FIX: PROFILE SIDEBAR BRAND LOGO OVERFLOW
+   Keep the actual logo constrained to its small sidebar slot.
+   Scoped to the shared student/graduate sidebar.
+========================================================== */
+.student-sidebar .dashboard-brand {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    min-width: 0 !important;
+}
+
+.student-sidebar .dashboard-brand .dashboard-logo.dashboard-logo-image {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 48px !important;
+    width: 48px !important;
+    min-width: 48px !important;
+    max-width: 48px !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+.student-sidebar .dashboard-brand .dashboard-logo.dashboard-logo-image > img.dashboard-logo-img {
+    position: static !important;
+    display: block !important;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+/* Prevent decorative/profile-page pseudo-elements from painting over the sidebar. */
+.student-sidebar::before,
+.student-sidebar::after,
+.student-sidebar .dashboard-brand::before,
+.student-sidebar .dashboard-brand::after,
+.student-sidebar .dashboard-logo-image::before,
+.student-sidebar .dashboard-logo-image::after {
+    content: none !important;
+    display: none !important;
+}

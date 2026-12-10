@@ -116,11 +116,13 @@ if (splitPageMode == null) {
     <aside class="student-sidebar admin-sidebar" aria-label="Admin navigation">
         <div>
             <div class="dashboard-brand">
-                <div class="dashboard-logo"><i class="bi bi-stars"></i></div>
+                <div class="dashboard-logo dashboard-logo-image">
+                    <img src="<%= esc(ctx) %>/image/logo.png" alt="Career Path" class="dashboard-logo-img">
+                </div>
                 <div><h2>Career Path</h2></div>
             </div>
             <p class="sidebar-label">ADMIN PANEL</p>
-            <nav class="dashboard-menu">
+                        <nav class="dashboard-menu">
                 <a href="<%= esc(ctx) %>/admin/dashboard" class="dashboard-menu-item">
                     <i class="bi bi-grid"></i><span>Dashboard</span>
                 </a>

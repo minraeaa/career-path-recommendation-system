@@ -92,21 +92,18 @@
     String editingRequirementId = editing == null
         ? "" : String.valueOf(editing.getRequirementId());
 %>
+<% String splitPageMode = (String) request.getAttribute("splitPageMode"); if (splitPageMode == null) splitPageMode = "list"; %>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <style>
-      <% String splitPageMode = (String) request.getAttribute("splitPageMode"); if (splitPageMode == null) splitPageMode = "list"; %>
-      <% if ("list".equals(splitPageMode)) { %>
-        #requirement-form { display:none !important; }
-      <% } else { %>
-        .cr-panel:not(#requirement-form) { display:none !important; }
-      <% } %>
+      body.split-page-list #requirement-form { display:none !important; }
+      body.split-page-form .cr-panel:not(#requirement-form) { display:none !important; }
       .split-page-action { display:inline-flex; align-items:center; gap:8px; padding:9px 15px; border-radius:9px; background:#4f46e5; color:#fff !important; text-decoration:none; font-weight:600; font-size:13px; margin:10px 0 16px; }
       .split-page-action:hover { filter:brightness(.96); }
     </style>
-
-    <meta charset="UTF-8">
+<meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Career Requirements | Career Path</title>
     <link rel="stylesheet" href="<%= esc(ctx) %>/style.css">
@@ -174,16 +171,18 @@
         }
     </style>
 </head>
-<body class="dashboard-body admin-body">
+<body class="dashboard-body admin-body <%= "list".equals(splitPageMode) ? "split-page-list" : "split-page-form" %>">
 <div class="student-dashboard admin-dashboard-layout" id="adminDashboardLayout">
     <aside class="student-sidebar admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
         <div>
             <div class="dashboard-brand">
-                <div class="dashboard-logo"><i class="bi bi-stars"></i></div>
+                <div class="dashboard-logo dashboard-logo-image">
+                    <img src="<%= esc(ctx) %>/image/logo.png" alt="Career Path" class="dashboard-logo-img">
+                </div>
                 <div><h2>Career Path</h2></div>
             </div>
             <p class="sidebar-label">ADMIN PANEL</p>
-            <nav class="dashboard-menu">
+                        <nav class="dashboard-menu">
                 <a href="<%= esc(ctx) %>/admin/dashboard" class="dashboard-menu-item">
                     <i class="bi bi-grid"></i><span>Dashboard</span>
                 </a>
@@ -193,7 +192,7 @@
                 <a href="<%= esc(ctx) %>/admin/career-requirements" class="dashboard-menu-item active" aria-current="page">
                     <i class="bi bi-briefcase"></i><span>Career Requirements</span>
                 </a>
-                <a href="<%= esc(ctx) %>/admin/dashboard#learning-resources" class="dashboard-menu-item">
+                <a href="<%= esc(ctx) %>/admin/learning-resources" class="dashboard-menu-item">
                     <i class="bi bi-journal-bookmark"></i><span>Learning Resources</span>
                 </a>
                 <a href="<%= esc(ctx) %>/admin/dashboard#career-report" class="dashboard-menu-item">

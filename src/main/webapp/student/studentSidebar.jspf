@@ -1,8 +1,8 @@
 <aside class="student-sidebar" aria-label="Student navigation">
     <div>
         <div class="dashboard-brand">
-            <div class="dashboard-logo">
-                <i class="bi bi-stars"></i>
+            <div class="dashboard-logo dashboard-logo-image">
+                <img src="${pageContext.request.contextPath}/image/logo.png" alt="Career Path" class="dashboard-logo-img">
             </div>
             <div><h2>Career Path</h2></div>
         </div>

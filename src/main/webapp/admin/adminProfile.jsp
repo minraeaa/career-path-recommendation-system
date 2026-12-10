@@ -115,11 +115,13 @@
     <aside class="student-sidebar admin-sidebar" aria-label="Admin navigation">
         <div>
             <div class="dashboard-brand">
-                <div class="dashboard-logo"><i class="bi bi-stars"></i></div>
+                <div class="dashboard-logo dashboard-logo-image">
+                    <img src="<%= esc(ctx) %>/image/logo.png" alt="Career Path" class="dashboard-logo-img">
+                </div>
                 <div><h2>Career Path</h2></div>
             </div>
             <p class="sidebar-label">ADMIN PANEL</p>
-            <nav class="dashboard-menu">
+                        <nav class="dashboard-menu">
                 <a href="<%= esc(ctx) %>/admin/dashboard" class="dashboard-menu-item">
                     <i class="bi bi-grid"></i><span>Dashboard</span>
                 </a>
@@ -129,14 +131,11 @@
                 <a href="<%= esc(ctx) %>/admin/career-requirements" class="dashboard-menu-item">
                     <i class="bi bi-briefcase"></i><span>Career Requirements</span>
                 </a>
-                <a href="<%= esc(ctx) %>/admin/dashboard#learning-resources" class="dashboard-menu-item">
+                <a href="<%= esc(ctx) %>/admin/learning-resources" class="dashboard-menu-item">
                     <i class="bi bi-journal-bookmark"></i><span>Learning Resources</span>
                 </a>
                 <a href="<%= esc(ctx) %>/admin/dashboard#career-report" class="dashboard-menu-item">
                     <i class="bi bi-file-earmark"></i><span>Career Report</span>
-                </a>
-                <a href="<%= esc(ctx) %>/admin/profile" class="dashboard-menu-item active" aria-current="page">
-                    <i class="bi bi-person-circle"></i><span>My Profile</span>
                 </a>
             </nav>
         </div>
