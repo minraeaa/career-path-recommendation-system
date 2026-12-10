@@ -1110,3 +1110,63 @@
 .aq-summary-card {
     box-sizing: border-box;
 }
+
+
+/* Typography alignment: match Career Requirements */
+.aq-page-title,
+.aq-welcome h2,
+.cr-welcome h2 { font-size: 22px; line-height: 1.35; }
+
+.aq-welcome p,
+.cr-welcome p { font-size: 13px; line-height: 1.65; }
+
+.aq-panel-heading h2,
+.aq-section-heading h2 { font-size: 19px; line-height: 1.4; }
+
+.aq-panel-heading p,
+.aq-section-heading p { font-size: 12px; line-height: 1.65; }
+
+.skill-panel-heading h3 { font-size: 17px; }
+.skill-panel-heading p { font-size: 12px; }
+
+
+/* ==========================================
+   TYPOGRAPHY FIX
+   MATCH CAREER REQUIREMENTS PAGE
+========================================== */
+
+/* Main welcome section */
+.admin-main .cr-welcome h2 {
+    font-size: 21px !important;
+    line-height: 1.4 !important;
+    font-weight: 700 !important;
+}
+
+.admin-main .cr-welcome p {
+    font-size: 12px !important;
+    line-height: 1.6 !important;
+}
+
+/* Assessment section headings */
+.admin-main .aq-panel-heading h2 {
+    font-size: 16px !important;
+    line-height: 1.4 !important;
+    font-weight: 700 !important;
+}
+
+.admin-main .aq-panel-heading p {
+    font-size: 11px !important;
+    line-height: 1.6 !important;
+}
+
+/* Skill category headings */
+.admin-main .skill-panel-heading h3 {
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+}
+
+.admin-main .skill-panel-heading p {
+    font-size: 10px !important;
+    line-height: 1.5 !important;
+}
+

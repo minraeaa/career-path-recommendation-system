@@ -184,7 +184,6 @@
     display: block;
     margin-bottom: 6px;
     color: #8174CA;
-    font-size: 10px;
     font-weight: 800;
     letter-spacing: 1.25px;
 }
@@ -594,3 +593,52 @@
         font-size: 11px;
     }
 }
+
+
+/* Typography alignment: match Career Requirements */
+.learning-welcome h2 { font-size: 22px; line-height: 1.35; }
+.learning-welcome p { font-size: 13px; line-height: 1.65; }
+.learning-panel-heading h2 { font-size: 19px; line-height: 1.4; }
+.learning-panel-heading p { font-size: 12px; line-height: 1.65; }
+.learning-eyebrow { font-size: 11px; }
+
+
+/* ==========================================
+   TYPOGRAPHY FIX
+   MATCH CAREER REQUIREMENTS PAGE
+========================================== */
+
+/* Main welcome section */
+.admin-main .cr-welcome h2 {
+    font-size: 21px !important;
+    line-height: 1.4 !important;
+    font-weight: 700 !important;
+}
+
+.admin-main .cr-welcome p {
+    font-size: 12px !important;
+    line-height: 1.6 !important;
+}
+
+/* Learning Resources section headings */
+.admin-main .learning-panel-heading h2 {
+    font-size: 16px !important;
+    line-height: 1.4 !important;
+    font-weight: 700 !important;
+}
+
+.admin-main .learning-panel-heading p {
+    font-size: 11px !important;
+    line-height: 1.6 !important;
+}
+
+/* Resource guide headings */
+.admin-main .learning-guide-item strong {
+    font-size: 11px !important;
+}
+
+.admin-main .learning-guide-item p {
+    font-size: 10px !important;
+    line-height: 1.5 !important;
+}
+

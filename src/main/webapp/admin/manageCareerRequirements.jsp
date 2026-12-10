@@ -92,9 +92,44 @@
     String editingRequirementId = editing == null
         ? "" : String.valueOf(editing.getRequirementId());
 %>
+
+<%
+String splitPageMode = request.getParameter("view");
+
+if (splitPageMode == null) {
+    splitPageMode = "list";
+}
+%>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <style>
+      body.split-page-list #requirement-form {
+    display: none !important;
+}
+
+body.split-page-form .cr-panel:not(#requirement-form) {
+    display: none !important;
+}
+
+.split-page-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 15px;
+    border-radius: 9px;
+    background: #4f46e5;
+    color: #fff;
+    text-decoration: none;
+}
+
+.split-page-action:hover {
+    filter: brightness(.96);
+}
+
+    </style>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Career Requirements | Career Path</title>
@@ -161,9 +196,26 @@
             .cr-requirement-filters { gap: 7px; }
             .cr-filter-tab { padding: 9px 11px; font-size: 12px; }
         }
+
+        .learning-heading-actions,
+.cr-heading-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.learning-heading-actions .split-page-action,
+.cr-heading-actions .split-page-action {
+    margin: 0;
+    white-space: nowrap;
+}
+
     </style>
 </head>
-<body class="dashboard-body admin-body">
+<body class="dashboard-body admin-body <%= "list".equals(splitPageMode)
+    ? "split-page-list"
+    : "split-page-form" %>">
 <div class="student-dashboard admin-dashboard-layout" id="adminDashboardLayout">
     <aside class="student-sidebar admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
         <div>
@@ -294,9 +346,7 @@
                     <h2><%= editing == null ? "Add New Requirement" : "Edit Requirement" %></h2>
                     <p>Each requirement is automatically assigned an evaluation rule based on its category.</p>
                 </div>
-                <% if (editing != null) { %>
-                    <a class="cr-btn cr-btn-light" href="<%= esc(ctx) %>/admin/career-requirements?careerId=<%= careerId %>">Cancel edit</a>
-                <% } %>
+                <a class="cr-btn cr-btn-light" href="<%= esc(ctx) %>/admin/career-requirements?careerId=<%= careerId %>">Cancel</a>
             </div>
 
             <form method="post" action="<%= esc(ctx) %>/admin/career-requirements" class="cr-form" id="careerRequirementForm">
@@ -375,7 +425,7 @@
                 <div class="cr-form-actions">
                     <button type="submit" class="cr-btn cr-btn-primary">
                         <i class="bi <%= editing == null ? "bi-plus-lg" : "bi-check-lg" %>"></i>
-                        <%= editing == null ? "Add Requirement" : "Save Changes" %>
+                        <%= editing == null ? "Add Career Requirement" : "Save Changes" %>
                     </button>
                     <% if (editing != null) { %>
                         <a class="cr-btn cr-btn-light" href="<%= esc(ctx) %>/admin/career-requirements?careerId=<%= careerId %>">Cancel</a>
@@ -386,12 +436,26 @@
 
         <section class="cr-panel">
             <div class="cr-section-heading">
-                <div>
-                    <h2>Recorded Requirements</h2>
-                    <p>Review and manage all requirements configured for <strong><%= esc(selectedCareerName) %></strong>.</p>
-                </div>
-                <span class="cr-total-pill"><%= requirements.size() %> records</span>
-            </div>
+    <div>
+        <h2>Recorded Requirements</h2>
+        <p>Review and manage all requirements configured for
+            <strong><%= esc(selectedCareerName) %></strong>.
+        </p>
+    </div>
+
+    <div class="cr-heading-actions">
+        <span class="cr-total-pill">
+            <%= requirements.size() %> records
+        </span>
+
+        <% if ("list".equals(splitPageMode)) { %>
+            <a class="split-page-action"
+               href="<%= esc(ctx) %>/admin/career-requirements?view=add&careerId=<%= careerId %>">
+                <i class="bi bi-plus-lg"></i> Add Requirement
+            </a>
+        <% } %>
+    </div>
+</div>
 
             <div class="cr-requirement-filters" role="group" aria-label="Filter recorded requirements by category">
                 <button type="button" class="cr-filter-tab is-active" data-requirement-filter="ALL" aria-pressed="true">
@@ -462,7 +526,7 @@
                             </td>
                             <td>
                                 <div class="cr-actions">
-                                    <a class="cr-action-edit" href="<%= esc(ctx) %>/admin/career-requirements?careerId=<%= careerId %>&edit=<%= item.getRequirementId() %>#requirement-form">
+                                    <a class="cr-action-edit" href="<%= esc(ctx) %>/admin/career-requirements?view=edit&careerId=<%= careerId %>&edit=<%= item.getRequirementId() %>">
                                         <i class="bi bi-pencil"></i> Edit
                                     </a>
                                     <form method="post" action="<%= esc(ctx) %>/admin/career-requirements"

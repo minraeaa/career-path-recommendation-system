@@ -79,7 +79,12 @@ public class ManageAssessmentQuestionsController extends HttpServlet {
                     "adminName",
                     session.getAttribute("adminName"));
 
+            String view = request.getParameter("view");
             String editId = request.getParameter("editId");
+            if ("edit".equals(view) && (editId == null || editId.isBlank())) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Assessment question ID is required.");
+                return;
+            }
 
             if (editId != null && !editId.isBlank()) {
 
@@ -110,9 +115,11 @@ public class ManageAssessmentQuestionsController extends HttpServlet {
                 }
             }
 
-            request.getRequestDispatcher(
-                    "/admin/manageAssessmentQuestions.jsp")
-                    .forward(request, response);
+            String page = "add".equals(view) ? "/admin/addAssessmentQuestion.jsp"
+                    : "edit".equals(view) ? "/admin/editAssessmentQuestion.jsp"
+                    : "/admin/manageAssessmentQuestions.jsp";
+            request.setAttribute("splitPageMode", "add".equals(view) || "edit".equals(view) ? view : "list");
+            request.getRequestDispatcher(page).forward(request, response);
 
         } catch (RuntimeException e) {
 

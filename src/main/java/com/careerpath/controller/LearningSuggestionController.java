@@ -1,6 +1,6 @@
-
 package com.careerpath.controller;
 
+import com.careerpath.dao.ProfileAnalysisDAO;
 import com.careerpath.service.CareerRuleScoringService;
 import com.careerpath.service.CareerRuleScoringService.ScoreReport;
 import com.careerpath.service.LearningSuggestionService;
@@ -25,98 +25,52 @@ import java.util.Map;
 
 @WebServlet("/student/learning-suggestion")
 public class LearningSuggestionController extends HttpServlet {
-
     private static final long serialVersionUID = 1L;
-
-    private final CareerRuleScoringService scoringService =
-            new CareerRuleScoringService();
-
-    private final LearningSuggestionService suggestionService =
-            new LearningSuggestionService();
+    private final CareerRuleScoringService scoringService = new CareerRuleScoringService();
+    private final LearningSuggestionService suggestionService = new LearningSuggestionService();
+    private final ProfileAnalysisDAO profileAnalysisDAO = new ProfileAnalysisDAO();
 
     @Override
-    protected void doGet(HttpServletRequest request,
-                         HttpServletResponse response)
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-
-        response.setHeader(
-                "Cache-Control",
-                "no-store, no-cache, must-revalidate, max-age=0"
-        );
-
+        response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
         response.setHeader("Pragma", "no-cache");
         response.setDateHeader("Expires", 0);
 
         HttpSession session = request.getSession(false);
-
-        if (session == null ||
-                !(session.getAttribute("accountId") instanceof Number)) {
-
-            response.sendRedirect(
-                    request.getContextPath() + "/login.jsp"
-            );
-
+        if (session == null || !(session.getAttribute("accountId") instanceof Number)) {
+            response.sendRedirect(request.getContextPath() + "/login.jsp");
+            return;
+        }
+        if ("admin".equalsIgnoreCase(String.valueOf(session.getAttribute("userRole")))) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
         }
 
-        if ("admin".equalsIgnoreCase(
-                String.valueOf(session.getAttribute("userRole")))) {
-
-            response.sendError(
-                    HttpServletResponse.SC_FORBIDDEN
-            );
-
-            return;
-        }
-
-        int accountId =
-                ((Number) session.getAttribute("accountId")).intValue();
-
+        long accountId = ((Number) session.getAttribute("accountId")).longValue();
         if (accountId <= 0) {
-
-            response.sendError(
-                    HttpServletResponse.SC_UNAUTHORIZED
-            );
-
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
             return;
         }
 
         try {
-
-            // Load available careers for the dropdown.
-            request.setAttribute(
-                    "careerOptions",
-                    loadCareerOptions()
-            );
-
-            // Resolve only the career explicitly selected on this page.
+            request.setAttribute("careerOptions", loadCareerOptions());
             Long careerId = getSelectedCareerId(request);
-
             if (request.getAttribute("careerSelectionError") != null) {
                 showPage(request, response);
                 return;
             }
-
             if (careerId == null) {
-
-                request.setAttribute(
-                        "learningMessage",
-                        "Please select a career from the career selector to view learning suggestions."
-                );
-
+                request.setAttribute("learningMessage",
+                        "Please select a career from the career selector to view learning suggestions.");
                 showPage(request, response);
                 return;
             }
 
             String careerName = loadCareerName(careerId);
-
             if (careerName == null) {
-
-                request.setAttribute(
-                        "learningMessage",
-                        "The selected career is unavailable. Please choose another career."
-                );
-
+                request.setAttribute("learningMessage",
+                        "The selected career is unavailable. Please choose another career.");
                 showPage(request, response);
                 return;
             }
@@ -124,157 +78,73 @@ public class LearningSuggestionController extends HttpServlet {
             request.setAttribute("selectedCareerName", careerName);
             request.setAttribute("selectedCareerId", careerId);
 
-            // Score the profile against the selected career.
             ScoreReport report;
-
             try {
-
-                report = scoringService.scoreCareer(
-                        accountId,
-                        careerId
-                );
-
-            } catch (IllegalStateException |
-                     IllegalArgumentException ex) {
-
-                getServletContext().log(
-                        "Learning suggestions are not available for "
-                                + careerName,
-                        ex
-                );
-
-                request.setAttribute(
-                        "learningMessage",
-                        "Learning suggestions for this career are not available yet because its scoring rules are still being prepared."
-                );
-
+                report = scoringService.scoreCareer(Math.toIntExact(accountId), careerId);
+            } catch (IllegalStateException | IllegalArgumentException ex) {
+                getServletContext().log("Learning suggestions are not available for " + careerName, ex);
+                request.setAttribute("learningMessage",
+                        "Learning suggestions for this career are not available yet because its scoring rules are still being prepared.");
                 showPage(request, response);
                 return;
             }
 
             request.setAttribute("learningScoreReport", report);
-
-            // Generate suggestions only when the profile evaluation is complete.
             if (report.isComplete()) {
-
-                request.setAttribute(
-                        "learningPlan",
-                        suggestionService.build(report)
-                );
+                long analysisId = profileAnalysisDAO.saveOrUpdate(accountId, report);
+                request.setAttribute("profileAnalysisId", analysisId);
+                request.setAttribute("learningPlan",
+                        suggestionService.buildAndSave(report, analysisId));
             }
-
             showPage(request, response);
-
         } catch (SQLException ex) {
-
-            getServletContext().log(
-                    "Unable to load learning suggestions",
-                    ex
-            );
-
-            throw new ServletException(
-                    "Unable to load learning suggestions",
-                    ex
-            );
+            getServletContext().log("Unable to load or save learning suggestions", ex);
+            throw new ServletException("Unable to load or save learning suggestions", ex);
         }
     }
 
-    /**
-     * Only an explicitly selected career is used.
-     * No saved career preference or session selection is loaded.
-     */
-    private Long getSelectedCareerId(
-            HttpServletRequest request) throws SQLException {
-
+    private Long getSelectedCareerId(HttpServletRequest request) throws SQLException {
         String requested = request.getParameter("careerId");
-
-        // First page visit: wait for the user to choose a career.
-        if (requested == null || requested.isBlank()) {
-            return null;
-        }
-
+        if (requested == null || requested.isBlank()) return null;
         try {
             long id = Long.parseLong(requested.trim());
-
-            if (id > 0 && loadCareerName(id) != null) {
-                return id;
-            }
-
-        } catch (NumberFormatException ignored) {
-            // Show the validation message below.
-        }
-
-        request.setAttribute(
-                "learningMessage",
-                "The selected career is invalid or unavailable. Please choose another career."
-        );
-
-        request.setAttribute(
-                "careerSelectionError",
-                Boolean.TRUE
-        );
-
+            if (id > 0 && loadCareerName(id) != null) return id;
+        } catch (NumberFormatException ignored) { }
+        request.setAttribute("learningMessage",
+                "The selected career is invalid or unavailable. Please choose another career.");
+        request.setAttribute("careerSelectionError", Boolean.TRUE);
         return null;
     }
 
-    private List<Map<String, Object>> loadCareerOptions()
-            throws SQLException {
-
+    private List<Map<String, Object>> loadCareerOptions() throws SQLException {
         List<Map<String, Object>> careers = new ArrayList<>();
-
-        String sql =
-                "SELECT CAREER_ID, CAREER_NAME " +
-                "FROM CAREER " +
-                "ORDER BY CAREER_NAME";
-
+        String sql = "SELECT CAREER_ID, CAREER_NAME FROM CAREER ORDER BY CAREER_NAME";
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-
             while (rs.next()) {
-
-                Map<String, Object> career =
-                        new LinkedHashMap<>();
-
+                Map<String, Object> career = new LinkedHashMap<>();
                 career.put("id", rs.getLong("CAREER_ID"));
                 career.put("name", rs.getString("CAREER_NAME"));
-
                 careers.add(career);
             }
         }
-
         return careers;
     }
 
-    private String loadCareerName(long careerId)
-            throws SQLException {
-
-        String sql =
-                "SELECT CAREER_NAME " +
-                "FROM CAREER " +
-                "WHERE CAREER_ID = ?";
-
+    private String loadCareerName(long careerId) throws SQLException {
         try (Connection con = DBConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-
+             PreparedStatement ps = con.prepareStatement(
+                     "SELECT CAREER_NAME FROM CAREER WHERE CAREER_ID=?")) {
             ps.setLong(1, careerId);
-
             try (ResultSet rs = ps.executeQuery()) {
-
-                return rs.next()
-                        ? rs.getString("CAREER_NAME")
-                        : null;
+                return rs.next() ? rs.getString("CAREER_NAME") : null;
             }
         }
     }
 
-    private void showPage(
-            HttpServletRequest request,
-            HttpServletResponse response)
+    private void showPage(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-
-        request.getRequestDispatcher(
-                "/student/learningSuggestion.jsp"
-        ).forward(request, response);
+        request.getRequestDispatcher("/student/learningSuggestion.jsp").forward(request, response);
     }
 }

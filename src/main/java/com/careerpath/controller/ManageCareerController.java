@@ -131,7 +131,12 @@ public class ManageCareerController extends HttpServlet {
             request.setAttribute("activeRuleCount", activeRuleCount);
             request.setAttribute("adminName", session.getAttribute("adminName"));
 
+            String view = request.getParameter("view");
             String editValue = request.getParameter("edit");
+            if ("edit".equals(view) && (editValue == null || editValue.isBlank())) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Requirement ID is required.");
+                return;
+            }
             if (editValue != null && !editValue.isBlank()) {
                 int requirementId = parsePositiveId(editValue);
                 CareerRequirement editing = requirementDAO.getById(requirementId);
@@ -144,8 +149,11 @@ public class ManageCareerController extends HttpServlet {
                 if (!editRules.isEmpty()) request.setAttribute("editRule", editRules.get(0));
             }
 
-            request.getRequestDispatcher("/admin/manageCareerRequirements.jsp")
-                    .forward(request, response);
+            String page = "add".equals(view) ? "/admin/addCareerRequirement.jsp"
+                    : "edit".equals(view) ? "/admin/editCareerRequirement.jsp"
+                    : "/admin/manageCareerRequirements.jsp";
+            request.setAttribute("splitPageMode", "add".equals(view) || "edit".equals(view) ? view : "list");
+            request.getRequestDispatcher(page).forward(request, response);
         } catch (IllegalArgumentException ex) {
             response.sendError(HttpServletResponse.SC_BAD_REQUEST, ex.getMessage());
         } catch (SQLException ex) {

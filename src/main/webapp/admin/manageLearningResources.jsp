@@ -41,10 +41,66 @@
         else if ("VIDEO".equals(type)) videoCount++;
         else otherCount++;
     }
+
+
+    String splitPageMode = (String) request.getAttribute("splitPageMode");
+
+if (splitPageMode == null) {
+    splitPageMode = request.getParameter("view");
+}
+
+if (splitPageMode == null) {
+    splitPageMode = "list";
+}
+
 %>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <style>
+    body.split-page-list .learning-admin-grid {
+        display: none !important;
+    }
+
+    body.split-page-form .learning-library-panel {
+        display: none !important;
+    }
+
+    .split-page-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 15px;
+        border-radius: 9px;
+        background: #4f46e5;
+        color: #fff !important;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 13px;
+        margin: 10px 0 16px;
+    }
+
+    .split-page-action:hover {
+        filter: brightness(.96);
+    }
+
+    .learning-heading-actions,
+.cr-heading-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.learning-heading-actions .split-page-action,
+.cr-heading-actions .split-page-action {
+    margin: 0;
+    white-space: nowrap;
+}
+
+</style>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Learning Resources | Career Path</title>
@@ -52,10 +108,10 @@
     <link rel="stylesheet" href="<%= esc(ctx) %>/adminDashboard.css">
     <link rel="stylesheet" href="<%= esc(ctx) %>/adminPageConsistency.css">
     <link rel="stylesheet" href="<%= esc(ctx) %>/learningResources.css">
-<link rel="stylesheet" href="<%= esc(ctx) %>/adminPageConsistency.css?v=3">
+<link rel="stylesheet" href="<%= esc(ctx) %>/adminPageConsistency.css?v=2">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
-<body class="dashboard-body admin-body">
+<body class="dashboard-body admin-body <%= "list".equals(splitPageMode) ? "split-page-list" : "split-page-form" %>">
 <div class="student-dashboard admin-dashboard-layout" id="adminDashboardLayout">
     <aside class="student-sidebar admin-sidebar" aria-label="Admin navigation">
         <div>
@@ -212,11 +268,9 @@
                     <div class="learning-form-actions">
                         <button type="submit" class="learning-primary-btn">
                             <i class="bi <%= editing ? "bi-save" : "bi-plus-circle" %>"></i>
-                            <%= editing ? "Save Changes" : "Add Resource" %>
+                            <%= editing ? "Save Changes" : "Add Learning Resource" %>
                         </button>
-                        <% if (editing) { %>
-                            <a href="<%= esc(ctx) %>/admin/learning-resources" class="learning-secondary-btn">Cancel</a>
-                        <% } %>
+                        <a href="<%= esc(ctx) %>/admin/learning-resources" class="learning-secondary-btn">Cancel</a>
                     </div>
                 </form>
             </article>
@@ -247,13 +301,25 @@
 
         <section class="learning-panel learning-library-panel">
             <div class="learning-panel-heading learning-library-heading">
-                <div>
-                    <span class="learning-eyebrow">RESOURCE CATALOGUE</span>
-                    <h2>Recorded Learning Resources</h2>
-                    <p>Review and manage all learning materials in the shared resource library.</p>
-                </div>
-                <span class="learning-count-pill"><i class="bi bi-collection"></i> <%= resources.size() %> records</span>
-            </div>
+    <div>
+        <span class="learning-eyebrow">RESOURCE CATALOGUE</span>
+        <h2>Recorded Learning Resources</h2>
+        <p>Review and manage all learning materials in the shared resource library.</p>
+    </div>
+
+    <div class="learning-heading-actions">
+        <span class="learning-count-pill">
+            <i class="bi bi-collection"></i> <%= resources.size() %> records
+        </span>
+
+        <% if ("list".equals(splitPageMode)) { %>
+            <a class="split-page-action"
+               href="<%= esc(ctx) %>/admin/learning-resources?view=add">
+                <i class="bi bi-plus-lg"></i> Add Resource
+            </a>
+        <% } %>
+    </div>
+</div>
 
             <% if (!resources.isEmpty()) { %>
                 <div class="learning-resource-filters" role="group" aria-label="Filter learning resources">
@@ -311,7 +377,7 @@
                                 </td>
                                 <td>
                                     <div class="learning-row-actions">
-                                        <a class="learning-edit-btn" href="<%= esc(ctx) %>/admin/learning-resources?edit=<%= resource.getResourceId() %>" title="Edit resource" aria-label="Edit <%= esc(resource.getTitle()) %>">
+                                        <a class="learning-edit-btn" href="<%= esc(ctx) %>/admin/learning-resources?view=edit&edit=<%= resource.getResourceId() %>" title="Edit resource" aria-label="Edit <%= esc(resource.getTitle()) %>">
                                             <i class="bi bi-pencil-square"></i><span>Edit</span>
                                         </a>
                                         

@@ -128,33 +128,75 @@
             <div class="admin-welcome-art" aria-hidden="true"><i class="bi bi-kanban"></i></div>
         </section>
 
-        <!-- These values come from MySQL, not fixed placeholders. -->
-        <section class="admin-stat-grid" aria-label="System overview">
-            <div class="admin-stat admin-stat-purple">
-                <div class="admin-stat-icon"><i class="bi bi-briefcase"></i></div>
-                <span>Total IT Careers</span>
-                <strong><%= d.getCareerCount() %></strong>
-                <small>Records in CAREER</small>
-            </div>
-            <div class="admin-stat admin-stat-mint">
-                <div class="admin-stat-icon"><i class="bi bi-check2-circle"></i></div>
-                <span>Configured Careers</span>
-                <strong><%= d.getConfiguredCareerCount() %><em> / <%= d.getCareerCount() %></em></strong>
-                <small>Careers with recorded requirements</small>
-            </div>
-            <div class="admin-stat admin-stat-blue">
-                <div class="admin-stat-icon"><i class="bi bi-people"></i></div>
-                <span>Registered Students</span>
+        
+<!-- SYSTEM OVERVIEW -->
+<section class="admin-stat-grid" aria-label="System overview">
+
+    <!-- IT Careers -->
+    <div class="admin-stat admin-stat-purple">
+        <div class="admin-stat-icon">
+            <i class="bi bi-briefcase"></i>
+        </div>
+        <span>IT Careers</span>
+        <strong><%= d.getCareerCount() %></strong>
+        <small>
+            <%= d.getConfiguredCareerCount() %> configured careers
+        </small>
+    </div>
+
+    <!-- User Overview -->
+    <div class="admin-stat admin-stat-blue admin-user-stat">
+        <div class="admin-stat-icon">
+            <i class="bi bi-people"></i>
+        </div>
+
+        <span>User Overview</span>
+
+        <div class="admin-user-counts">
+            <div>
                 <strong><%= d.getStudentCount() %></strong>
-                <small><%= d.getGraduateCount() %> graduate accounts recorded</small>
+                <small>Students</small>
             </div>
-            <div class="admin-stat admin-stat-pink">
-                <div class="admin-stat-icon"><i class="bi bi-book"></i></div>
-                <span>Active Learning Resources</span>
-                <strong><%= d.getActiveResourceCount() == null ? "—" : d.getActiveResourceCount() %></strong>
-                <small><%= d.getActiveResourceCount() == null ? "Table unavailable" : "Curated resources in MySQL" %></small>
+
+            <div class="admin-user-divider"></div>
+
+            <div>
+                <strong><%= d.getGraduateCount() %></strong>
+                <small>Graduates</small>
             </div>
-        </section>
+        </div>
+    </div>
+
+    <!-- Learning Resources -->
+    <div class="admin-stat admin-stat-pink">
+        <div class="admin-stat-icon">
+            <i class="bi bi-book"></i>
+        </div>
+        <span>Learning Resources</span>
+
+        <strong>
+            <%= d.getActiveResourceCount() == null
+                ? "—" : d.getActiveResourceCount() %>
+        </strong>
+
+        <small>
+            <%= d.getActiveResourceCount() == null
+                ? "Table unavailable" : "Active resources" %>
+        </small>
+    </div>
+
+    <!-- Assessment Questions -->
+    <div class="admin-stat admin-stat-mint">
+        <div class="admin-stat-icon">
+            <i class="bi bi-clipboard-check"></i>
+        </div>
+
+        <span>Assessment Questions</span>
+        <strong><%= d.getAssessmentQuestionCount() %></strong>
+        <small>Questions stored in MySQL</small>
+    </div>
+
+</section>
 
         <section class="admin-overview-grid">
             <article class="admin-panel" id="career-overview">
@@ -217,8 +259,40 @@
                     <% } else { %>
                         <p class="admin-muted"><strong><%= d.getActiveResourceCount() %></strong> active resource(s) are available to the Learning Suggestion feature.</p>
                     <% } %>
-                    <div class="admin-note"><i class="bi bi-info-circle"></i> Resource editing will be added in the separate Manage Learning Resources page.</div>
+                    
+<div class="admin-note">
+    <i class="bi bi-info-circle"></i>
+    Manage your learning materials and skill-based resources.
+</div>
+
+<a href="<%= esc(ctx) %>/admin/learning-resources"
+   class="admin-detail-link">
+    Manage Learning Resources
+    <i class="bi bi-arrow-up-right"></i>
+</a>
+
                 </article>
+
+<article class="admin-panel admin-work-panel">
+    <div class="admin-panel-heading">
+        <div>
+            <h2>Assessment Questions</h2>
+            <p>Manage questions used in the personal skills assessment.</p>
+        </div>
+    </div>
+
+    <p class="admin-muted">
+        <strong><%= d.getAssessmentQuestionCount() %></strong>
+        assessment questions are currently stored in the system.
+    </p>
+
+    <a href="<%= esc(ctx) %>/admin/assessment-questions"
+       class="admin-detail-link">
+        Manage Assessment Questions
+        <i class="bi bi-arrow-up-right"></i>
+    </a>
+</article>
+
             </div>
         </section>
 

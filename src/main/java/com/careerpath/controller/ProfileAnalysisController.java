@@ -1,6 +1,7 @@
 
 package com.careerpath.controller;
 
+import com.careerpath.dao.ProfileAnalysisDAO;
 import com.careerpath.service.CareerRuleScoringService;
 import com.careerpath.service.CareerRuleScoringService.RuleOutcome;
 import com.careerpath.service.CareerRuleScoringService.ScoreReport;
@@ -31,6 +32,9 @@ public class ProfileAnalysisController extends HttpServlet {
 
     private final CareerRuleScoringService scoringService =
             new CareerRuleScoringService();
+
+    private final ProfileAnalysisDAO profileAnalysisDAO =
+            new ProfileAnalysisDAO();
 
     @Override
     protected void doGet(HttpServletRequest request,
@@ -145,6 +149,10 @@ public class ProfileAnalysisController extends HttpServlet {
                 showPage(request, response);
                 return;
             }
+
+            // Persist the completed analysis so Learning Suggestion can reference its ANALYSIS_ID.
+            long analysisId = profileAnalysisDAO.saveOrUpdate(accountId, report);
+            request.setAttribute("profileAnalysisId", analysisId);
 
             List<RuleOutcome> strengths = new ArrayList<>();
             List<RuleOutcome> notListed = new ArrayList<>();

@@ -127,7 +127,12 @@ public class ManageLearningResourcesController extends HttpServlet {
             session.removeAttribute("learningResourceFlash");
             session.removeAttribute("learningResourceFlashType");
 
+            String view = clean(request.getParameter("view"));
             String edit = request.getParameter("edit");
+            if ("edit".equals(view) && (edit == null || edit.isBlank())) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Learning resource ID is required.");
+                return;
+            }
             if (edit != null && !edit.isBlank()) {
                 LearningResource selected = resourceDAO.getById(parseId(edit));
                 if (selected == null) {
@@ -137,7 +142,11 @@ public class ManageLearningResourcesController extends HttpServlet {
                 request.setAttribute("editResource", selected);
             }
 
-            request.getRequestDispatcher("/admin/manageLearningResources.jsp").forward(request, response);
+            String page = "add".equals(view) ? "/admin/addLearningResource.jsp"
+                    : "edit".equals(view) ? "/admin/editLearningResource.jsp"
+                    : "/admin/manageLearningResources.jsp";
+            request.setAttribute("splitPageMode", "add".equals(view) || "edit".equals(view) ? view : "list");
+            request.getRequestDispatcher(page).forward(request, response);
         } catch (IllegalArgumentException ex) {
             response.sendError(HttpServletResponse.SC_BAD_REQUEST, ex.getMessage());
         } catch (SQLException ex) {

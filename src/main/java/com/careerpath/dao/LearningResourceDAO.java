@@ -7,15 +7,19 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Maps ERD column names to the existing LearningResource Java bean properties. */
 public class LearningResourceDAO {
     private static final String TABLE = "learning_resource";
     private static final String COLUMNS =
-            "RESOURCE_ID, TITLE, RESOURCE_TYPE, PROVIDER, SKILL_NAME, DESCRIPTION, " +
-            "RESOURCE_URL, CREATED_BY_ADMIN_ID, IS_ACTIVE, CREATED_AT";
+            "resourcesId AS RESOURCE_ID, resourcesName AS TITLE, resourcesType AS RESOURCE_TYPE, "
+            + "provider AS PROVIDER, skillName AS SKILL_NAME, resourcesDesc AS DESCRIPTION, "
+            + "resourcesUrl AS RESOURCE_URL, adminId AS CREATED_BY_ADMIN_ID, "
+            + "is_active AS IS_ACTIVE, createdAt AS CREATED_AT";
 
     public List<LearningResource> getAll() throws SQLException {
-        String sql = "SELECT " + COLUMNS + " FROM " + TABLE + " ORDER BY CREATED_AT DESC, RESOURCE_ID DESC";
         List<LearningResource> list = new ArrayList<>();
+        String sql = "SELECT " + COLUMNS + " FROM " + TABLE
+                + " ORDER BY createdAt DESC, resourcesId DESC";
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -25,20 +29,18 @@ public class LearningResourceDAO {
     }
 
     public LearningResource getById(long id) throws SQLException {
-        String sql = "SELECT " + COLUMNS + " FROM " + TABLE + " WHERE RESOURCE_ID = ?";
+        String sql = "SELECT " + COLUMNS + " FROM " + TABLE + " WHERE resourcesId=?";
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setLong(1, id);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? map(rs) : null;
-            }
+            try (ResultSet rs = ps.executeQuery()) { return rs.next() ? map(rs) : null; }
         }
     }
 
     public long insert(LearningResource r) throws SQLException {
-        String sql = "INSERT INTO " + TABLE +
-                " (TITLE, RESOURCE_TYPE, PROVIDER, SKILL_NAME, DESCRIPTION, RESOURCE_URL, CREATED_BY_ADMIN_ID, IS_ACTIVE) " +
-                " VALUES (?, ?, ?, ?, ?, ?, ?, 1)";
+        String sql = "INSERT INTO " + TABLE
+                + " (resourcesName, resourcesType, provider, skillName, resourcesDesc, resourcesUrl, adminId, is_active, createdAt) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, 1, CURRENT_TIMESTAMP)";
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             bindEditable(ps, r);
@@ -53,9 +55,9 @@ public class LearningResourceDAO {
     }
 
     public boolean update(LearningResource r) throws SQLException {
-        String sql = "UPDATE " + TABLE +
-                " SET TITLE=?, RESOURCE_TYPE=?, PROVIDER=?, SKILL_NAME=?, DESCRIPTION=?, RESOURCE_URL=? " +
-                " WHERE RESOURCE_ID=?";
+        String sql = "UPDATE " + TABLE
+                + " SET resourcesName=?, resourcesType=?, provider=?, skillName=?, resourcesDesc=?, resourcesUrl=? "
+                + "WHERE resourcesId=?";
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             bindEditable(ps, r);
@@ -65,9 +67,9 @@ public class LearningResourceDAO {
     }
 
     public boolean setActive(long id, boolean active) throws SQLException {
-        String sql = "UPDATE " + TABLE + " SET IS_ACTIVE=? WHERE RESOURCE_ID=?";
         try (Connection con = DBConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+             PreparedStatement ps = con.prepareStatement(
+                     "UPDATE " + TABLE + " SET is_active=? WHERE resourcesId=?")) {
             ps.setBoolean(1, active);
             ps.setLong(2, id);
             return ps.executeUpdate() == 1;

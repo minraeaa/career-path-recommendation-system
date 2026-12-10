@@ -103,11 +103,53 @@ categoryColors.put("Interpersonal Communication", "category-communication");
 categoryColors.put("Other", "category-default");
 
     String displayName = adminName.trim().split("\\s+")[0];
+
+     String splitPageMode = (String) request.getAttribute("splitPageMode");
+
+if (splitPageMode == null) {
+    splitPageMode = request.getParameter("view");
+}
+
+if (splitPageMode == null) {
+    splitPageMode = "list";
+}
 %>
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <style>
+    body.split-page-list #question-form {
+        display: none !important;
+    }
+
+    body.split-page-form .aq-panel:not(#question-form) {
+        display: none !important;
+    }
+
+    body.split-page-form .cr-stat-grid,
+    body.split-page-form .cr-welcome {
+        display: none !important;
+    }
+
+    .split-page-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 15px;
+        border-radius: 9px;
+        background: #4f46e5;
+        color: #fff !important;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 13px;
+    }
+
+    .split-page-action:hover {
+        filter: brightness(.96);
+    }
+</style>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -117,7 +159,7 @@ categoryColors.put("Other", "category-default");
     <link rel="stylesheet" href="<%= esc(ctx) %>/adminDashboard.css">
     <link rel="stylesheet" href="<%= esc(ctx) %>/adminPageConsistency.css">
     <link rel="stylesheet" href="<%= esc(ctx) %>/assessmentQuestions.css">
-    <link rel="stylesheet" href="<%= esc(ctx) %>/adminPageConsistency.css?v=3">
+    <link rel="stylesheet" href="<%= esc(ctx) %>/adminPageConsistency.css?v=2">
 
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -174,7 +216,7 @@ if (menuButton && dashboardLayout) {
 });
 </script>
 
-<body class="dashboard-body admin-body">
+<body class="dashboard-body admin-body <%= "list".equals(splitPageMode) ? "split-page-list" : "split-page-form" %>">
 
 <div class="student-dashboard admin-dashboard-layout"
      id="adminDashboardLayout">
@@ -279,8 +321,7 @@ if (menuButton && dashboardLayout) {
             </div>
             <div class="cr-welcome-icon"><i class="bi bi-clipboard-check"></i></div>
         </section>
-
-        <section class="cr-stat-grid" aria-label="Assessment question summary">
+                <section class="cr-stat-grid" aria-label="Assessment question summary">
             <article class="cr-stat-card cr-stat-purple">
                 <div class="cr-stat-icon"><i class="bi bi-card-list"></i></div>
                 <div class="cr-stat-copy"><span>Total Questions</span><strong><%= questions == null ? 0 : questions.size() %></strong></div>
@@ -361,9 +402,14 @@ if (menuButton && dashboardLayout) {
                     <p>View and manage all assessment questions.</p>
                 </div>
 
-                <span class="aq-count">
-                    <%= questions == null ? 0 : questions.size() %> Questions
-                </span>
+                <div class="aq-heading-actions">
+                    <span class="aq-count">
+                        <%= questions == null ? 0 : questions.size() %> Questions
+                    </span>
+                    <% if ("list".equals(splitPageMode)) { %>
+                    <a class="split-page-action" href="<%= esc(ctx) %>/admin/assessment-questions?view=add"><i class="bi bi-plus-lg"></i> Add Assessment Question</a>
+                    <% } %>
+                </div>
 
             </div>
 
@@ -509,7 +555,7 @@ if (menuButton && dashboardLayout) {
                             <div class="question-actions">
 
                                 <a class="edit-question-btn"
-                                   href="<%= esc(ctx) %>/admin/assessment-questions?editId=<%= question.getQuestionId() %>#question-form">
+                                   href="<%= esc(ctx) %>/admin/assessment-questions?view=edit&editId=<%= question.getQuestionId() %>">
 
                                     <i class="bi bi-pencil"></i>
                                     Edit
@@ -680,12 +726,7 @@ if (menuButton && dashboardLayout) {
                                 : "Save Changes" %>
                     </button>
 
-                    <% if (selectedQuestion != null) { %>
-                        <a href="<%= esc(ctx) %>/admin/assessment-questions"
-                           class="aq-secondary-btn">
-                            Cancel
-                        </a>
-                    <% } %>
+                    <a href="<%= esc(ctx) %>/admin/assessment-questions" class="aq-secondary-btn">Cancel</a>
 
                 </div>
 
