@@ -163,27 +163,19 @@ boolean rankingReady = Boolean.TRUE.equals(
              CENTERED PAGE HEADING
         ====================================== -->
 
-        <section class="rec-hero">
-
-            <span class="rec-eyebrow">
-                EXPLORE YOUR FUTURE
-            </span>
-
-            <h2>
-                Career
-                <span>Recommendations</span>
-            </h2>
-
-            <p>
-                Explore IT career paths and compare how well
-                your current profile matches each career.
-            </p>
-
-            <div class="rec-hero-icon">
-                <i class="bi bi-stars"></i>
-            </div>
-
-        </section>
+        <section class="rec-hero student-feature-hero" aria-labelledby="careerRecommendationHeroTitle">
+    <span class="rec-eyebrow student-feature-eyebrow">EXPLORE YOUR FUTURE</span>
+    <h2 id="careerRecommendationHeroTitle">
+        Career <span>Recommendations</span>
+    </h2>
+    <p>
+        Explore IT career paths and compare how well
+        your current profile matches each career.
+    </p>
+    <div class="rec-hero-icon student-feature-icon" aria-hidden="true">
+        <i class="bi bi-mortarboard-fill"></i>
+    </div>
+</section>
 
 
         <!-- =====================================

@@ -469,3 +469,98 @@
         height: 40px;
     }
 }
+
+
+
+/* ==========================================================
+   STUDENT / GRADUATE FEATURE HERO
+   Shared centered hero treatment for main feature pages.
+   ========================================================== */
+.dashboard-body .student-feature-hero {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 12px auto 30px;
+    padding: 34px 20px 28px;
+    text-align: center;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    color: #342d64;
+    position: relative;
+    overflow: visible;
+}
+
+.dashboard-body .student-feature-hero .student-feature-eyebrow {
+    display: block;
+    margin: 0 0 13px;
+    color: #746eb5;
+    font-size: 11px;
+    line-height: 1.5;
+    font-weight: 800;
+    letter-spacing: 1.65px;
+    text-transform: uppercase;
+}
+
+.dashboard-body .student-feature-hero h1,
+.dashboard-body .student-feature-hero h2 {
+    margin: 0 0 14px;
+    color: #342d64;
+    font-size: clamp(32px, 3.5vw, 46px);
+    line-height: 1.16;
+    font-weight: 800;
+    letter-spacing: -1.15px;
+}
+
+.dashboard-body .student-feature-hero h1 span,
+.dashboard-body .student-feature-hero h2 span {
+    color: #948af3;
+}
+
+.dashboard-body .student-feature-hero p {
+    max-width: 760px;
+    margin: 0 auto;
+    color: #837d91;
+    font-size: 15px;
+    line-height: 1.8;
+    font-weight: 400;
+}
+
+.dashboard-body .student-feature-hero .student-feature-icon {
+    width: 72px;
+    height: 72px;
+    margin: 27px auto 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: #6659c8;
+    background: linear-gradient(145deg, #eeeaff 0%, #e3f5f1 100%);
+    box-shadow: 0 9px 22px rgba(104, 91, 185, .10);
+    font-size: 30px;
+}
+
+.dashboard-body .student-feature-hero .student-feature-icon i {
+    line-height: 1;
+}
+
+@media (max-width: 700px) {
+    .dashboard-body .student-feature-hero {
+        margin: 4px auto 22px;
+        padding: 30px 12px 22px;
+    }
+    .dashboard-body .student-feature-hero h1,
+    .dashboard-body .student-feature-hero h2 {
+        font-size: clamp(28px, 7vw, 36px);
+        letter-spacing: -.7px;
+    }
+    .dashboard-body .student-feature-hero p {
+        font-size: 14px;
+        line-height: 1.7;
+    }
+    .dashboard-body .student-feature-hero .student-feature-icon {
+        width: 62px;
+        height: 62px;
+        margin-top: 22px;
+        font-size: 26px;
+    }
+}

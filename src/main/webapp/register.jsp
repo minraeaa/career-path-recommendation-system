@@ -11,6 +11,17 @@
 </head>
 <body class="auth-body">
 
+
+<div class="auth-floating-scene" aria-hidden="true">
+    <span class="auth-float">💻</span>
+    <span class="auth-float">🎓</span>
+    <span class="auth-float">📊</span>
+    <span class="auth-float">🧩</span>
+    <span class="auth-float">🛠️</span>
+    <span class="auth-float">📚</span>
+</div>
+
+
 <div class="auth-decoration auth-decoration-one"></div>
 <div class="auth-decoration auth-decoration-two"></div>
 <div class="auth-decoration auth-decoration-three"></div>
@@ -20,7 +31,7 @@
 
         <!-- LOGO -->
         <div class="auth-logo">
-            <span> <img src="${pageContext.request.contextPath}/image/logo.png" class="logo-img"> </span>
+            <img src="${pageContext.request.contextPath}/image/logo.png" class="logo-img" alt="Career Path logo">
         </div>
 
         <!-- TITLE -->

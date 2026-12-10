@@ -344,12 +344,12 @@ Long selectedCareerId = selectedCareerValue instanceof Number
                 <% } %>
             </header>
             <!-- Centered intro inspired by the Skills Assessment Result page -->
-            <section class="feature-result-hero" aria-labelledby="profileHeroTitle">
-                <span class="feature-result-overline">YOUR CAREER PROFILE</span>
+            <section class="feature-result-hero student-feature-hero" aria-labelledby="profileHeroTitle">
+                <span class="feature-result-overline student-feature-eyebrow">YOUR CAREER PROFILE</span>
                 <h1 id="profileHeroTitle">Your <span>Profile Analysis</span></h1>
                 <p>Explore how your current academic performance, reported technical skills
                    and personal skills align with the IT career you select.</p>
-                <div class="feature-result-icon" aria-hidden="true"><i class="bi bi-bar-chart-line"></i></div>
+                <div class="feature-result-icon student-feature-icon" aria-hidden="true"><i class="bi bi-bar-chart-line"></i></div>
             </section>
 
             <!-- User-selected career for this analysis -->

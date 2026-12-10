@@ -6383,3 +6383,218 @@ a {
         flex-direction: column-reverse;
     }
 }
+
+
+
+/* ==========================================================
+   STUDENT / GRADUATE FEATURE HERO
+   Shared centered hero treatment for main feature pages.
+   ========================================================== */
+.dashboard-body .student-feature-hero {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 12px auto 30px;
+    padding: 34px 20px 28px;
+    text-align: center;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    color: #342d64;
+    position: relative;
+    overflow: visible;
+}
+
+.dashboard-body .student-feature-hero .student-feature-eyebrow {
+    display: block;
+    margin: 0 0 13px;
+    color: #746eb5;
+    font-size: 11px;
+    line-height: 1.5;
+    font-weight: 800;
+    letter-spacing: 1.65px;
+    text-transform: uppercase;
+}
+
+.dashboard-body .student-feature-hero h1,
+.dashboard-body .student-feature-hero h2 {
+    margin: 0 0 14px;
+    color: #342d64;
+    font-size: clamp(32px, 3.5vw, 46px);
+    line-height: 1.16;
+    font-weight: 800;
+    letter-spacing: -1.15px;
+}
+
+.dashboard-body .student-feature-hero h1 span,
+.dashboard-body .student-feature-hero h2 span {
+    color: #948af3;
+}
+
+.dashboard-body .student-feature-hero p {
+    max-width: 760px;
+    margin: 0 auto;
+    color: #837d91;
+    font-size: 15px;
+    line-height: 1.8;
+    font-weight: 400;
+}
+
+.dashboard-body .student-feature-hero .student-feature-icon {
+    width: 72px;
+    height: 72px;
+    margin: 27px auto 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: #6659c8;
+    background: linear-gradient(145deg, #eeeaff 0%, #e3f5f1 100%);
+    box-shadow: 0 9px 22px rgba(104, 91, 185, .10);
+    font-size: 30px;
+}
+
+.dashboard-body .student-feature-hero .student-feature-icon i {
+    line-height: 1;
+}
+
+@media (max-width: 700px) {
+    .dashboard-body .student-feature-hero {
+        margin: 4px auto 22px;
+        padding: 30px 12px 22px;
+    }
+    .dashboard-body .student-feature-hero h1,
+    .dashboard-body .student-feature-hero h2 {
+        font-size: clamp(28px, 7vw, 36px);
+        letter-spacing: -.7px;
+    }
+    .dashboard-body .student-feature-hero p {
+        font-size: 14px;
+        line-height: 1.7;
+    }
+    .dashboard-body .student-feature-hero .student-feature-icon {
+        width: 62px;
+        height: 62px;
+        margin-top: 22px;
+        font-size: 26px;
+    }
+}
+
+
+/* =========================================================
+   CAREER-THEMED FLOATING BACKGROUND — AUTH PAGES
+   Applies only to login and registration pages (.auth-body).
+========================================================= */
+.auth-body {
+    isolation: isolate;
+    background:
+        radial-gradient(circle at 12% 18%, rgba(237,185,222,.30), transparent 29%),
+        radial-gradient(circle at 88% 78%, rgba(175,221,223,.30), transparent 30%),
+        radial-gradient(circle at 78% 12%, rgba(148,138,243,.20), transparent 26%),
+        linear-gradient(135deg, #FBF9FD 0%, #F3F0FA 52%, #F8F5FB 100%);
+}
+
+.auth-floating-scene {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.auth-float {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    border: 1px solid rgba(255,255,255,.82);
+    border-radius: 19px;
+    background: rgba(255,255,255,.48);
+    box-shadow: 0 10px 28px rgba(116,110,181,.09);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-size: 27px;
+    opacity: .72;
+    animation: authFloat 8s ease-in-out infinite;
+}
+
+.auth-float:nth-child(1) { top: 12%; left: 8%; animation-delay: -1s; }
+.auth-float:nth-child(2) { top: 19%; right: 11%; animation-delay: -4s; }
+.auth-float:nth-child(3) { bottom: 15%; left: 13%; animation-delay: -2.5s; }
+.auth-float:nth-child(4) { bottom: 18%; right: 9%; animation-delay: -5s; }
+.auth-float:nth-child(5) { top: 49%; left: 4%; animation-delay: -3.5s; }
+.auth-float:nth-child(6) { top: 55%; right: 4%; animation-delay: -.5s; }
+
+@keyframes authFloat {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(-8deg); }
+    50% { transform: translate3d(10px, -22px, 0) rotate(8deg); }
+}
+
+.auth-body .auth-wrapper {
+    z-index: 2;
+}
+
+@media (max-width: 700px) {
+    .auth-float {
+        width: 43px;
+        height: 43px;
+        border-radius: 15px;
+        font-size: 21px;
+        opacity: .48;
+    }
+    .auth-float:nth-child(1) { top: 7%; left: 3%; }
+    .auth-float:nth-child(2) { top: 9%; right: 4%; }
+    .auth-float:nth-child(3) { bottom: 6%; left: 4%; }
+    .auth-float:nth-child(4) { bottom: 7%; right: 4%; }
+    .auth-float:nth-child(5), .auth-float:nth-child(6) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-float { animation: none; }
+}
+
+
+/* =========================================================
+   AUTH LOGO ALIGNMENT FIX — LOGIN + REGISTER
+   Keeps the original logo centered and removes the circular
+   background behind the logo image.
+========================================================= */
+.auth-card .auth-logo {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 18px;
+    padding: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: transparent;
+    box-shadow: none;
+    border: 0;
+    border-radius: 0;
+
+    line-height: 0;
+    overflow: visible;
+}
+
+.auth-card .auth-logo > .logo-img {
+    display: block;
+    width: 54px;
+    height: 54px;
+    max-width: 100%;
+    max-height: 100%;
+
+    margin: 0 auto;
+    padding: 0;
+
+    object-fit: contain;
+    object-position: center center;
+    vertical-align: middle;
+}
+
+/* Keep the small decorative dot centered relative to the logo wrapper. */
+.auth-card .auth-logo-dot {
+    right: 1px;
+    top: 5px;
+}

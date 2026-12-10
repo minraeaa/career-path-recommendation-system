@@ -1812,39 +1812,19 @@
             </header>
 
             <!-- HERO -->         
-<section class="growth-hero">
-
-    <div class="growth-hero-decoration growth-decoration-one"></div>
-    <div class="growth-hero-decoration growth-decoration-two"></div>
-
-    <div class="growth-hero-content">
-
-        <span class="growth-eyebrow">
-            <i class="bi bi-stars"></i>
-            YOUR CAREER GROWTH JOURNEY
-        </span>
-
-        <h2>
-            Grow Your Skills.<br>
-            <span>Build Your Future.</span>
-        </h2>
-
-        <p>
-            Discover learning opportunities and strengthen the
-            competencies needed to become career-ready.
-        </p>
-
+<section class="student-feature-hero" aria-labelledby="learningSuggestionHeroTitle">
+    <span class="student-feature-eyebrow">YOUR CAREER GROWTH JOURNEY</span>
+    <h2 id="learningSuggestionHeroTitle">
+        Grow Your Skills.<br>
+        <span>Build Your Future.</span>
+    </h2>
+    <p>
+        Discover learning opportunities and strengthen the
+        competencies needed to become career-ready.
+    </p>
+    <div class="student-feature-icon" aria-hidden="true">
+        <i class="bi bi-mortarboard-fill"></i>
     </div>
-
-    <div class="growth-hero-art">
-        <div class="growth-art-circle">
-            <i class="bi bi-mortarboard-fill"></i>
-        </div>
-        <span class="growth-art-star star-one">✦</span>
-        <span class="growth-art-star star-two">✧</span>
-        <span class="growth-art-star star-three">✦</span>
-    </div>
-
 </section>
 
             <!-- CAREER SELECTOR -->

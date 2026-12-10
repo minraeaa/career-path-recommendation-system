@@ -185,28 +185,19 @@
         <div class="result-page">
 
             <!-- RESULT INTRO -->
-            <section class="result-hero">
-
-                <span class="result-label">
-                    ASSESSMENT COMPLETED
-                </span>
-
-                <h1>
-                    Your Personal
-                    <span>Skill Profile</span>
-                </h1>
-
-                <p>
-                    Here is how you rated yourself across the
-                    eight personal skills in the
-                    Life Skills Ability Scale (LSAS).
-                </p>
-
-                <div class="result-complete-icon">
-                    <i class="bi bi-check-lg"></i>
-                </div>
-
-            </section>
+            <section class="result-hero student-feature-hero" aria-labelledby="assessmentResultHeroTitle">
+    <span class="result-label student-feature-eyebrow">ASSESSMENT COMPLETED</span>
+    <h1 id="assessmentResultHeroTitle">
+        Your Personal <span>Skill Profile</span>
+    </h1>
+    <p>
+        Here is how you rated yourself across the eight personal skills
+        in the Life Skills Ability Scale (LSAS).
+    </p>
+    <div class="result-complete-icon student-feature-icon" aria-hidden="true">
+        <i class="bi bi-mortarboard-fill"></i>
+    </div>
+</section>
 
 
             <% if (skillResults.isEmpty()

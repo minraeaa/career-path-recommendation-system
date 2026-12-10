@@ -230,27 +230,17 @@
 
 
             <!-- HERO SECTION -->
-            <section class="score-preview-hero">
-
-                <div style="
-                    font-size: 12px;
-                    letter-spacing: 1.7px;
-                    font-weight: 800;
-                    color: #8475c5;
-                    margin-bottom: 9px;
-                ">
-                    YOUR CAREER MATCH
-                </div>
-
-                <h1>Software Developer</h1>
-
-                <p>
-                    Discover how your academic performance,
-                    technical skills, tools and personal
-                    skills align with a career in software development.
-                </p>
-
-            </section>
+            <section class="score-preview-hero student-feature-hero" aria-labelledby="careerScoreHeroTitle">
+    <span class="student-feature-eyebrow">YOUR CAREER MATCH</span>
+    <h1 id="careerScoreHeroTitle">Software Developer</h1>
+    <p>
+        Discover how your academic performance, technical skills, tools and
+        personal skills align with a career in software development.
+    </p>
+    <div class="student-feature-icon" aria-hidden="true">
+        <i class="bi bi-mortarboard-fill"></i>
+    </div>
+</section>
 
 
             <!-- CAREER SUITABILITY -->

@@ -1,0 +1,2178 @@
+
+/* =========================================================
+   CAREER PATH - PUBLIC LANDING PAGE
+   Theme: Pastel Lavender / Pink / Mint / Blue
+   Independent styling - does not modify existing pages
+========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --ink: #342c65;
+    --ink-light: #514878;
+    --purple: #9180e4;
+    --purple-dark: #7968cc;
+    --lavender: #eee9fc;
+    --pink: #f8e5f1;
+    --mint: #e0f3ed;
+    --blue: #e6edfc;
+    --muted: #858096;
+    --line: #eae5f0;
+    --white: #ffffff;
+    --background: #faf8fd;
+
+    --shadow: 0 16px 45px rgba(67, 52, 116, 0.08);
+    --shadow-hover: 0 24px 55px rgba(67, 52, 116, 0.13);
+
+    --radius: 24px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
+    background: var(--background);
+    color: var(--ink);
+    overflow-x: hidden;
+    line-height: 1.65;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--purple);
+    outline-offset: 4px;
+}
+
+::selection {
+    background: #dcd2fa;
+    color: var(--ink);
+}
+
+
+/* =========================================================
+   NAVIGATION
+========================================================= */
+
+.navbar {
+    width: 100%;
+    height: 84px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(250, 248, 253, 0.88);
+    backdrop-filter: blur(18px);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    border-bottom: 1px solid rgba(231, 225, 241, 0.7);
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    color: var(--ink);
+}
+
+.brand-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    background: #efc0e1;
+    color: #49386c;
+    border-radius: 14px;
+    font-size: 23px;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 35px;
+}
+
+.nav-links a {
+    font-size: 13px;
+    font-weight: 600;
+    color: #716b83;
+    transition: color 0.25s ease;
+}
+
+.nav-links a:hover {
+    color: var(--purple-dark);
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.nav-login {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: linear-gradient(135deg, #9988eb, #7868ce);
+    color: white;
+    font-weight: 700;
+    border-radius: 14px;
+    box-shadow: 0 8px 22px rgba(133, 112, 215, 0.23);
+    transition: transform 0.25s ease,
+                box-shadow 0.25s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 13px 28px rgba(133, 112, 215, 0.32);
+}
+
+.nav-cta {
+    padding: 12px 19px;
+    font-size: 12px;
+}
+
+.mobile-toggle {
+    display: none;
+    border: none;
+    background: white;
+    color: var(--ink);
+    width: 43px;
+    height: 43px;
+    border-radius: 13px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    font-size: 23px;
+}
+
+
+/* =========================================================
+   HERO
+========================================================= */
+
+.hero {
+    position: relative;
+    min-height: 690px;
+    padding: 85px 7% 35px;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 10% 20%,
+            rgba(241, 222, 247, 0.8), transparent 43%),
+        radial-gradient(ellipse at 85% 60%,
+            rgba(217, 241, 234, 0.85), transparent 42%),
+        #faf8fd;
+}
+
+.hero-content {
+    max-width: 1350px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 55px;
+    position: relative;
+    z-index: 2;
+}
+
+.hero-text {
+    max-width: 650px;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 15px;
+    border-radius: 30px;
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid #e9e1f5;
+    color: #8172c5;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+    margin-bottom: 27px;
+}
+
+.eyebrow-dot {
+    width: 8px;
+    height: 8px;
+    background: #78cdb2;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(120, 205, 178, 0.15);
+}
+
+.hero h1 {
+    font-size: clamp(43px, 5.2vw, 69px);
+    line-height: 1.14;
+    letter-spacing: -3.5px;
+    font-weight: 800;
+    color: var(--ink);
+}
+
+.gradient-text {
+    background: linear-gradient(100deg, #9b86e8, #bf8acb);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-description {
+    max-width: 540px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.95;
+    margin-top: 24px;
+}
+
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 15px;
+    margin-top: 32px;
+}
+
+.btn-large {
+    padding: 16px 23px;
+    font-size: 12px;
+}
+
+.btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #e3dced;
+    background: rgba(255, 255, 255, 0.75);
+    color: var(--ink);
+    border-radius: 14px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: 0.25s ease;
+}
+
+.btn-secondary:hover {
+    border-color: var(--purple);
+    color: var(--purple-dark);
+    transform: translateY(-3px);
+}
+
+.hero-trust {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-top: 45px;
+}
+
+.trust-icon {
+    width: 43px;
+    height: 43px;
+    background: var(--mint);
+    color: #428f79;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+}
+
+.hero-trust div:last-child {
+    display: flex;
+    flex-direction: column;
+}
+
+.hero-trust strong {
+    font-size: 11px;
+    color: var(--ink);
+}
+
+.hero-trust span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+
+/* =========================================================
+   HERO FLOATING VISUAL
+========================================================= */
+
+.hero-visual {
+    position: relative;
+    min-height: 510px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.visual-glow {
+    position: absolute;
+    width: 390px;
+    height: 390px;
+    border-radius: 50%;
+    background: linear-gradient(135deg,
+        rgba(201, 181, 247, 0.5),
+        rgba(202, 239, 225, 0.65));
+    filter: blur(30px);
+}
+
+.main-visual-card {
+    width: min(390px, 75%);
+    min-height: 425px;
+    position: relative;
+    z-index: 2;
+    padding: 24px;
+    border-radius: 32px;
+    background: linear-gradient(145deg, #ffffff, #f8f4ff);
+    border: 1px solid rgba(255,255,255,0.95);
+    box-shadow: 0 28px 75px rgba(87, 67, 143, 0.16);
+    transform: rotate(-3deg);
+    transition: transform 0.5s ease;
+}
+
+.main-visual-card:hover {
+    transform: rotate(0deg) translateY(-5px);
+}
+
+.visual-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.visual-label {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #8373c8;
+}
+
+.visual-label i {
+    margin-right: 5px;
+}
+
+.visual-status {
+    font-size: 9px;
+    color: #4c9d83;
+    background: #e1f4ed;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+}
+
+.visual-status span {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #65c19e;
+    margin-right: 4px;
+}
+
+.visual-center {
+    height: 245px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.orbit {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px dashed rgba(142, 121, 216, 0.4);
+}
+
+.orbit-one {
+    width: 210px;
+    height: 210px;
+}
+
+.orbit-two {
+    width: 160px;
+    height: 160px;
+    border-style: solid;
+    border-color: rgba(185, 149, 219, 0.22);
+}
+
+.graduation-icon {
+    width: 130px;
+    height: 130px;
+    border-radius: 38px;
+    background: linear-gradient(140deg, #b7a5f4, #816bd5);
+    display: grid;
+    place-items: center;
+    color: white;
+    font-size: 65px;
+    transform: rotate(-8deg);
+    box-shadow: 0 20px 40px rgba(123, 99, 199, 0.3);
+    animation: iconFloat 4s ease-in-out infinite;
+    z-index: 2;
+}
+
+.orbit-dot {
+    position: absolute;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+}
+
+.dot-one {
+    top: 36px;
+    left: 78px;
+    background: #efb7db;
+}
+
+.dot-two {
+    bottom: 35px;
+    right: 82px;
+    background: #86d3b8;
+}
+
+.dot-three {
+    top: 65px;
+    right: 66px;
+    background: #f3c37f;
+}
+
+.visual-caption {
+    text-align: center;
+    margin-top: 0;
+}
+
+.visual-caption h3 {
+    font-size: 19px;
+    letter-spacing: -0.5px;
+}
+
+.visual-caption p {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+.visual-progress {
+    margin-top: 24px;
+    padding: 13px;
+    border-radius: 13px;
+    background: #f3effc;
+}
+
+.progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: #756c9b;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.progress-track {
+    height: 6px;
+    border-radius: 20px;
+    background: #ded7f2;
+    overflow: hidden;
+}
+
+.progress-track span {
+    display: block;
+    width: 68%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #a993ed, #e2a5d1);
+}
+
+
+/* Floating information cards */
+
+.float-card {
+    position: absolute;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255,255,255,0.96);
+    padding: 14px 16px;
+    border-radius: 17px;
+    box-shadow: 0 14px 40px rgba(76, 60, 120, 0.13);
+    border: 1px solid rgba(255,255,255,0.9);
+    animation: floating 5s ease-in-out infinite;
+}
+
+.float-card div:nth-child(2) {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.float-card strong {
+    font-size: 10px;
+    color: var(--ink);
+}
+
+.float-card span {
+    font-size: 8px;
+    color: var(--muted);
+}
+
+.mini-card-icon {
+    width: 39px;
+    height: 39px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+}
+
+.pink {
+    background: #f9e5f1;
+    color: #bd79a7;
+}
+
+.mint {
+    background: #e0f4ed;
+    color: #4b9d83;
+}
+
+.purple {
+    background: #eee9fc;
+    color: #8774d3;
+}
+
+.skill-float {
+    top: 58px;
+    left: -12px;
+    animation-delay: -1s;
+}
+
+.career-float {
+    top: 235px;
+    right: -35px;
+    animation-delay: -2s;
+}
+
+.learning-float {
+    bottom: 40px;
+    left: -28px;
+    animation-delay: -3s;
+}
+
+.float-arrow {
+    color: var(--purple);
+    font-size: 14px;
+}
+
+.sparkle {
+    position: absolute;
+    z-index: 3;
+    font-size: 27px;
+    color: #d6a2d0;
+    animation: sparkle 3s ease-in-out infinite;
+}
+
+.sparkle-one {
+    top: 30px;
+    right: 65px;
+}
+
+.sparkle-two {
+    bottom: 75px;
+    right: 70px;
+    color: #79c7ae;
+    animation-delay: -1s;
+}
+
+.sparkle-three {
+    top: 50%;
+    left: 5px;
+    color: #e6bd77;
+    animation-delay: -2s;
+}
+
+.hero-background-circle {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.circle-one {
+    width: 300px;
+    height: 300px;
+    top: -160px;
+    right: 5%;
+    background: rgba(229, 214, 248, 0.38);
+}
+
+.circle-two {
+    width: 250px;
+    height: 250px;
+    bottom: -150px;
+    left: 35%;
+    background: rgba(210, 242, 229, 0.35);
+}
+
+.hero-bottom {
+    max-width: 1350px;
+    margin: 40px auto 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    color: #a09aad;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.bottom-line {
+    width: 65px;
+    height: 1px;
+    background: #dcd4e9;
+}
+
+
+/* =========================================================
+   COMMON SECTIONS
+========================================================= */
+
+.section-padding {
+    padding: 110px 7%;
+}
+
+.section-heading {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto 60px;
+}
+
+.section-eyebrow {
+    color: #8a78d2;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.section-heading h2,
+.career-heading h2 {
+    font-size: clamp(32px, 4vw, 48px);
+    letter-spacing: -2px;
+    line-height: 1.25;
+    margin-top: 15px;
+    color: var(--ink);
+}
+
+.section-heading p {
+    max-width: 540px;
+    margin: 16px auto 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+
+/* =========================================================
+   FEATURES
+========================================================= */
+
+.features {
+    background: #ffffff;
+}
+
+.feature-grid {
+    max-width: 1350px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.feature-card {
+    min-height: 335px;
+    position: relative;
+    overflow: hidden;
+    padding: 29px 25px;
+    border-radius: 23px;
+    border: 1px solid rgba(255,255,255,0.9);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-9px);
+    box-shadow: var(--shadow-hover);
+}
+
+.feature-lavender {
+    background: #efebfc;
+}
+
+.feature-pink {
+    background: #f9e9f2;
+}
+
+.feature-blue {
+    background: #eaf0fc;
+}
+
+.feature-mint {
+    background: #e3f4ee;
+}
+
+.feature-icon {
+    width: 54px;
+    height: 54px;
+    display: grid;
+    place-items: center;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.82);
+    color: #8875d4;
+    font-size: 24px;
+    margin-bottom: 25px;
+    position: relative;
+    z-index: 2;
+}
+
+.feature-pink .feature-icon {
+    color: #c27da9;
+}
+
+.feature-blue .feature-icon {
+    color: #718bd0;
+}
+
+.feature-mint .feature-icon {
+    color: #4a9c83;
+}
+
+.feature-number {
+    display: block;
+    color: #9589bb;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    margin-bottom: 9px;
+    position: relative;
+    z-index: 2;
+}
+
+.feature-card h3 {
+    font-size: 17px;
+    line-height: 1.4;
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 2;
+}
+
+.feature-card p {
+    color: #79748b;
+    font-size: 11px;
+    line-height: 1.9;
+    position: relative;
+    z-index: 2;
+}
+
+.feature-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 22px;
+    font-size: 10px;
+    font-weight: 800;
+    color: #7868c7;
+    position: relative;
+    z-index: 2;
+}
+
+.feature-link i {
+    transition: transform 0.2s ease;
+}
+
+.feature-link:hover i {
+    transform: translate(3px, -3px);
+}
+
+.feature-decoration {
+    width: 130px;
+    height: 130px;
+    position: absolute;
+    right: -50px;
+    bottom: -50px;
+    border-radius: 50%;
+    opacity: 0.55;
+}
+
+.decoration-lavender {
+    background: #d3c7f8;
+}
+
+.decoration-pink {
+    background: #f2c8e1;
+}
+
+.decoration-blue {
+    background: #c8d7f7;
+}
+
+.decoration-mint {
+    background: #bce6d7;
+}
+
+
+/* =========================================================
+   CAREER EXPLORATION
+========================================================= */
+
+.career-section {
+    background:
+        radial-gradient(ellipse at 90% 15%,
+        rgba(230, 219, 250, 0.48), transparent 40%),
+        #faf8fd;
+}
+
+.career-heading {
+    max-width: 1350px;
+    margin: 0 auto 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 40px;
+}
+
+.career-heading h2 {
+    margin-top: 12px;
+}
+
+.career-heading p {
+    max-width: 360px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.9;
+    padding-bottom: 6px;
+}
+
+.career-grid {
+    max-width: 1350px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.career-card {
+    min-height: 250px;
+    border-radius: 22px;
+    padding: 25px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.career-card:hover {
+    transform: translateY(-7px) rotate(-1deg);
+    box-shadow: var(--shadow-hover);
+}
+
+.career-card-one {
+    background: #eee9fc;
+}
+
+.career-card-two {
+    background: #f8e6f1;
+}
+
+.career-card-three {
+    background: #e1f3ec;
+}
+
+.career-card-four {
+    background: #e6edfc;
+}
+
+.career-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.career-icon {
+    width: 50px;
+    height: 50px;
+    display: grid;
+    place-items: center;
+    background: rgba(255,255,255,0.85);
+    border-radius: 15px;
+    color: #8b78d5;
+    font-size: 23px;
+}
+
+.career-card-two .career-icon {
+    color: #bd7ba4;
+}
+
+.career-card-three .career-icon {
+    color: #47957c;
+}
+
+.career-card-four .career-icon {
+    color: #7188c8;
+}
+
+.career-tag {
+    font-size: 10px;
+    font-weight: 800;
+    color: #9288ad;
+}
+
+.career-card h3 {
+    font-size: 17px;
+    margin-top: 26px;
+    letter-spacing: -0.5px;
+}
+
+.career-card p {
+    font-size: 11px;
+    color: #79748a;
+    line-height: 1.8;
+    margin-top: 9px;
+}
+
+.career-bottom {
+    position: absolute;
+    bottom: 22px;
+    left: 25px;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: #9488b4;
+}
+
+.career-note {
+    max-width: 1350px;
+    margin: 25px auto 0;
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.career-note i {
+    margin-right: 6px;
+    color: var(--purple);
+}
+
+
+/* =========================================================
+   HOW IT WORKS
+========================================================= */
+
+.workflow-section {
+    background: #ffffff;
+}
+
+.workflow-grid {
+    max-width: 1250px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 35px;
+    position: relative;
+}
+
+.workflow-step {
+    text-align: center;
+    position: relative;
+    padding: 20px 10px;
+}
+
+.workflow-number {
+    position: absolute;
+    top: 0;
+    right: 18%;
+    font-size: 11px;
+    color: #aaa2bf;
+    font-weight: 800;
+}
+
+.workflow-icon {
+    width: 83px;
+    height: 83px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 24px;
+    border-radius: 25px;
+    font-size: 34px;
+    transition: transform 0.3s ease;
+}
+
+.workflow-step:hover .workflow-icon {
+    transform: translateY(-7px) rotate(-5deg);
+}
+
+.workflow-purple {
+    background: #eee9fc;
+    color: #8975d5;
+}
+
+.workflow-pink {
+    background: #f9e7f1;
+    color: #c17ca5;
+}
+
+.workflow-blue {
+    background: #e6edfc;
+    color: #728bca;
+}
+
+.workflow-mint {
+    background: #e1f3ec;
+    color: #4b9b81;
+}
+
+.workflow-step h3 {
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.workflow-step p {
+    font-size: 11px;
+    line-height: 1.9;
+    color: var(--muted);
+}
+
+
+/* =========================================================
+   FINAL CTA
+========================================================= */
+
+.cta-section {
+    min-height: 390px;
+    padding: 75px 7%;
+    margin: 30px 7% 90px;
+    border-radius: 35px;
+    background: linear-gradient(115deg, #9d8ae9, #8170d0 60%, #b38ad8);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.cta-content {
+    max-width: 700px;
+    position: relative;
+    z-index: 2;
+}
+
+.cta-eyebrow {
+    color: rgba(255,255,255,0.82);
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 800;
+}
+
+.cta-eyebrow i {
+    margin-right: 5px;
+}
+
+.cta-content h2 {
+    font-size: clamp(35px, 5vw, 53px);
+    line-height: 1.2;
+    letter-spacing: -2px;
+    color: white;
+    margin-top: 18px;
+}
+
+.cta-content h2 span {
+    color: #f5d5ec;
+}
+
+.cta-content p {
+    color: rgba(255,255,255,0.85);
+    font-size: 13px;
+    line-height: 1.9;
+    margin: 19px auto 27px;
+    max-width: 510px;
+}
+
+.btn-white {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: white;
+    color: #7563c3;
+    font-weight: 800;
+    border-radius: 14px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.btn-white:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 15px 30px rgba(50, 39, 100, 0.18);
+}
+
+.cta-decoration {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.18);
+}
+
+.cta-circle-one {
+    width: 350px;
+    height: 350px;
+    left: -130px;
+    top: -140px;
+    box-shadow: 0 0 0 35px rgba(255,255,255,0.035),
+                0 0 0 70px rgba(255,255,255,0.025);
+}
+
+.cta-circle-two {
+    width: 270px;
+    height: 270px;
+    right: -100px;
+    bottom: -120px;
+    box-shadow: 0 0 0 35px rgba(255,255,255,0.035);
+}
+
+.cta-decoration-icon {
+    position: absolute;
+    top: 45px;
+    right: 12%;
+    color: rgba(255,255,255,0.23);
+    font-size: 70px;
+}
+
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.footer {
+    background: #f0ecf8;
+    padding: 65px 7% 25px;
+}
+
+.footer-main {
+    max-width: 1350px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 60px;
+    padding-bottom: 45px;
+}
+
+.footer-brand p {
+    max-width: 340px;
+    margin-top: 17px;
+    font-size: 11px;
+    line-height: 1.9;
+    color: var(--muted);
+}
+
+.footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.footer-links strong {
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.footer-links a {
+    font-size: 11px;
+    color: var(--muted);
+    transition: color 0.2s ease;
+}
+
+.footer-links a:hover {
+    color: var(--purple-dark);
+}
+
+.footer-bottom {
+    max-width: 1350px;
+    margin: auto;
+    padding-top: 23px;
+    border-top: 1px solid #e0d9ed;
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    color: #938da2;
+    font-size: 9px;
+}
+
+
+/* =========================================================
+   ANIMATIONS
+========================================================= */
+
+@keyframes floating {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+
+    50% {
+        transform: translateY(-12px);
+    }
+}
+
+@keyframes iconFloat {
+    0%, 100% {
+        transform: rotate(-8deg) translateY(0);
+    }
+
+    50% {
+        transform: rotate(-3deg) translateY(-9px);
+    }
+}
+
+@keyframes sparkle {
+    0%, 100% {
+        opacity: 0.5;
+        transform: scale(0.85) rotate(0);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.2) rotate(20deg);
+    }
+}
+
+/* Scroll reveal */
+
+.reveal {
+    opacity: 0;
+    transform: translateY(25px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1100px) {
+
+    .navbar {
+        padding: 0 5%;
+    }
+
+    .hero {
+        padding-left: 5%;
+        padding-right: 5%;
+    }
+
+    .hero-content {
+        gap: 25px;
+    }
+
+    .hero h1 {
+        font-size: 51px;
+    }
+
+    .feature-grid,
+    .career-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .feature-card {
+        min-height: 300px;
+    }
+
+    .career-card {
+        min-height: 245px;
+    }
+
+    .skill-float {
+        left: -5px;
+    }
+
+    .career-float {
+        right: -5px;
+    }
+
+    .learning-float {
+        left: -5px;
+    }
+
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .navbar {
+        height: 72px;
+        padding: 0 5%;
+    }
+
+    .brand {
+        font-size: 18px;
+    }
+
+    .brand-icon {
+        width: 39px;
+        height: 39px;
+    }
+
+    .nav-actions {
+        display: none;
+    }
+
+    .mobile-toggle {
+        display: grid;
+        place-items: center;
+    }
+
+    .nav-links {
+        display: none;
+        position: absolute;
+        top: 72px;
+        left: 0;
+        right: 0;
+        padding: 25px 6%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 20px;
+        background: rgba(255,255,255,0.98);
+        box-shadow: var(--shadow);
+        border-bottom: 1px solid var(--line);
+    }
+
+    .nav-links.active {
+        display: flex;
+    }
+
+    .nav-links a {
+        padding: 8px 0;
+        font-size: 13px;
+    }
+
+    .hero {
+        padding: 65px 6% 35px;
+    }
+
+    .hero-content {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: 20px;
+    }
+
+    .hero-text {
+        margin: auto;
+    }
+
+    .eyebrow {
+        font-size: 8px;
+    }
+
+    .hero h1 {
+        font-size: clamp(39px, 9vw, 55px);
+        letter-spacing: -2px;
+    }
+
+    .hero-description {
+        font-size: 12px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .hero-buttons {
+        justify-content: center;
+    }
+
+    .btn-large {
+        padding: 14px 17px;
+        font-size: 10px;
+    }
+
+    .hero-trust {
+        justify-content: center;
+        text-align: left;
+        margin-top: 30px;
+    }
+
+    .hero-visual {
+        min-height: 470px;
+        margin-top: 20px;
+    }
+
+    .main-visual-card {
+        width: min(340px, 78%);
+        min-height: 400px;
+        padding: 19px;
+    }
+
+    .visual-center {
+        height: 220px;
+    }
+
+    .graduation-icon {
+        width: 105px;
+        height: 105px;
+        font-size: 52px;
+    }
+
+    .float-card {
+        padding: 10px;
+        gap: 8px;
+    }
+
+    .float-card strong {
+        font-size: 8px;
+    }
+
+    .float-card span {
+        font-size: 7px;
+    }
+
+    .mini-card-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 15px;
+    }
+
+    .skill-float {
+        top: 20px;
+        left: -5px;
+    }
+
+    .career-float {
+        top: 215px;
+        right: -5px;
+    }
+
+    .learning-float {
+        bottom: 15px;
+        left: -5px;
+    }
+
+    .hero-bottom {
+        font-size: 7px;
+        gap: 10px;
+        letter-spacing: 1px;
+    }
+
+    .section-padding {
+        padding: 75px 6%;
+    }
+
+    .section-heading {
+        margin-bottom: 40px;
+    }
+
+    .section-heading h2,
+    .career-heading h2 {
+        font-size: 35px;
+    }
+
+    .section-heading p {
+        font-size: 11px;
+    }
+
+    .feature-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .feature-card {
+        min-height: 330px;
+        padding: 20px 16px;
+    }
+
+    .feature-card h3 {
+        font-size: 14px;
+    }
+
+    .feature-card p {
+        font-size: 10px;
+    }
+
+    .feature-link {
+        font-size: 9px;
+    }
+
+    .career-heading {
+        display: block;
+        margin-bottom: 35px;
+    }
+
+    .career-heading p {
+        margin-top: 15px;
+        font-size: 11px;
+    }
+
+    .career-grid {
+        gap: 12px;
+    }
+
+    .career-card {
+        min-height: 240px;
+        padding: 18px;
+    }
+
+    .career-card h3 {
+        font-size: 14px;
+    }
+
+    .career-card p {
+        font-size: 10px;
+    }
+
+    .career-bottom {
+        left: 18px;
+        font-size: 7px;
+    }
+
+    .workflow-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .workflow-step {
+        padding: 15px 5px;
+    }
+
+    .workflow-number {
+        right: 12%;
+    }
+
+    .workflow-icon {
+        width: 68px;
+        height: 68px;
+        font-size: 27px;
+    }
+
+    .workflow-step h3 {
+        font-size: 13px;
+    }
+
+    .workflow-step p {
+        font-size: 10px;
+    }
+
+    .cta-section {
+        margin: 10px 5% 65px;
+        padding: 65px 7%;
+        min-height: 360px;
+        border-radius: 25px;
+    }
+
+    .cta-content h2 {
+        font-size: 38px;
+    }
+
+    .cta-content p {
+        font-size: 11px;
+    }
+
+    .cta-decoration-icon {
+        font-size: 45px;
+        right: 8%;
+        top: 20px;
+    }
+
+    .footer {
+        padding: 50px 6% 20px;
+    }
+
+    .footer-main {
+        grid-template-columns: 1fr 1fr;
+        gap: 35px 20px;
+    }
+
+    .footer-brand {
+        grid-column: 1 / -1;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+        font-size: 8px;
+        gap: 7px;
+    }
+
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 420px) {
+
+    .hero h1 {
+        font-size: 37px;
+    }
+
+    .hero-visual {
+        min-height: 420px;
+    }
+
+    .main-visual-card {
+        width: 77%;
+        min-height: 370px;
+    }
+
+    .visual-center {
+        height: 190px;
+    }
+
+    .career-float {
+        right: -8px;
+    }
+
+    .float-card {
+        max-width: 175px;
+    }
+
+    .feature-grid,
+    .career-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .feature-card {
+        min-height: 265px;
+    }
+
+    .career-card {
+        min-height: 225px;
+    }
+
+    .workflow-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .hero-buttons a {
+        width: 100%;
+    }
+
+}
+
+
+/* =========================================================
+   BRAND LOGO + CAREER-THEMED HERO MOTION
+   Additive overrides: preserves the existing hero composition.
+========================================================= */
+
+.brand-logo-wrap {
+    width: 43px;
+    height: 43px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 43px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #efc0e1;
+}
+
+.brand-logo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 4px;
+}
+
+/* Keep the existing hero card as the focal point.
+   These small career symbols move quietly around its edges. */
+.hero-visual {
+    isolation: isolate;
+}
+
+.career-floaties {
+    position: absolute;
+    inset: -12px -5px 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.career-float-icon {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 47px;
+    height: 47px;
+    border: 1px solid rgba(255,255,255,.95);
+    border-radius: 16px;
+    box-shadow: 0 12px 28px rgba(82, 65, 130, .12);
+    font-size: 21px;
+    backdrop-filter: blur(8px);
+    animation: careerDrift 6.5s ease-in-out infinite;
+}
+
+.career-float-code {
+    top: 12%;
+    right: 13%;
+    color: #b96f9f;
+    background: rgba(249, 229, 242, .94);
+    animation-delay: -1.2s;
+}
+
+.career-float-database {
+    top: 35%;
+    left: 1%;
+    color: #7c6bc8;
+    background: rgba(238, 233, 252, .96);
+    animation-delay: -3.1s;
+}
+
+.career-float-shield {
+    top: 61%;
+    right: 3%;
+    color: #4b9b83;
+    background: rgba(224, 244, 237, .96);
+    animation-delay: -2.2s;
+}
+
+.career-float-cloud {
+    bottom: 9%;
+    left: 14%;
+    color: #6f91c8;
+    background: rgba(230, 237, 252, .96);
+    animation-delay: -4.3s;
+}
+
+.career-float-chart {
+    top: 5%;
+    left: 18%;
+    width: 39px;
+    height: 39px;
+    color: #b18b51;
+    background: rgba(250, 240, 220, .96);
+    font-size: 18px;
+    animation-delay: -2.7s;
+}
+
+.career-float-laptop {
+    bottom: 17%;
+    right: 17%;
+    width: 40px;
+    height: 40px;
+    color: #9b75b9;
+    background: rgba(245, 232, 249, .96);
+    font-size: 18px;
+    animation-delay: -5s;
+}
+
+@keyframes careerDrift {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) rotate(-7deg);
+    }
+    30% {
+        transform: translate3d(8px, -13px, 0) rotate(3deg);
+    }
+    65% {
+        transform: translate3d(-5px, -21px, 0) rotate(8deg);
+    }
+}
+
+/* Ensure the existing central visual and information cards remain above the symbols. */
+.visual-glow {
+    z-index: 0;
+}
+
+.main-visual-card {
+    z-index: 2;
+}
+
+.float-card {
+    z-index: 4;
+}
+
+.sparkle {
+    z-index: 3;
+}
+
+@media (max-width: 768px) {
+    .brand-logo-wrap {
+        width: 39px;
+        height: 39px;
+        flex-basis: 39px;
+    }
+
+    .career-floaties {
+        inset: 0 -2px;
+    }
+
+    .career-float-icon {
+        width: 37px;
+        height: 37px;
+        border-radius: 13px;
+        font-size: 17px;
+    }
+
+    .career-float-chart,
+    .career-float-laptop {
+        width: 33px;
+        height: 33px;
+        font-size: 15px;
+    }
+
+    .career-float-code {
+        top: 7%;
+        right: 10%;
+    }
+
+    .career-float-database {
+        top: 31%;
+        left: 0;
+    }
+
+    .career-float-shield {
+        top: 59%;
+        right: 0;
+    }
+
+    .career-float-cloud {
+        bottom: 8%;
+        left: 10%;
+    }
+
+    .career-float-chart {
+        top: 3%;
+        left: 16%;
+    }
+
+    .career-float-laptop {
+        bottom: 17%;
+        right: 13%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .career-float-icon {
+        animation: none !important;
+    }
+}
+
+
+
+
+/* =========================================================
+   GLOBAL FLOATING CAREER DECORATIONS
+   Float across the full page, behind content/cards.
+========================================================= */
+
+body {
+    position: relative;
+}
+
+/* The ambient layer sits above section backgrounds but
+   below cards, text, buttons and navigation. */
+.career-float-layer {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* Keep navigation above everything. */
+.navbar {
+    position: sticky;
+    z-index: 1000;
+}
+
+/* Put page content above the floating decorations.
+   Section backgrounds remain behind the ambient layer. */
+section > * {
+    position: relative;
+    z-index: 3;
+}
+
+/* Existing section decorative backgrounds remain behind icons. */
+section .hero-background-circle,
+section .cta-decoration {
+    z-index: 0;
+}
+
+.hero-content,
+.cta-content {
+    position: relative;
+    z-index: 4;
+}
+
+/* Global floating career icons */
+.ambient-float {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    font-size: 22px;
+    border-radius: 16px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    opacity: .48;
+    filter: drop-shadow(0 5px 12px rgba(100, 80, 160, .10));
+    animation: ambientCareerFloat 9s ease-in-out infinite;
+}
+
+.float-1 {
+    top: 13%;
+    left: 5%;
+    animation-delay: -1s;
+}
+
+.float-2 {
+    top: 31%;
+    left: 89%;
+    animation-delay: -4s;
+}
+
+.float-3 {
+    top: 66%;
+    left: 8%;
+    animation-delay: -2s;
+}
+
+.float-4 {
+    top: 78%;
+    left: 91%;
+    animation-delay: -6s;
+}
+
+.float-5 {
+    top: 17%;
+    left: 70%;
+    animation-delay: -3s;
+}
+
+.float-6 {
+    top: 52%;
+    left: 95%;
+    animation-delay: -5s;
+}
+
+.float-7 {
+    top: 84%;
+    left: 34%;
+    animation-delay: -7s;
+}
+
+.float-8 {
+    top: 39%;
+    left: 44%;
+    animation-delay: -2.5s;
+}
+
+.float-9 {
+    top: 58%;
+    left: 61%;
+    animation-delay: -4.5s;
+    font-size: 27px;
+    opacity: .35;
+}
+
+.float-10 {
+    top: 91%;
+    left: 73%;
+    animation-delay: -6.5s;
+}
+
+@keyframes ambientCareerFloat {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) rotate(-8deg);
+    }
+    25% {
+        transform: translate3d(9px, -17px, 0) rotate(5deg);
+    }
+    50% {
+        transform: translate3d(-5px, -8px, 0) rotate(10deg);
+    }
+    75% {
+        transform: translate3d(7px, -22px, 0) rotate(-4deg);
+    }
+}
+
+/* Final call-to-action: center all content */
+.cta-section {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.cta-content {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.cta-content .cta-eyebrow,
+.cta-content h2,
+.cta-content p {
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.cta-content p {
+    max-width: 650px;
+}
+
+.cta-content .btn-white {
+    align-self: center;
+}
+
+/* Logo: remove the pink square behind the actual logo.
+   Keep the image clean and transparent. */
+.brand-logo-wrap {
+    width: 43px;
+    height: 43px;
+    flex: 0 0 43px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    border-radius: 0;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.brand-logo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 0;
+    background: transparent;
+    mix-blend-mode: multiply;
+}
+
+@media (max-width: 768px) {
+    .ambient-float {
+        width: 36px;
+        height: 36px;
+        font-size: 17px;
+        opacity: .38;
+    }
+
+    .float-2,
+    .float-6,
+    .float-8,
+    .float-10 {
+        display: none;
+    }
+
+    .cta-content {
+        padding: 0 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ambient-float {
+        animation: none !important;
+    }
+}
+
+
+/* =========================================================
+   GLOBAL FLOATING CAREER ICON TILES
+   Restore the rounded translucent boxes around each emoji.
+   Applies to the floating decorations across the landing page.
+========================================================= */
+.career-float-layer .ambient-float {
+    width: 54px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, .88);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, .58);
+    box-shadow:
+        0 9px 24px rgba(111, 91, 164, .12),
+        inset 0 1px 0 rgba(255, 255, 255, .78);
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+    filter: none;
+    opacity: .82;
+}
+
+/* Gentle pastel tint variations, keeping the Career Path palette. */
+.career-float-layer .float-1,
+.career-float-layer .float-6 {
+    background: rgba(239, 232, 252, .72);
+}
+
+.career-float-layer .float-2,
+.career-float-layer .float-7 {
+    background: rgba(250, 233, 243, .72);
+}
+
+.career-float-layer .float-3,
+.career-float-layer .float-8 {
+    background: rgba(225, 244, 237, .74);
+}
+
+.career-float-layer .float-4,
+.career-float-layer .float-9 {
+    background: rgba(231, 239, 253, .74);
+}
+
+.career-float-layer .float-5,
+.career-float-layer .float-10 {
+    background: rgba(250, 243, 225, .74);
+}
+
+@media (max-width: 768px) {
+    .career-float-layer .ambient-float {
+        width: 43px;
+        height: 43px;
+        border-radius: 15px;
+        opacity: .72;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .career-float-layer .ambient-float {
+        animation: none !important;
+    }
+}
