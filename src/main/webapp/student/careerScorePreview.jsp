@@ -301,7 +301,7 @@
                         <a class="secondary"
                            href="<%= context %>/user/detailsForm">
                             <i class="bi bi-pencil-square"></i>
-                            Career Details
+                            Portfolio
                         </a>
 
                         <a class="secondary"
@@ -388,7 +388,7 @@
                            href="<%= context %>/user/detailsForm">
 
                             <i class="bi bi-pencil-square"></i>
-                            Update Career Details
+                            Update Portfolio
 
                         </a>
 

@@ -210,3 +210,122 @@
     .admin-main > .cr-welcome h2 { font-size: 23px; }
     .admin-main > .cr-welcome p { font-size: 14px; }
 }
+
+
+/* =========================================================
+   ADMIN SIDEBAR COLLAPSED — ICON-ONLY MODE
+   Keep the sidebar visible and match the Admin Dashboard.
+   Applies to Manage/Add/Edit Assessment Questions and
+   any admin page using the shared admin layout.
+========================================================= */
+
+.student-dashboard.admin-dashboard-layout.sidebar-collapsed {
+    display: grid !important;
+    grid-template-columns: 88px minmax(0, 1fr) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+.student-dashboard.admin-dashboard-layout.sidebar-collapsed > .admin-sidebar {
+    display: flex !important;
+    flex-direction: column;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 18px 12px !important;
+    overflow: hidden;
+}
+
+.student-dashboard.admin-dashboard-layout.sidebar-collapsed > .admin-main {
+    display: block;
+    grid-column: 2 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    justify-self: stretch !important;
+    box-sizing: border-box !important;
+}
+
+.student-dashboard.admin-dashboard-layout.sidebar-collapsed .dashboard-brand {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.student-dashboard.admin-dashboard-layout.sidebar-collapsed .dashboard-brand > div:last-child,
+.student-dashboard.admin-dashboard-layout.sidebar-collapsed .sidebar-label,
+.student-dashboard.admin-dashboard-layout.sidebar-collapsed .dashboard-menu-item span {
+    display: none !important;
+}
+
+.student-dashboard.admin-dashboard-layout.sidebar-collapsed .dashboard-logo {
+    margin: 0 auto;
+}
+
+.student-dashboard.admin-dashboard-layout.sidebar-collapsed .dashboard-menu {
+    width: 100%;
+}
+
+.student-dashboard.admin-dashboard-layout.sidebar-collapsed .dashboard-menu-item {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    gap: 0;
+    padding: 13px 8px;
+    font-size: 0;
+}
+
+.student-dashboard.admin-dashboard-layout.sidebar-collapsed .dashboard-menu-item i {
+    display: inline-block;
+    width: auto;
+    margin: 0;
+    font-size: 20px;
+    text-align: center;
+}
+
+.student-dashboard.admin-dashboard-layout.sidebar-collapsed .sidebar-footer {
+    width: 100%;
+}
+
+.student-dashboard.admin-dashboard-layout.sidebar-collapsed .sidebar-footer .dashboard-menu-item {
+    justify-content: center;
+}
+
+.student-dashboard.admin-dashboard-layout.sidebar-collapsed > .admin-main > * {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* On narrow screens, use the existing mobile full-width layout. */
+@media (max-width: 800px) {
+    .student-dashboard.admin-dashboard-layout,
+    .student-dashboard.admin-dashboard-layout.sidebar-collapsed {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .student-dashboard.admin-dashboard-layout > .admin-sidebar,
+    .student-dashboard.admin-dashboard-layout.sidebar-collapsed > .admin-sidebar {
+        display: none !important;
+    }
+
+    .student-dashboard.admin-dashboard-layout > .admin-main,
+    .student-dashboard.admin-dashboard-layout.sidebar-collapsed > .admin-main {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        padding: 20px !important;
+    }
+}
+
+@media (max-width: 560px) {
+    .student-dashboard.admin-dashboard-layout > .admin-main,
+    .student-dashboard.admin-dashboard-layout.sidebar-collapsed > .admin-main {
+        padding: 16px 14px 30px !important;
+    }
+}

@@ -123,9 +123,10 @@ categoryColors.put("Other", "category-default");
 
     <link rel="stylesheet" href="<%= esc(ctx) %>/style.css">
     <link rel="stylesheet" href="<%= esc(ctx) %>/adminDashboard.css">
-    <link rel="stylesheet" href="<%= esc(ctx) %>/adminPageConsistency.css">
+    
     <link rel="stylesheet" href="<%= esc(ctx) %>/assessmentQuestions.css">
-    <link rel="stylesheet" href="<%= esc(ctx) %>/adminPageConsistency.css?v=2">
+    <link rel="stylesheet" href="<%= esc(ctx) %>/adminPageConsistency.css?v=3">
+    
 
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -175,7 +176,12 @@ const dashboardLayout = document.getElementById("adminDashboardLayout");
 
 if (menuButton && dashboardLayout) {
     menuButton.addEventListener("click", function () {
-        dashboardLayout.classList.toggle("sidebar-collapsed");
+        const isCollapsed = dashboardLayout.classList.toggle("sidebar-collapsed");
+        menuButton.setAttribute("aria-expanded", String(!isCollapsed));
+        menuButton.setAttribute(
+            "aria-label",
+            isCollapsed ? "Expand sidebar" : "Collapse sidebar"
+        );
     });
 }
 

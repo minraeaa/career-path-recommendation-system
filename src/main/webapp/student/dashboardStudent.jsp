@@ -172,7 +172,7 @@
 
                 </div>
 
-                <!-- STEP 3: FILL DETAILS FORM -->
+                <!-- STEP 3: BUILD PORTFOLIO -->
                 <div class="getting-started-card <%= ready ? "completed" : "current" %>">
 
                     <div class="getting-step-number">
@@ -188,18 +188,18 @@
                             <%= ready ? "COMPLETED" : "TO DO" %>
                         </span>
 
-                        <h3>Fill Details Form</h3>
+                        <h3>Build Your Portfolio</h3>
 
                         <p>
                             <%= ready
-                                ? "Your career details have been completed."
-                                : "Provide your technical skills and tools." %>
+                                ? "Your portfolio information has been completed."
+                                : "Add your projects, technical skills, tools, certifications and experience." %>
                         </p>
 
                         <% if (!ready) { %>
                             <a href="<%= esc(ctx) %>/user/detailsForm"
                             class="getting-started-btn dashboard-getting-a">
-                                Fill Details
+                                Build Portfolio
                                 <i class="bi bi-arrow-right"></i>
                             </a>
                         <% } %>

@@ -64,7 +64,7 @@
 
                     <p>
                         Upload your latest academic transcript
-                        and resume to update your profile.
+                        to keep your academic profile up to date.
                     </p>
                 </div>
 
@@ -185,6 +185,7 @@
 
 
                <form
+    id="transcriptForm"
     action="${pageContext.request.contextPath}/student/uploadAcademic"
     method="post"
     enctype="multipart/form-data">
@@ -245,6 +246,70 @@
 </form>
 
             </div>
+
+            <!-- SUPPORTING PANEL -->
+            <aside class="upload-guidance-card">
+
+                <div class="upload-guidance-heading">
+                    <div class="upload-guidance-icon">
+                        <i class="bi bi-magic"></i>
+                    </div>
+                    <div>
+                        <span class="upload-eyebrow">YOUR ACADEMIC PROFILE</span>
+                        <h2>Make your transcript work for you</h2>
+                    </div>
+                </div>
+
+                <p class="upload-guidance-intro">
+                    Your transcript helps Career Path understand your academic
+                    background and provide more relevant career recommendations.
+                </p>
+
+                <div class="upload-benefit-list">
+
+                    <div class="upload-benefit-item">
+                        <span class="upload-benefit-number">01</span>
+                        <div>
+                            <strong>Course records</strong>
+                            <p>Identify the courses you have completed.</p>
+                        </div>
+                    </div>
+
+                    <div class="upload-benefit-item">
+                        <span class="upload-benefit-number">02</span>
+                        <div>
+                            <strong>Academic performance</strong>
+                            <p>Read your grades and overall CGPA.</p>
+                        </div>
+                    </div>
+
+                    <div class="upload-benefit-item">
+                        <span class="upload-benefit-number">03</span>
+                        <div>
+                            <strong>Career insights</strong>
+                            <p>Use your academic profile to support career recommendations.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="upload-tip-box">
+                    <i class="bi bi-lightbulb"></i>
+                    <div>
+                        <strong>Quick tip</strong>
+                        <p>
+                            Upload a clear, complete PDF transcript.
+                            Check that your name, course details and grades are readable.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="upload-guidance-footer">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Only upload your own academic document.</span>
+                </div>
+
+            </aside>
 
         </section>
 
@@ -382,15 +447,14 @@ if (transcript && transcriptName) {
     const transcriptForm =
     document.getElementById("transcriptForm");
 
-transcriptForm.addEventListener(
-    "submit",
-    function () {
-
-        console.log(
-            "Transcript form submitted"
-        );
-    }
-);
+if (transcriptForm) {
+    transcriptForm.addEventListener(
+        "submit",
+        function () {
+            console.log("Transcript form submitted");
+        }
+    );
+}
 
 </script>
 

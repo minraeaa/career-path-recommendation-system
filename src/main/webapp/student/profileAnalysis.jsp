@@ -438,7 +438,7 @@ Long selectedCareerId = selectedCareerValue instanceof Number
                     <% } %>
                     <div class="ia-actions">
                         <a class="ia-link" href="<%= escapeHtml(ctx) %>/student/profile">My Profile</a>
-                        <a class="ia-link ia-secondary" href="<%= escapeHtml(ctx) %>/user/detailsForm">Career Details</a>
+                        <a class="ia-link ia-secondary" href="<%= escapeHtml(ctx) %>/user/detailsForm">Portfolio</a>
                         <a class="ia-link ia-secondary" href="<%= escapeHtml(ctx) %>/student/assessment">Skills Assessment</a>
                     </div>
                 </section>
@@ -462,7 +462,7 @@ Long selectedCareerId = selectedCareerValue instanceof Number
                         <% if (strengths.isEmpty()) { %>
                             <div class="ia-competency-empty">
                                 No matching technical skills or tools are currently listed in your profile.
-                                You can update your Career Details form.
+                                You can update your Portfolio.
                             </div>
                         <% } else { %>
                             <div class="ia-competency-list">
@@ -535,7 +535,7 @@ Long selectedCareerId = selectedCareerValue instanceof Number
                     <h3><i class="bi bi-signpost-split"></i> Your Next Steps</h3>
                     <p class="ia-muted">Start with the skills and technologies above, keep your details updated, and reassess your progress after learning something new.</p>
                     <div class="ia-actions">
-                        <a class="ia-link" href="<%= escapeHtml(ctx) %>/user/detailsForm"><i class="bi bi-pencil-square"></i> Update Career Details</a>
+                        <a class="ia-link" href="<%= escapeHtml(ctx) %>/user/detailsForm"><i class="bi bi-pencil-square"></i> Update Portfolio</a>
                         <a class="ia-link ia-secondary" href="<%= escapeHtml(ctx) %>/student/career-recommendations"><i class="bi bi-arrow-left"></i> Career Recommendations</a>
                     </div>
                     <p class="ia-note">This analysis assigns 25% of the score to each recommendation category. It is a learning aid, not a formal measure of employability.</p>

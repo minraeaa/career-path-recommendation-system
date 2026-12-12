@@ -6685,3 +6685,204 @@ a {
     content: none !important;
     display: none !important;
 }
+
+
+/* =========================================================
+   ACADEMIC UPLOAD - COMPANION GUIDANCE PANEL
+========================================================= */
+
+.academic-upload-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.8fr);
+    align-items: stretch;
+    gap: 22px;
+}
+
+.upload-document-card {
+    min-width: 0;
+}
+
+.upload-guidance-card {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+    padding: 30px;
+    border: 1px solid rgba(185, 166, 242, 0.35);
+    border-radius: 20px;
+    background:
+        radial-gradient(circle at 100% 0%, rgba(243, 182, 210, 0.28), transparent 34%),
+        radial-gradient(circle at 0% 100%, rgba(168, 217, 213, 0.28), transparent 36%),
+        linear-gradient(145deg, #ffffff 0%, #f8f5ff 58%, #f2f7fc 100%);
+    box-shadow: 0 12px 32px rgba(113, 88, 246, 0.09);
+    display: flex;
+    flex-direction: column;
+}
+
+.upload-guidance-card::after {
+    content: "";
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    right: -92px;
+    bottom: -105px;
+    border: 1px solid rgba(148, 138, 243, 0.18);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.upload-guidance-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.upload-guidance-icon {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    color: #796bd0;
+    background: #eee9fc;
+    font-size: 22px;
+}
+
+.upload-eyebrow {
+    display: block;
+    margin: 2px 0 6px;
+    color: #8b7bd5;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.25px;
+}
+
+.upload-guidance-heading h2 {
+    max-width: 320px;
+    color: #342d64;
+    font-size: 20px;
+    line-height: 1.35;
+}
+
+.upload-guidance-intro {
+    margin-bottom: 22px;
+    color: #817b95;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.upload-benefit-list {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+    margin-bottom: 22px;
+}
+
+.upload-benefit-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+}
+
+.upload-benefit-number {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    color: #7568c8;
+    background: #eeeafd;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.upload-benefit-item:nth-child(2) .upload-benefit-number {
+    color: #bd719b;
+    background: #fbeaf3;
+}
+
+.upload-benefit-item:nth-child(3) .upload-benefit-number {
+    color: #478f85;
+    background: #e6f5f1;
+}
+
+.upload-benefit-item strong {
+    display: block;
+    margin: 1px 0 3px;
+    color: #39345f;
+    font-size: 12px;
+}
+
+.upload-benefit-item p {
+    color: #8b859b;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.upload-tip-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin-top: auto;
+    padding: 14px;
+    border: 1px solid rgba(246, 222, 160, 0.7);
+    border-radius: 14px;
+    background: rgba(255, 247, 221, 0.78);
+}
+
+.upload-tip-box > i {
+    margin-top: 1px;
+    color: #b28b36;
+    font-size: 18px;
+}
+
+.upload-tip-box strong {
+    display: block;
+    margin-bottom: 3px;
+    color: #6e592c;
+    font-size: 11px;
+}
+
+.upload-tip-box p {
+    color: #88764f;
+    font-size: 10px;
+    line-height: 1.65;
+}
+
+.upload-guidance-footer {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 17px;
+    color: #8b859b;
+    font-size: 10px;
+}
+
+.upload-guidance-footer i {
+    color: #69a991;
+    font-size: 14px;
+}
+
+@media (max-width: 1100px) {
+    .academic-upload-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(280px, 0.85fr);
+    }
+
+    .upload-document-card,
+    .upload-guidance-card {
+        padding: 22px;
+    }
+}
+
+@media (max-width: 850px) {
+    .academic-upload-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .upload-guidance-card {
+        min-height: auto;
+    }
+}

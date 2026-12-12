@@ -1950,7 +1950,7 @@
 
                         <a class="ls-button secondary"
                            href="<%= esc(ctx) %>/user/detailsForm">
-                            Career Details
+                            Portfolio
                         </a>
 
                         <a class="ls-button secondary"
@@ -2385,7 +2385,7 @@
                            href="<%= esc(ctx) %>/user/detailsForm">
 
                             <i class="bi bi-pencil-square"></i>
-                            Update Career Details
+                            Update Portfolio
 
                         </a>
 

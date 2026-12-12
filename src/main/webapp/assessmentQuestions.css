@@ -12,6 +12,13 @@
     text-decoration: none;
 }
 
+.learning-heading-actions, .cr-heading-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
 .aq-back-link:hover {
     background: #E2DDF9;
 }
@@ -1157,16 +1164,5 @@
 .admin-main .aq-panel-heading p {
     font-size: 11px !important;
     line-height: 1.6 !important;
-}
-
-/* Skill category headings */
-.admin-main .skill-panel-heading h3 {
-    font-size: 13px !important;
-    line-height: 1.4 !important;
-}
-
-.admin-main .skill-panel-heading p {
-    font-size: 10px !important;
-    line-height: 1.5 !important;
 }
 
