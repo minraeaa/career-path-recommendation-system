@@ -13,7 +13,7 @@
 
     <meta name="description"
           content="Discover your strengths, explore IT careers and develop the competencies needed to become career-ready.">
-
+    <link rel="icon" type="image/png" href="${pageContext.request.contextPath}/image/logo.png">
     <link rel="stylesheet"
           href="<%= ctx %>/landing.css">
 
@@ -205,19 +205,6 @@
                 </div>
                 <i class="bi bi-arrow-up-right float-arrow"></i>
             </div>
-
-
-            <!-- Floating learning card -->
-            <div class="float-card learning-float">
-                <div class="mini-card-icon purple">
-                    <i class="bi bi-book-half"></i>
-                </div>
-                <div>
-                    <strong>Learning Suggestions</strong>
-                    <span>Grow your competencies</span>
-                </div>
-            </div>
-
             <div class="sparkle sparkle-one">✦</div>
             <div class="sparkle sparkle-two">✧</div>
             <div class="sparkle sparkle-three">✦</div>
@@ -300,24 +287,6 @@
                 Explore feature <i class="bi bi-arrow-up-right"></i>
             </a>
             <div class="feature-decoration decoration-blue"></div>
-        </article>
-
-
-        <article class="feature-card feature-mint reveal">
-            <div class="feature-icon">
-                <i class="bi bi-book-half"></i>
-            </div>
-            <span class="feature-number">04 / DEVELOP</span>
-            <h3>Learning Suggestions</h3>
-            <p>
-                Discover curated learning resources that
-                help you explore and develop the competencies
-                required for your desired career.
-            </p>
-            <a href="<%= ctx %>/login.jsp" class="feature-link">
-                Explore feature <i class="bi bi-arrow-up-right"></i>
-            </a>
-            <div class="feature-decoration decoration-mint"></div>
         </article>
 
     </div>
@@ -453,20 +422,6 @@
                 based on your profile.
             </p>
         </div>
-
-
-        <div class="workflow-step reveal">
-            <div class="workflow-number">04</div>
-            <div class="workflow-icon workflow-mint">
-                <i class="bi bi-mortarboard"></i>
-            </div>
-            <h3>Develop Your Skills</h3>
-            <p>
-                Explore relevant learning resources
-                to strengthen your competencies.
-            </p>
-        </div>
-
     </div>
 
 </section>

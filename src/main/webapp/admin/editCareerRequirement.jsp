@@ -97,6 +97,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" type="image/png" href="${pageContext.request.contextPath}/image/logo.png">
     <style>
       body.split-page-list #requirement-form { display:none !important; }
       body.split-page-form .cr-panel:not(#requirement-form) { display:none !important; }
@@ -193,11 +194,8 @@
                 <a href="<%= esc(ctx) %>/admin/career-requirements" class="dashboard-menu-item active" aria-current="page">
                     <i class="bi bi-briefcase"></i><span>Career Requirements</span>
                 </a>
-                <a href="<%= esc(ctx) %>/admin/learning-resources" class="dashboard-menu-item">
-                    <i class="bi bi-journal-bookmark"></i><span>Learning Resources</span>
-                </a>
-                <a href="<%= esc(ctx) %>/admin/dashboard#career-report" class="dashboard-menu-item">
-                    <i class="bi bi-file-earmark"></i><span>Career Report</span>
+                <a href="<%= esc(ctx) %>/admin/career-reports" class="dashboard-menu-item">
+                    <i class="bi bi-file-earmark-pdf"></i><span>Career Reports</span>
                 </a>
             </nav>
         </div>

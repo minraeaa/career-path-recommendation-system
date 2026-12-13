@@ -9,6 +9,7 @@ import com.careerpath.model.CareerRecommendation;
 import com.careerpath.dao.StudentDAO;
 import com.careerpath.model.Student;
 import com.careerpath.service.CareerRankingService;
+import com.careerpath.service.CareerReportService;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -22,6 +23,8 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 @WebServlet("/student/career-recommendations")
 public class CareerRecommendationController extends HttpServlet {
@@ -38,6 +41,9 @@ public class CareerRecommendationController extends HttpServlet {
 
     private final CareerRankingService rankingService =
         new CareerRankingService();
+
+    private final CareerReportService reportService =
+        new CareerReportService();
 
 
     // =====================================================
@@ -80,7 +86,7 @@ private HttpSession requireStudent(
             return;
         }
 
-        int accountId = ((Number) accountIdObject).intValue();
+        long accountId = ((Number) accountIdObject).longValue();
 
         try {
 
@@ -130,7 +136,7 @@ private HttpSession requireStudent(
             return;
         }
 
-        int accountId = ((Number) accountIdObject).intValue();
+        long accountId = ((Number) accountIdObject).longValue();
 
         StudentDAO studentDAO = new StudentDAO();
 
@@ -263,6 +269,97 @@ private HttpSession requireStudent(
                 "Unable to load or save career recommendations.",
                 e
             );
+        }
+    }
+
+
+    // =====================================================
+    // GENERATE CAREER REPORTS
+    // POST /student/career-recommendations
+    // =====================================================
+
+    @Override
+    protected void doPost(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        HttpSession session = requireStudent(request, response);
+        if (session == null) return;
+
+        Object accountIdObject = session.getAttribute("accountId");
+        if (!(accountIdObject instanceof Number)) {
+            response.sendRedirect(request.getContextPath() + "/login.jsp");
+            return;
+        }
+
+        long accountId = ((Number) accountIdObject).longValue();
+
+        try {
+            Student student = new StudentDAO().getStudentById(accountId);
+            if (student == null) {
+                response.sendError(HttpServletResponse.SC_NOT_FOUND, "Student not found.");
+                return;
+            }
+
+            List<Career> careers = careerDAO.getAllCareers();
+            CareerRankingService.RankingResult ranking = rankingService.rank(accountId, careers);
+
+            if (!ranking.isRankingReady()) {
+                response.sendError(HttpServletResponse.SC_CONFLICT,
+                    "Complete the required profile information and assessments before generating career reports.");
+                return;
+            }
+
+            List<CareerRecommendation> recommendations = new ArrayList<>();
+            Map<Long, ScoreReport> scores = ranking.getScoresByCareerId();
+            Map<Long, Integer> ranks = ranking.getRanksByCareerId();
+
+            for (Career career : ranking.getOrderedCareers()) {
+                long careerId = career.getCareerId();
+                ScoreReport score = scores.get(careerId);
+                Integer rank = ranks.get(careerId);
+                if (score == null || rank == null || score.getSuitabilityPercent() == null) continue;
+
+                CareerRecommendation item = new CareerRecommendation();
+                item.setCareerId(Math.toIntExact(careerId));
+                item.setSuitabilityScore(score.getSuitabilityPercent());
+                item.setRanking(rank);
+                recommendations.add(item);
+            }
+
+            if (recommendations.isEmpty()) {
+                response.sendError(HttpServletResponse.SC_CONFLICT,
+                    "No complete career recommendation results are available.");
+                return;
+            }
+
+            // This returns the matching existing RUN_ID when the snapshot is unchanged.
+            long runId = recommendationDAO.saveSnapshot(accountId, recommendations);
+
+            // Files are stored outside the deployed web application.
+            String configuredDirectory = System.getenv("CPRS_REPORT_DIR");
+            Path reportDirectory;
+            if (configuredDirectory != null && !configuredDirectory.isBlank()) {
+                reportDirectory = Paths.get(configuredDirectory);
+            } else {
+                String base = System.getProperty("catalina.base");
+                if (base == null || base.isBlank()) base = System.getProperty("user.home");
+                reportDirectory = Paths.get(base, "cprs-reports");
+            }
+
+            List<com.careerpath.model.CareerReport> generated =
+                reportService.generateAllReports(student, ranking, runId, reportDirectory);
+
+            response.sendRedirect(request.getContextPath()
+                + "/student/career-recommendations?reportsGenerated=" + generated.size());
+
+        } catch (SQLException ex) {
+            getServletContext().log("Unable to prepare recommendation snapshot for report generation.", ex);
+            throw new ServletException("Unable to generate career reports.", ex);
+        } catch (Exception ex) {
+            getServletContext().log("Career report generation failed.", ex);
+            throw new ServletException("Unable to generate career reports.", ex);
         }
     }
 

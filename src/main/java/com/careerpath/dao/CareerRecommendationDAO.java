@@ -20,7 +20,7 @@ import java.util.TreeMap;
 public class CareerRecommendationDAO {
 
     public long saveSnapshot(
-            int accountId,
+            long accountId,
             List<CareerRecommendation> recommendations)
             throws SQLException {
 
@@ -51,7 +51,7 @@ public class CareerRecommendationDAO {
                 try (PreparedStatement ps =
                         connection.prepareStatement(findLatestRunSql)) {
 
-                    ps.setInt(1, accountId);
+                    ps.setLong(1, accountId);
 
                     try (ResultSet rs = ps.executeQuery()) {
                         if (rs.next()) {
@@ -86,7 +86,7 @@ public class CareerRecommendationDAO {
                             Statement.RETURN_GENERATED_KEYS
                         )) {
 
-                    ps.setInt(1, accountId);
+                    ps.setLong(1, accountId);
 
                     if (ps.executeUpdate() != 1) {
                         throw new SQLException(
@@ -114,7 +114,7 @@ public class CareerRecommendationDAO {
                     for (CareerRecommendation item : recommendations) {
 
                         item.setRunId(runId);
-                        ps.setInt(1, accountId);
+                        ps.setLong(1, accountId);
                         ps.setLong(2, item.getCareerId());
 
                         ps.setBigDecimal(
@@ -150,7 +150,7 @@ public class CareerRecommendationDAO {
 
     private boolean matchesSnapshot(
         Connection connection,
-        int accountId,
+        long accountId,
         long runId,
         List<CareerRecommendation> currentRecommendations)
         throws SQLException {
@@ -166,7 +166,7 @@ public class CareerRecommendationDAO {
     try (PreparedStatement statement =
             connection.prepareStatement(sql)) {
 
-        statement.setInt(1, accountId);
+        statement.setLong(1, accountId);
         statement.setLong(2, runId);
 
         try (ResultSet rs = statement.executeQuery()) {
@@ -223,7 +223,7 @@ public class CareerRecommendationDAO {
 }
 
     private void validateRecommendations(
-            int accountId,
+            long accountId,
             List<CareerRecommendation> recommendations) {
 
         if (accountId <= 0 ||

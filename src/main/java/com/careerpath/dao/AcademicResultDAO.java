@@ -19,7 +19,7 @@ public class AcademicResultDAO {
     // =====================================================
 
     public List<AcademicResult> getResultsByAccountId(
-            int accountId) {
+            long accountId) {
 
         List<AcademicResult> results =
                 new ArrayList<>();
@@ -42,7 +42,7 @@ public class AcademicResultDAO {
                     connection.prepareStatement(sql)
         ) {
 
-            statement.setInt(
+            statement.setLong(
                     1,
                     accountId
             );
@@ -136,7 +136,7 @@ public class AcademicResultDAO {
     // =====================================================
 
     public int countCompletedCourses(
-            int accountId) {
+            long accountId) {
 
         String sql =
                 "SELECT COUNT(*) AS TOTAL " +
@@ -152,7 +152,7 @@ public class AcademicResultDAO {
                     connection.prepareStatement(sql)
         ) {
 
-            statement.setInt(
+            statement.setLong(
                     1,
                     accountId
             );
@@ -185,7 +185,7 @@ public class AcademicResultDAO {
     // =====================================================
 
     public boolean replaceAcademicResults(
-            int accountId,
+            long accountId,
             List<AcademicResult> results) {
 
         String deleteSql =
@@ -223,7 +223,7 @@ public class AcademicResultDAO {
                             deleteSql
                     )) {
 
-                deleteStatement.setInt(
+                deleteStatement.setLong(
                         1,
                         accountId
                 );
@@ -247,7 +247,7 @@ public class AcademicResultDAO {
                         : results) {
 
 
-                    insertStatement.setInt(
+                    insertStatement.setLong(
                             1,
                             accountId
                     );

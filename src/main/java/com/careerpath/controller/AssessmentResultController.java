@@ -55,7 +55,7 @@ public class AssessmentResultController extends HttpServlet {
             return;
         }
 
-        int accountId = (Integer) session.getAttribute("accountId");
+        long accountId = ((Number) session.getAttribute("accountId")).longValue();
 
         // GET ASSESSMENT ID
 

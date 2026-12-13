@@ -72,7 +72,7 @@ public class UploadAcademicController extends HttpServlet {
             return;
         }
 
-        int accountId = (Integer) session.getAttribute("accountId");
+        long accountId = ((Number) session.getAttribute("accountId")).longValue();
 
         // LOAD EXISTING DOCUMENTS
 
@@ -141,7 +141,7 @@ public class UploadAcademicController extends HttpServlet {
             return;
         }
 
-        int accountId = (Integer) session.getAttribute("accountId");
+        long accountId = ((Number) session.getAttribute("accountId")).longValue();
 
         // GET UPLOADED FILE
 

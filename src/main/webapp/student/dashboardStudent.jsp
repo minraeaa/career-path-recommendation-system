@@ -4,7 +4,6 @@
 <%@ page import="com.careerpath.controller.StudentDashboardController.CareerPreview" %>
 <%@ page import="com.careerpath.controller.StudentDashboardController.SkillPreview" %>
 <%@ page import="com.careerpath.controller.StudentDashboardController.SemesterPreview" %>
-<%@ page import="com.careerpath.controller.StudentDashboardController.LearningPreview" %>
 <%!
     private String esc(Object value) {
         if (value == null) return "";
@@ -58,6 +57,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="${pageContext.request.contextPath}/image/logo.png">
     <title>Student Dashboard | Career Path</title>
     <link rel="stylesheet" href="<%= esc(ctx) %>/style.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -76,7 +76,6 @@
       .semester-bar-item .semester-bar { min-height:5px; }
       .semester-bar-item .semester-label { white-space:nowrap; }
       .dashboard-note-top { margin-bottom:10px; }
-      .dashboard-learning-link { font-size:13px; color:#7967ca; text-decoration:none; }
       .dashboard-getting-a { display:inline-flex; margin-top:8px; }
       @media (max-width:700px) { .semester-chart { overflow-x:auto; justify-content:flex-start; gap:12px; } }
     </style>
@@ -271,18 +270,7 @@
                     <% } %>
                 </div>
             </div>
-            <div class="dashboard-stat stat-purple">
-                <div class="stat-icon"><i class="bi bi-book"></i></div>
-                <div><span>Learning Suggestions</span>
-                    <% if (d.learningDataAvailable) { %>
-                        <h2><%= d.learningCount %></h2>
-                        <p><%= d.learningCount == 0 ? "None generated yet" : "Saved suggestion items" %></p>
-                    <% } else { %>
-                        <h2 class="stat-pending">Unavailable</h2><p>Learning data could not be loaded</p>
-                    <% } %>
-                </div>
-            </div>
-            <div class="dashboard-stat stat-orange">
+<div class="dashboard-stat stat-orange">
                 <div class="stat-icon"><i class="bi bi-bullseye"></i></div>
                 <div><span><%= d.rankingReady ? "Top Career Match" : "Highest Available Match" %></span>
                     <% if (d.bestMatch != null) { %>
@@ -396,33 +384,6 @@
                     that you may want to develop for your career opportunities.
                 </p>
             </div>
-        </section>
-
-        <section class="dashboard-panel roadmap-dashboard-panel" id="learningSuggestions">
-            <div class="dashboard-panel-header">
-                <div><h2>Your Learning Suggestions</h2>
-                    <p>Saved recommendations based on your career profile.</p>
-                </div>
-                <!-- Dedicated Learning Suggestion page has not been implemented yet. -->
-            </div>
-            <% if (!d.learningDataAvailable) { %>
-                <p class="dashboard-placeholder">Learning Suggestion data is currently unavailable. Please check the server logs.</p>
-            <% } else if (d.learningItems.isEmpty()) { %>
-                <p class="dashboard-placeholder">No learning suggestions have been generated yet. Once recommendations are available, saved learning items will appear here.</p>
-            <% } else { %>
-                <div class="dashboard-roadmap">
-                    <% for (int i = 0; i < d.learningItems.size(); i++) {
-                        LearningPreview item = d.learningItems.get(i); %>
-                        <% if (i > 0) { %><div class="dashboard-roadmap-line"></div><% } %>
-                        <div class="dashboard-roadmap-step dashboard-suggest-item <%= i == 0 ? "active" : "" %>">
-                            <div class="roadmap-step-number"><%= i + 1 %></div>
-                            <h3><%= esc(item.skillName == null || item.skillName.isBlank() ? "Learning item" : item.skillName) %></h3>
-                            <% if (item.action != null && !item.action.isBlank()) { %><p><%= esc(item.action) %></p><% } %>
-                            <% if (item.title != null && !item.title.isBlank()) { %><p><%= esc(item.title) %></p><% } %>
-                        </div>
-                    <% } %>
-                </div>
-            <% } %>
         </section>
     </main>
 </div>

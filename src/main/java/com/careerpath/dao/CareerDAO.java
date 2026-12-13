@@ -14,17 +14,12 @@ public class CareerDAO {
 
     public List<Career> getAllCareers() throws SQLException {
         List<Career> careers = new ArrayList<>();
-        String sql = "SELECT c.CAREER_ID, c.CAREER_NAME, c.CAREER_DOMAIN, c.DESCRIPTION, "
-                + "COUNT(cr.REQUIREMENT_ID) AS REQUIREMENT_COUNT "
-                + "FROM CAREER c LEFT JOIN CAREER_REQUIREMENT cr "
-                + "ON c.CAREER_ID = cr.CAREER_ID AND cr.IS_ACTIVE = 1 "
-                + "WHERE c.CAREER_NAME IN ('Software Developer', 'Full Stack Developer', "
-                + "'Backend Developer', 'Frontend Developer', 'Mobile Application Developer') "
-                + "GROUP BY c.CAREER_ID, c.CAREER_NAME, c.CAREER_DOMAIN, c.DESCRIPTION "
-                + "ORDER BY CASE c.CAREER_NAME "
-                + "WHEN 'Software Developer' THEN 1 WHEN 'Full Stack Developer' THEN 2 "
-                + "WHEN 'Backend Developer' THEN 3 WHEN 'Frontend Developer' THEN 4 "
-                + "WHEN 'Mobile Application Developer' THEN 5 END";
+       String sql = "SELECT c.CAREER_ID, c.CAREER_NAME, c.CAREER_DOMAIN, c.DESCRIPTION, "
+        + "COUNT(cr.REQUIREMENT_ID) AS REQUIREMENT_COUNT "
+        + "FROM CAREER c LEFT JOIN CAREER_REQUIREMENT cr "
+        + "ON c.CAREER_ID = cr.CAREER_ID AND cr.IS_ACTIVE = 1 "
+        + "GROUP BY c.CAREER_ID, c.CAREER_NAME, c.CAREER_DOMAIN, c.DESCRIPTION "
+        + "ORDER BY c.CAREER_NAME";
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -42,13 +37,16 @@ public class CareerDAO {
     }
 
     public boolean exists(int careerId) throws SQLException {
-        String sql = "SELECT 1 FROM CAREER WHERE CAREER_ID = ? AND CAREER_NAME IN "
-                + "('Software Developer', 'Full Stack Developer', 'Backend Developer', "
-                + "'Frontend Developer', 'Mobile Application Developer')";
-        try (Connection con = DBConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, careerId);
-            try (ResultSet rs = ps.executeQuery()) { return rs.next(); }
+    String sql = "SELECT 1 FROM CAREER WHERE CAREER_ID = ?";
+
+    try (Connection con = DBConnection.getConnection();
+         PreparedStatement ps = con.prepareStatement(sql)) {
+
+        ps.setInt(1, careerId);
+
+        try (ResultSet rs = ps.executeQuery()) {
+            return rs.next();
         }
     }
+}
 }

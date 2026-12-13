@@ -9,18 +9,18 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class ActiveStudentDAO {
-    public ActiveStudent getByAccountId(int accountId) {
+    public ActiveStudent getByAccountId(long accountId) {
         String sql = "SELECT a.USER_ID, s.MATRIC_NO, a.SEMESTER\n" +
                 "FROM ACTIVE_STUDENT a\n" +
                 "JOIN STUDENT s ON s.USER_ID = a.USER_ID\n" +
                 "WHERE a.USER_ID = ?";
         try (Connection connection = DBConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setInt(1, accountId);
+            statement.setLong(1, accountId);
             try (ResultSet rs = statement.executeQuery()) {
                 if (!rs.next()) return null;
                 ActiveStudent student = new ActiveStudent();
-                student.setAccountId(rs.getInt("USER_ID"));
+                student.setAccountId(rs.getLong("USER_ID"));
                 int semester = rs.getInt("SEMESTER");
                 if (!rs.wasNull()) student.setSemester(semester);
                 return student;
@@ -31,12 +31,12 @@ public class ActiveStudentDAO {
         }
     }
 
-    public boolean updateSemester(int accountId, int semester) {
+    public boolean updateSemester(long accountId, int semester) {
         String sql = "UPDATE ACTIVE_STUDENT SET SEMESTER = ? WHERE USER_ID = ?";
         try (Connection connection = DBConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, semester);
-            statement.setInt(2, accountId);
+            statement.setLong(2, accountId);
             return statement.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
@@ -44,11 +44,11 @@ public class ActiveStudentDAO {
         }
     }
 
-    public boolean isStudent(int accountId) {
+    public boolean isStudent(long accountId) {
         String sql = "SELECT USER_ID FROM ACTIVE_STUDENT WHERE USER_ID = ?";
         try (Connection connection = DBConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setInt(1, accountId);
+            statement.setLong(1, accountId);
             try (ResultSet rs = statement.executeQuery()) {
                 return rs.next();
             }

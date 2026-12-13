@@ -58,8 +58,6 @@ public class AdminDashboardDAO {
         private int graduateCount;
         private int completedAssessmentUsers;
         private int assessmentQuestionCount;
-        private Integer activeResourceCount;
-        private String resourceNote;
 
         private final List<CareerOverview> careers = new ArrayList<>();
         private final List<RequirementOverview> selectedRequirements = new ArrayList<>();
@@ -70,12 +68,6 @@ public class AdminDashboardDAO {
         public int getGraduateCount() { return graduateCount; }
         public int getCompletedAssessmentUsers() { return completedAssessmentUsers; }
         public int getAssessmentQuestionCount() { return assessmentQuestionCount; }
-
-        public Integer getActiveResourceCount() {
-            return activeResourceCount;
-        }
-
-        public String getResourceNote() { return resourceNote; }
 
         public List<CareerOverview> getCareers() { return careers; }
 
@@ -126,26 +118,6 @@ public class AdminDashboardDAO {
             // Total assessment questions
             result.assessmentQuestionCount = count(
                     con, "SELECT COUNT(*) FROM ASSESSMENT_QUESTION");
-
-            // Active learning resources
-            try {
-                result.activeResourceCount = count(
-                        con,
-                        "SELECT COUNT(*) FROM LEARNING_RESOURCE WHERE IS_ACTIVE = 1"
-                );
-
-            } catch (SQLException ex) {
-
-                if (ex.getErrorCode() == 1146
-                        || "42S02".equals(ex.getSQLState())) {
-
-                    result.resourceNote =
-                            "LEARNING_RESOURCE table has not been created.";
-
-                } else {
-                    throw ex;
-                }
-            }
 
             // Supported IT careers and their requirements
             String careersSql =

@@ -16,7 +16,7 @@ public class AcademicDocumentDAO {
     // =====================================================
 
     public boolean addDocument(
-            int accountId,
+            long accountId,
             String documentType,
             String documentName,
             String filePath) {
@@ -36,7 +36,7 @@ public class AcademicDocumentDAO {
                     connection.prepareStatement(sql)
         ) {
 
-            statement.setInt(
+            statement.setLong(
                     1,
                     accountId
             );
@@ -74,7 +74,7 @@ public class AcademicDocumentDAO {
 
     public boolean updateDocument(
             int documentId,
-            int accountId,
+            long accountId,
             String documentName,
             String filePath) {
 
@@ -110,7 +110,7 @@ public class AcademicDocumentDAO {
                     documentId
             );
 
-            statement.setInt(
+            statement.setLong(
                     4,
                     accountId
             );
@@ -132,7 +132,7 @@ public class AcademicDocumentDAO {
     // =====================================================
 
     public AcademicDocument getLatestDocumentByType(
-            int accountId,
+            long accountId,
             String documentType) {
 
         AcademicDocument document = null;
@@ -157,7 +157,7 @@ public class AcademicDocumentDAO {
                     connection.prepareStatement(sql)
         ) {
 
-            statement.setInt(
+            statement.setLong(
                     1,
                     accountId
             );
@@ -230,7 +230,7 @@ public class AcademicDocumentDAO {
 
     public AcademicDocument getDocumentByIdAndAccountId(
             int documentId,
-            int accountId) {
+            long accountId) {
 
         AcademicDocument document = null;
 
@@ -257,7 +257,7 @@ public class AcademicDocumentDAO {
                     documentId
             );
 
-            statement.setInt(
+            statement.setLong(
                     2,
                     accountId
             );

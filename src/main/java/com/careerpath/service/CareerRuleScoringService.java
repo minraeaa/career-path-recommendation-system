@@ -24,7 +24,7 @@ public final class CareerRuleScoringService {
         "Frontend Developer", "Mobile Application Developer"
     };
 
-    public ScoreReport scoreSoftwareDeveloper(int accountId) throws SQLException {
+    public ScoreReport scoreSoftwareDeveloper(long accountId) throws SQLException {
         try (Connection connection = DBConnection.getConnection();
              PreparedStatement ps = connection.prepareStatement(
                      "SELECT CAREER_ID FROM CAREER WHERE CAREER_NAME = ? ORDER BY CAREER_ID LIMIT 1")) {
@@ -36,13 +36,13 @@ public final class CareerRuleScoringService {
         }
     }
 
-    public ScoreReport scoreCareer(int accountId, long careerId) throws SQLException {
+    public ScoreReport scoreCareer(long accountId, long careerId) throws SQLException {
         try (Connection connection = DBConnection.getConnection()) {
             return scoreWithConnection(connection, accountId, careerId);
         }
     }
 
-    private ScoreReport scoreWithConnection(Connection connection, int accountId, long careerId)
+    private ScoreReport scoreWithConnection(Connection connection, long accountId, long careerId)
             throws SQLException {
         if (accountId <= 0 || careerId <= 0) {
             throw new IllegalArgumentException("Invalid student or career ID.");
@@ -244,11 +244,11 @@ public final class CareerRuleScoringService {
         }
     }
 
-    private StudentData loadStudentData(Connection connection, int accountId) throws SQLException {
+    private StudentData loadStudentData(Connection connection, long accountId) throws SQLException {
         StudentData data = new StudentData();
         try (PreparedStatement ps = connection.prepareStatement(
                 "SELECT CGPA FROM STUDENT WHERE USER_ID = ?")) {
-            ps.setInt(1, accountId);
+            ps.setLong(1, accountId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) throw new IllegalArgumentException("Student account not found.");
                 data.cgpa = nullableDouble(rs, "CGPA");
@@ -261,7 +261,7 @@ public final class CareerRuleScoringService {
                 + "FROM SKILLS_ASSESSMENT WHERE USER_ID = ? "
                 + "AND ASSESSMENT_STATUS = 'COMPLETED' "
                 + "ORDER BY ASSESSMENT_DATE DESC, ASSESSMENT_ID DESC LIMIT 1")) {
-            ps.setInt(1, accountId);
+            ps.setLong(1, accountId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     data.teamwork = nullableDouble(rs, "TEAMWORK_SCORE");
@@ -277,7 +277,7 @@ public final class CareerRuleScoringService {
         }
         try (PreparedStatement ps = connection.prepareStatement(
                 "SELECT SKILL_NAME, SKILL_TYPE FROM USER_SKILL WHERE USER_ID = ?")) {
-            ps.setInt(1, accountId);
+            ps.setLong(1, accountId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     String name = rs.getString("SKILL_NAME");

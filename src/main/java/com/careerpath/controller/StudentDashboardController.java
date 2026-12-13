@@ -49,7 +49,7 @@ public class StudentDashboardController extends HttpServlet {
             response.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
         }
-        int accountId = ((Number) session.getAttribute("accountId")).intValue();
+        long accountId = ((Number) session.getAttribute("accountId")).longValue();
         if (accountId <= 0) {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
             return;
@@ -65,15 +65,6 @@ public class StudentDashboardController extends HttpServlet {
             loadLatestAssessment(connection, accountId, data);
             loadSkillTypes(connection, accountId, data);
             loadCourseCounts(connection, accountId, data);
-
-            // Learning Suggestion is not yet necessarily generated. Show only actual saved items.
-            try {
-                loadLearningItems(connection, accountId, data);
-                data.learningDataAvailable = true;
-            } catch (SQLException ex) {
-                // Optional unfinished feature should not prevent the rest of the dashboard loading.
-                getServletContext().log("Learning Suggestion data unavailable", ex);
-            }
         } catch (SQLException ex) {
             throw new ServletException("Unable to load dashboard profile data", ex);
         }
@@ -125,10 +116,10 @@ public class StudentDashboardController extends HttpServlet {
         request.getRequestDispatcher("/student/dashboardStudent.jsp").forward(request, response);
     }
 
-    private static boolean loadAccount(Connection con, int accountId, DashboardData d) throws SQLException {
+    private static boolean loadAccount(Connection con, long accountId, DashboardData d) throws SQLException {
         String sql = "SELECT FULL_NAME, CGPA FROM STUDENT WHERE USER_ID=?";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, accountId);
+            ps.setLong(1, accountId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) return false;
                 d.fullName = rs.getString("FULL_NAME");
@@ -142,16 +133,16 @@ public class StudentDashboardController extends HttpServlet {
         }
     }
 
-    private static boolean hasTranscript(Connection con, int accountId) throws SQLException {
+    private static boolean hasTranscript(Connection con, long accountId) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "SELECT 1 FROM ACADEMIC_DOCUMENT WHERE USER_ID=? "
                 + "AND UPPER(DOCUMENT_TYPE)='TRANSCRIPT' LIMIT 1")) {
-            ps.setInt(1, accountId);
+            ps.setLong(1, accountId);
             try (ResultSet rs = ps.executeQuery()) { return rs.next(); }
         }
     }
 
-    private static void loadLatestAssessment(Connection con, int accountId, DashboardData d)
+    private static void loadLatestAssessment(Connection con, long accountId, DashboardData d)
             throws SQLException {
         String sql = "SELECT TEAMWORK_SCORE, GOAL_SETTING_SCORE, TIME_MANAGE_SCORE, "
                 + "EMOTIONAL_SCORE, SOCIAL_SCORE, LEADERSHIP_SCORE, "
@@ -159,7 +150,7 @@ public class StudentDashboardController extends HttpServlet {
                 + "WHERE USER_ID=? AND ASSESSMENT_STATUS='COMPLETED' "
                 + "ORDER BY ASSESSMENT_DATE DESC, ASSESSMENT_ID DESC LIMIT 1";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, accountId);
+            ps.setLong(1, accountId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) return;
                 d.hasAssessment = true;
@@ -186,10 +177,10 @@ public class StudentDashboardController extends HttpServlet {
         }
     }
 
-    private static void loadSkillTypes(Connection con, int accountId, DashboardData d) throws SQLException {
+    private static void loadSkillTypes(Connection con, long accountId, DashboardData d) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "SELECT SKILL_TYPE, COUNT(*) AS N FROM USER_SKILL WHERE USER_ID=? GROUP BY SKILL_TYPE")) {
-            ps.setInt(1, accountId);
+            ps.setLong(1, accountId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     if ("TECHNICAL".equalsIgnoreCase(rs.getString("SKILL_TYPE"))) {
@@ -202,53 +193,15 @@ public class StudentDashboardController extends HttpServlet {
         }
     }
 
-    private static void loadCourseCounts(Connection con, int accountId, DashboardData d) throws SQLException {
+    private static void loadCourseCounts(Connection con, long accountId, DashboardData d) throws SQLException {
         String sql = "SELECT SEMESTER, COUNT(*) AS COURSE_COUNT FROM ACADEMIC_RESULT "
                 + "WHERE USER_ID=? AND SEMESTER IS NOT NULL AND SEMESTER>0 "
                 + "GROUP BY SEMESTER ORDER BY SEMESTER";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, accountId);
+            ps.setLong(1, accountId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     d.semesters.add(new SemesterPreview(rs.getInt("SEMESTER"), rs.getInt("COURSE_COUNT")));
-                }
-            }
-        }
-    }
-
-    private static void loadLearningItems(Connection con, int accountId, DashboardData d) throws SQLException {
-        // Display the latest saved learning suggestion for this user, regardless of career.
-        String sql = "SELECT l.ROADMAP_ID FROM LEARNING_SUGGESTION l "
-                + "JOIN PROFILE_ANALYSIS pa ON pa.ANALYSIS_ID=l.ANALYSIS_ID "
-                + "WHERE pa.USER_ID=? "
-                + "ORDER BY l.ROADMAP_DATE DESC, l.ROADMAP_ID DESC LIMIT 1";
-        Long roadmapId = null;
-        try (PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, accountId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) roadmapId = rs.getLong("ROADMAP_ID");
-            }
-        }
-        if (roadmapId == null) return;
-
-        try (PreparedStatement ps = con.prepareStatement(
-                "SELECT COUNT(*) FROM LEARNING_SUGGESTION_ITEM WHERE ROADMAP_ID=?")) {
-            ps.setLong(1, roadmapId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) d.learningCount = rs.getInt(1);
-            }
-        }
-
-        String itemsSql = "SELECT li.SKILL_NAME, li.ACTION_TEXT, lr.TITLE "
-                + "FROM LEARNING_SUGGESTION_ITEM li "
-                + "LEFT JOIN LEARNING_RESOURCE lr ON lr.RESOURCE_ID=li.RESOURCE_ID "
-                + "WHERE li.ROADMAP_ID=? ORDER BY li.SEQUENCE_NO, li.ITEM_ID LIMIT 4";
-        try (PreparedStatement ps = con.prepareStatement(itemsSql)) {
-            ps.setLong(1, roadmapId);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    d.learningItems.add(new LearningPreview(
-                            rs.getString(1), rs.getString(2), rs.getString(3)));
                 }
             }
         }
@@ -263,14 +216,11 @@ public class StudentDashboardController extends HttpServlet {
         public boolean hasTechnicalSkills;
         public boolean hasTools;
         public Double assessmentAverage;
-        public int learningCount;
-        public boolean learningDataAvailable;
         public boolean rankingReady;
         public CareerPreview bestMatch;
         public final List<CareerPreview> topCareers = new ArrayList<>();
         public final List<SkillPreview> skills = new ArrayList<>();
         public final List<SemesterPreview> semesters = new ArrayList<>();
-        public final List<LearningPreview> learningItems = new ArrayList<>();
         public boolean isProfileReadyForScoring() {
             return cgpa != null && hasAssessment && hasTechnicalSkills && hasTools;
         }
@@ -295,13 +245,5 @@ public class StudentDashboardController extends HttpServlet {
         public final int semester;
         public final int count;
         SemesterPreview(int semester, int count) { this.semester = semester; this.count = count; }
-    }
-    public static final class LearningPreview {
-        public final String skillName;
-        public final String action;
-        public final String title;
-        LearningPreview(String skillName, String action, String title) {
-            this.skillName = skillName; this.action = action; this.title = title;
-        }
     }
 }

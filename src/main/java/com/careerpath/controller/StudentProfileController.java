@@ -80,7 +80,7 @@ public class StudentProfileController extends HttpServlet {
             return;
         }
 
-        int accountId = ((Number) session.getAttribute("accountId")).intValue();
+        long accountId = ((Number) session.getAttribute("accountId")).longValue();
 
         Student student = studentDAO.getStudentById(accountId);
         if (student == null) {
@@ -271,7 +271,7 @@ request.getRequestDispatcher(profilePage)
             return;
         }
 
-        int accountId = ((Number) session.getAttribute("accountId")).intValue();
+        long accountId = ((Number) session.getAttribute("accountId")).longValue();
 
         String fullName = trimToNull(request.getParameter("fullName"));
         String email = trimToNull(request.getParameter("email"));
@@ -483,7 +483,7 @@ request.getRequestDispatcher(profilePage)
                     }
                 }
 
-                int accountId;
+                long accountId;
 
                 try (PreparedStatement ps = con.prepareStatement(
                         insertStudentAccountSql,
@@ -509,13 +509,13 @@ request.getRequestDispatcher(profilePage)
 
                 if ("student".equals(status)) {
                     try (PreparedStatement ps = con.prepareStatement(insertActiveStudentSql)) {
-                        ps.setInt(1, accountId);
+                        ps.setLong(1, accountId);
                         ps.setInt(2, semester);
                         ps.executeUpdate();
                     }
                 } else {
                     try (PreparedStatement ps = con.prepareStatement(insertGraduateSql)) {
-                        ps.setInt(1, accountId);
+                        ps.setLong(1, accountId);
                         ps.setInt(2, graduateYear);
                         ps.executeUpdate();
                     }

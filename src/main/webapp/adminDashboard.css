@@ -951,3 +951,175 @@
 .assessment-brand-image img {
     display:block; width:42px; height:42px; object-fit:contain; object-position:center;
 }
+
+
+/* =========================================================
+   ADMIN DASHBOARD REFINEMENT
+   Clearer hierarchy, quick actions and responsive overview
+========================================================= */
+.admin-main {
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 30px clamp(20px, 3vw, 46px) 48px;
+    background: #f8f7fc;
+}
+.admin-header { margin-bottom: 22px; }
+.admin-header h1 { font-size: 27px; letter-spacing: -.5px; }
+.admin-header p { font-size: 13px; line-height: 1.6; }
+.admin-welcome {
+    position: relative;
+    min-height: 156px;
+    padding: 29px 34px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    background: linear-gradient(112deg, #eeebff 0%, #f8edf6 58%, #e9f5f3 100%);
+    border: 1px solid #ece7f7;
+    box-shadow: 0 8px 24px rgba(52,45,100,.045);
+}
+.admin-welcome::after {
+    content: ""; position: absolute; width: 190px; height: 190px; right: 82px; top: -112px;
+    border: 1px solid rgba(129,124,201,.13); border-radius: 50%; pointer-events: none;
+}
+.admin-welcome h2 { font-size: 27px; letter-spacing: -.55px; }
+.admin-welcome p { max-width: 660px; font-size: 13px; }
+.admin-welcome-art { width: 76px; height: 76px; flex-basis: 76px; font-size: 34px; border-radius: 22px; }
+.admin-quick-actions {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+    margin: 0 0 28px; padding: 13px 15px;
+    background: #fff; border: 1px solid #efecf5; border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(52,45,100,.035);
+}
+.admin-quick-label { margin: 0 7px 0 2px; color: #9891a8; font-size: 9px; font-weight: 800; letter-spacing: 1px; }
+.admin-quick-action {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 38px;
+    padding: 8px 12px; color: #5f568e; background: #f8f6fd;
+    border: 1px solid #efebf8; border-radius: 10px; text-decoration: none;
+    font-size: 11px; font-weight: 700; transition: .18s ease;
+}
+.admin-quick-action > i:first-child { color: #897bd1; font-size: 15px; }
+.admin-quick-action > i:last-child { color: #aaa3bb; font-size: 11px; }
+.admin-quick-action:hover { transform: translateY(-2px); color: #4b417d; background: #f0edfb; border-color: #ded7f3; }
+.admin-dashboard-section { margin-bottom: 28px; }
+.admin-section-intro { display:flex; align-items:flex-end; justify-content:space-between; gap:15px; margin:0 2px 14px; }
+.admin-section-intro h2 { margin:0 0 4px; color:#342d64; font-size:17px; font-weight:800; }
+.admin-section-intro p { margin:0; color:#8b859c; font-size:11px; line-height:1.6; }
+.admin-section-intro > span { color:#8d86a2; font-size:10px; white-space:nowrap; }
+.admin-section-intro > span i { margin-right:5px; color:#8b7bd2; }
+.admin-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap:16px; margin:0; }
+.admin-stat { position:relative; min-height:154px; padding:20px 22px; border:1px solid rgba(255,255,255,.95); box-shadow:0 6px 20px rgba(52,45,100,.045); }
+.admin-stat-icon { width:42px; height:42px; margin-bottom:13px; border-radius:13px; font-size:20px; }
+.admin-stat > span { font-size:12px; }
+.admin-stat > strong { font-size:31px; }
+.admin-stat > small { font-size:11px; }
+.admin-overview-grid { grid-template-columns:minmax(0,1.65fr) minmax(290px,.85fr); gap:18px; }
+.admin-side-column { gap:18px; }
+.admin-panel { padding:23px 24px; border-radius:18px; box-shadow:0 6px 22px rgba(52,45,100,.04); }
+.admin-panel h2 { font-size:16px; }
+.admin-panel-heading p, .admin-muted { font-size:11px; }
+.admin-career-table th { padding:13px 12px; font-size:10px; letter-spacing:.25px; }
+.admin-career-table td { padding:14px 12px; font-size:11px; }
+.admin-career-table td strong { font-size:11px; }
+.admin-detail-link { display:inline-flex; align-items:center; gap:4px; margin-right:9px; font-size:10px; }
+.admin-activity-row { padding:14px 0; }
+.admin-activity-row span { font-size:11px; }
+.admin-footer-note { padding-top:8px; border-top:1px solid #eeebf4; font-size:10px; }
+
+@media (max-width: 1100px) {
+    .admin-stat-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .admin-overview-grid { grid-template-columns:minmax(0,1fr); }
+    .admin-side-column { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 760px) {
+    .admin-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .admin-quick-actions { align-items:stretch; }
+    .admin-quick-label { width:100%; }
+    .admin-quick-action { flex:1 1 220px; justify-content:space-between; }
+    .admin-side-column { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width: 560px) {
+    .admin-main { padding:16px 14px 30px; }
+    .admin-header h1 { font-size:21px; }
+    .admin-welcome { min-height:0; padding:22px 20px; }
+    .admin-welcome h2 { font-size:22px; }
+    .admin-welcome p { font-size:11px; }
+    .admin-welcome-art { width:50px; height:50px; flex-basis:50px; font-size:23px; }
+    .admin-section-intro { align-items:flex-start; flex-direction:column; }
+    .admin-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
+    .admin-stat { min-height:142px; padding:15px; }
+    .admin-stat > strong { font-size:26px; }
+    .admin-stat > span { font-size:10px; }
+    .admin-stat > small { font-size:9px; }
+    .admin-panel { padding:17px 15px; }
+}
+@media (max-width: 360px) { .admin-stat-grid { grid-template-columns:1fr; } }
+
+
+/* PASTEL ORGANIC BACKGROUND — ADMIN DASHBOARD */
+body.admin-body {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(135deg, #F8F5FF 0%, #FFF5FA 52%, #F0FAF8 100%);
+    background-attachment: fixed;
+}
+body.admin-body::before {
+    content: "";
+    position: fixed;
+    inset: -8%;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 34rem 27rem at 8% 12%, rgba(177,157,245,.34) 0%, transparent 72%),
+        radial-gradient(ellipse 30rem 24rem at 88% 18%, rgba(244,190,220,.34) 0%, transparent 72%),
+        radial-gradient(ellipse 35rem 28rem at 78% 88%, rgba(164,220,213,.34) 0%, transparent 72%),
+        radial-gradient(ellipse 22rem 18rem at 18% 82%, rgba(250,226,164,.20) 0%, transparent 72%);
+    filter: blur(2px);
+}
+body.admin-body .admin-sidebar {
+    position: relative;
+    background: rgba(255,255,255,.48);
+    border: 1px solid rgba(255,255,255,.72);
+    box-shadow: 0 10px 36px rgba(94,76,145,.13), inset 0 1px 0 rgba(255,255,255,.65);
+    backdrop-filter: blur(22px) saturate(145%);
+    -webkit-backdrop-filter: blur(22px) saturate(145%);
+}
+
+
+/* =========================================================
+   SEAMLESS PASTEL BACKDROP — ALL ADMIN PAGES
+   Shared by Dashboard, Questions, Career Requirements,
+   Add/Edit forms and Admin Profile.
+========================================================= */
+html:has(body.admin-body) {
+    min-height: 100%;
+    background: #F8F5FF;
+}
+
+body.admin-body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #F8F5FF 0%, #FFF5FA 52%, #F0FAF8 100%);
+    background-attachment: fixed;
+}
+
+/* Keep the organic background visible through the full content area. */
+body.admin-body .student-dashboard.admin-dashboard-layout,
+body.admin-body .admin-main {
+    background: transparent !important;
+}
+
+/* Keep the same glass sidebar appearance on every admin page. */
+body.admin-body .admin-sidebar {
+    background: rgba(255, 255, 255, 0.48) !important;
+    border: 1px solid rgba(255, 255, 255, 0.76);
+    box-shadow:
+        0 10px 36px rgba(94, 76, 145, 0.13),
+        inset 0 1px 0 rgba(255, 255, 255, 0.68);
+    -webkit-backdrop-filter: blur(22px) saturate(145%);
+    backdrop-filter: blur(22px) saturate(145%);
+}
+
+/* Avoid opaque wrappers masking the pastel background on inner pages. */
+body.admin-body .admin-main > .admin-page,
+body.admin-body .admin-main > .admin-content,
+body.admin-body .admin-main > .page-content {
+    background: transparent;
+}

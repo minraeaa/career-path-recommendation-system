@@ -122,7 +122,7 @@ public class LoginController extends HttpServlet {
                     return;
                 }
 
-                int accountId = rs.getInt("ACCOUNT_ID");
+                long accountId = rs.getLong("ACCOUNT_ID");
                 String fullName = rs.getString("FULL_NAME");
                 String userEmail = rs.getString("EMAIL");
 

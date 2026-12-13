@@ -14,7 +14,7 @@ import java.util.List;
 public class SkillResultDAO {
 
     public List<SkillResult> getResultsByAssessmentId(
-            int assessmentId, int accountId) {
+            int assessmentId, long accountId) {
 
         List<SkillResult> results = new ArrayList<>();
 
@@ -36,7 +36,7 @@ public class SkillResultDAO {
                 connection.prepareStatement(sql)
         ) {
             statement.setInt(1, assessmentId);
-            statement.setInt(2, accountId);
+            statement.setLong(2, accountId);
 
             try (ResultSet rs = statement.executeQuery()) {
 

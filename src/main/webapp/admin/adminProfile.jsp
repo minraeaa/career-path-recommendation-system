@@ -32,6 +32,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Profile | Career Path</title>
+    <link rel="icon" type="image/png" href="${pageContext.request.contextPath}/image/logo.png">
     <link rel="stylesheet" href="<%= esc(ctx) %>/style.css">
     <link rel="stylesheet" href="<%= esc(ctx) %>/adminDashboard.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -131,11 +132,8 @@
                 <a href="<%= esc(ctx) %>/admin/career-requirements" class="dashboard-menu-item">
                     <i class="bi bi-briefcase"></i><span>Career Requirements</span>
                 </a>
-                <a href="<%= esc(ctx) %>/admin/learning-resources" class="dashboard-menu-item">
-                    <i class="bi bi-journal-bookmark"></i><span>Learning Resources</span>
-                </a>
-                <a href="<%= esc(ctx) %>/admin/dashboard#career-report" class="dashboard-menu-item">
-                    <i class="bi bi-file-earmark"></i><span>Career Report</span>
+                <a href="<%= esc(ctx) %>/admin/career-reports" class="dashboard-menu-item" aria-current="page">
+                    <i class="bi bi-file-earmark-pdf"></i><span>Career Reports</span>
                 </a>
             </nav>
         </div>

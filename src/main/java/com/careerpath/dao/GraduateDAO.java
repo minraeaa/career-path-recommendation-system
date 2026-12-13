@@ -14,7 +14,7 @@ public class GraduateDAO {
     // =====================================================
     // GET GRADUATE BY USER ID
     // =====================================================
-    public Graduate getGraduateById(int accountId) {
+    public Graduate getGraduateById(long accountId) {
 
         StudentDAO studentDAO =
                 new StudentDAO();
@@ -39,7 +39,7 @@ public class GraduateDAO {
                     connection.prepareStatement(sql)
         ) {
 
-            statement.setInt(
+            statement.setLong(
                     1,
                     accountId
             );
@@ -117,7 +117,7 @@ public class GraduateDAO {
     // UPDATE GRADUATE YEAR
     // =====================================================
     public boolean updateGraduateYear(
-            int accountId,
+            long accountId,
             int graduateYear) {
 
         String sql =
@@ -138,7 +138,7 @@ public class GraduateDAO {
                     graduateYear
             );
 
-            statement.setInt(
+            statement.setLong(
                     2,
                     accountId
             );
@@ -156,7 +156,7 @@ public class GraduateDAO {
     // =====================================================
     // CHECK IF USER IS GRADUATE
     // =====================================================
-    public boolean isGraduate(int accountId) {
+    public boolean isGraduate(long accountId) {
 
         String sql =
                 "SELECT USER_ID " +
@@ -171,7 +171,7 @@ public class GraduateDAO {
                     connection.prepareStatement(sql)
         ) {
 
-            statement.setInt(
+            statement.setLong(
                     1,
                     accountId
             );

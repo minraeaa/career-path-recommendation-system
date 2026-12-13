@@ -26,7 +26,7 @@ public final class CareerRankingService {
             "Frontend Developer", "Mobile Application Developer");
     private final CareerRuleScoringService scoringService = new CareerRuleScoringService();
 
-    public RankingResult rank(int accountId, List<Career> sourceCareers) {
+    public RankingResult rank(long accountId, List<Career> sourceCareers) {
         List<Career> allCareers = new ArrayList<>();
         Map<Long, ScoreReport> reports = new LinkedHashMap<>();
         List<String> diagnostics = new ArrayList<>();

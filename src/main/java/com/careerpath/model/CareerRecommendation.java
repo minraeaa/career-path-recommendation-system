@@ -6,7 +6,7 @@ public class CareerRecommendation {
 
     private long recommendationId;
     private long runId;
-    private int accountId;
+    private long accountId;
     private int careerId;
     private double suitabilityScore;
     private int ranking;
@@ -28,11 +28,11 @@ public class CareerRecommendation {
         this.runId = runId;
     }
 
-    public int getAccountId() {
+    public long getAccountId() {
         return accountId;
     }
 
-    public void setAccountId(int accountId) {
+    public void setAccountId(long accountId) {
         this.accountId = accountId;
     }
 

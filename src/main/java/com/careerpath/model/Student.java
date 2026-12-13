@@ -4,7 +4,7 @@ package com.careerpath.model;
 import java.sql.Date;
 
 public class Student {
-    private int accountId;
+    private long accountId;
     private String fullName;
     private String email;
     private String password;
@@ -13,11 +13,11 @@ public class Student {
     private Date createdAt;
     private String matricNo;
 
-    public int getAccountId() {
+    public long getAccountId() {
         return accountId;
     }
 
-    public void setAccountId(int accountId) {
+    public void setAccountId(long accountId) {
         this.accountId = accountId;
     }
 

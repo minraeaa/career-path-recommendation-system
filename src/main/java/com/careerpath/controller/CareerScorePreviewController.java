@@ -29,7 +29,7 @@ if (!"student".equalsIgnoreCase(userRole)
     response.sendError(HttpServletResponse.SC_FORBIDDEN);
     return;
 }
-        int accountId = ((Number) session.getAttribute("accountId")).intValue();
+        long accountId = ((Number) session.getAttribute("accountId")).longValue();
         try {
             request.setAttribute("scoreReport", scorer.scoreSoftwareDeveloper(accountId));
         } catch (SQLException ex) {

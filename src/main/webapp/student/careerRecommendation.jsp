@@ -87,7 +87,7 @@ boolean rankingReady = Boolean.TRUE.equals(
 
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
-
+    <link rel="icon" type="image/png" href="${pageContext.request.contextPath}/image/logo.png">
     <title>Career Recommendations</title>
 
     <link rel="stylesheet"
@@ -448,6 +448,36 @@ boolean rankingReady = Boolean.TRUE.equals(
 
         </section>
 
+
+        <!-- CAREER REPORT GENERATION -->
+        <% String generatedCount = request.getParameter("reportsGenerated"); %>
+        <section class="rec-section" aria-labelledby="careerReportTitle">
+            <div class="rec-section-header">
+                <div>
+                    <span class="rec-eyebrow">CAREER REPORTS</span>
+                    <h2 id="careerReportTitle">Generate Your Career Reports</h2>
+                    <p>Generate individual PDF reports for each evaluated career and one combined report.</p>
+                </div>
+            </div>
+            <% if (generatedCount != null) { %>
+                <p role="status" class="rec-info-note">
+                    <i class="bi bi-check-circle"></i>
+                    Report generation completed. <%= esc(generatedCount) %> PDF report files were created.
+                </p>
+            <% } %>
+            <% if (rankingReady) { %>
+                <form method="post" action="<%= esc(ctx) %>/student/career-recommendations">
+                    <button type="submit" class="rec-primary-button">
+                        <i class="bi bi-file-earmark-pdf"></i> Generate PDF Reports
+                    </button>
+                </form>
+            <% } else { %>
+                <p class="rec-info-note">
+                    <i class="bi bi-info-circle"></i>
+                    Complete the required profile information and assessments to enable report generation.
+                </p>
+            <% } %>
+        </section>
 
         <!-- FOOTER NOTE -->
 

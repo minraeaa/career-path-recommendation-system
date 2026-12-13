@@ -62,8 +62,8 @@ public class ProfileAnalysisController extends HttpServlet {
             return;
         }
 
-        int accountId =
-                ((Number) session.getAttribute("accountId")).intValue();
+        long accountId =
+                ((Number) session.getAttribute("accountId")).longValue();
 
         if (accountId <= 0) {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
@@ -150,7 +150,7 @@ public class ProfileAnalysisController extends HttpServlet {
                 return;
             }
 
-            // Persist the completed analysis so Learning Suggestion can reference its ANALYSIS_ID.
+            // Persist the completed analysis for the profile analysis report.
             long analysisId = profileAnalysisDAO.saveOrUpdate(accountId, report);
             request.setAttribute("profileAnalysisId", analysisId);
 

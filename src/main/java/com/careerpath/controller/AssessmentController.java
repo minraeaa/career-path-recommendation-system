@@ -60,7 +60,7 @@ public class AssessmentController extends HttpServlet {
             return;
         }
 
-        int accountId = (Integer) session.getAttribute("accountId");
+        long accountId = ((Number) session.getAttribute("accountId")).longValue();
 
         // LOAD SHARED STUDENT PROFILE
         // Both Active Students and Graduates exist in STUDENT.
@@ -203,7 +203,7 @@ public class AssessmentController extends HttpServlet {
             return;
         }
 
-        int accountId = (Integer) session.getAttribute("accountId");
+        long accountId = ((Number) session.getAttribute("accountId")).longValue();
 
         // GET ASSESSMENT ID
 

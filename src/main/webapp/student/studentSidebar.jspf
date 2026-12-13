@@ -28,15 +28,16 @@
                <%= "careers".equals(request.getAttribute("activeStudentNav")) ? "aria-current=\"page\"" : "" %>>
                 <i class="bi bi-bullseye"></i> Career Recommendations
             </a>
+        
             <a href="${pageContext.request.contextPath}/student/profile-analysis"
                class="dashboard-menu-item${requestScope.activeStudentNav eq 'analysis' ? ' active' : ''}"
                <%= "analysis".equals(request.getAttribute("activeStudentNav")) ? "aria-current=\"page\"" : "" %>>
                 <i class="bi bi-bar-chart"></i> Profile Analysis
             </a>
-            <a href="${pageContext.request.contextPath}/student/learning-suggestion"
-               class="dashboard-menu-item${requestScope.activeStudentNav eq 'learning' ? ' active' : ''}"
-               <%= "learning".equals(request.getAttribute("activeStudentNav")) ? "aria-current=\"page\"" : "" %>>
-                <i class="bi bi-map"></i> Learning Suggestion
+            <a href="${pageContext.request.contextPath}/student/career-reports"
+               class="dashboard-menu-item${requestScope.activeStudentNav eq 'reports' ? ' active' : ''}"
+               <%= "reports".equals(request.getAttribute("activeStudentNav")) ? "aria-current=\"page\"" : "" %>>
+                <i class="bi bi-file-earmark-pdf"></i> Career Reports
             </a>
         </nav>
     </div>

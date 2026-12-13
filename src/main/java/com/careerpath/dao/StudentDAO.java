@@ -10,20 +10,20 @@ import java.sql.SQLException;
 
 public class StudentDAO {
 
-    public Student getStudentById(int accountId) {
+    public Student getStudentById(long accountId) {
         String sql = "SELECT USER_ID, FULL_NAME, EMAIL, PASSWORD, PROGRAMME, "
                 + "CGPA, CREATED_AT, MATRIC_NO "
                 + "FROM STUDENT WHERE USER_ID = ?";
 
         try (Connection connection = DBConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setInt(1, accountId);
+            statement.setLong(1, accountId);
 
             try (ResultSet rs = statement.executeQuery()) {
                 if (!rs.next()) return null;
 
                 Student student = new Student();
-                student.setAccountId(rs.getInt("USER_ID"));
+                student.setAccountId(rs.getLong("USER_ID"));
                 student.setFullName(rs.getString("FULL_NAME"));
                 student.setEmail(rs.getString("EMAIL"));
                 student.setPassword(rs.getString("PASSWORD"));
@@ -63,14 +63,14 @@ public class StudentDAO {
         }
     }
 
-    public boolean updateUserProfile(int accountId, String fullName, String email) {
+    public boolean updateUserProfile(long accountId, String fullName, String email) {
         String sql = "UPDATE STUDENT SET FULL_NAME = ?, EMAIL = ? WHERE USER_ID = ?";
 
         try (Connection connection = DBConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, fullName);
             statement.setString(2, email);
-            statement.setInt(3, accountId);
+            statement.setLong(3, accountId);
             return statement.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
@@ -84,7 +84,7 @@ public class StudentDAO {
      * students, semester is used.
      */
     public boolean updateProfile(
-            int accountId,
+            long accountId,
             String fullName,
             String email,
             Integer semester,
@@ -114,7 +114,7 @@ public class StudentDAO {
                 // Prevent changing the email to one already used by another account.
                 try (PreparedStatement ps = connection.prepareStatement(duplicateEmailSql)) {
                     ps.setString(1, email);
-                    ps.setInt(2, accountId);
+                    ps.setLong(2, accountId);
 
                     try (ResultSet rs = ps.executeQuery()) {
                         if (rs.next()) {
@@ -128,7 +128,7 @@ public class StudentDAO {
                 try (PreparedStatement ps = connection.prepareStatement(updateStudentSql)) {
                     ps.setString(1, fullName);
                     ps.setString(2, email);
-                    ps.setInt(3, accountId);
+                    ps.setLong(3, accountId);
 
                     if (ps.executeUpdate() != 1) {
                         connection.rollback();
@@ -145,7 +145,7 @@ public class StudentDAO {
                     } else {
                         ps.setInt(1, semester);
                     }
-                    ps.setInt(2, accountId);
+                    ps.setLong(2, accountId);
 
                     if (ps.executeUpdate() != 1) {
                         connection.rollback();
@@ -171,13 +171,13 @@ public class StudentDAO {
         }
     }
 
-    public boolean updateCgpa(int accountId, double cgpa) {
+    public boolean updateCgpa(long accountId, double cgpa) {
         String sql = "UPDATE STUDENT SET CGPA = ? WHERE USER_ID = ?";
 
         try (Connection connection = DBConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setDouble(1, cgpa);
-            statement.setInt(2, accountId);
+            statement.setLong(2, accountId);
             return statement.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
@@ -190,7 +190,7 @@ public class StudentDAO {
      * New profile code should use updateProfile(...) above.
      */
     public boolean updateStudentProfile(
-            int accountId,
+            long accountId,
             String fullName,
             String email,
             int semester) {

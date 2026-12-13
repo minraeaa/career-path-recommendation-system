@@ -6886,3 +6886,33 @@ a {
         min-height: auto;
     }
 }
+
+
+/* PASTEL ORGANIC BACKGROUND — STUDENT DASHBOARD */
+body.dashboard-body {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(135deg, #F8F5FF 0%, #FFF5FA 52%, #F0FAF8 100%);
+    background-attachment: fixed;
+}
+body.dashboard-body::before {
+    content: "";
+    position: fixed;
+    inset: -8%;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 34rem 27rem at 8% 12%, rgba(177,157,245,.34) 0%, transparent 72%),
+        radial-gradient(ellipse 30rem 24rem at 88% 18%, rgba(244,190,220,.34) 0%, transparent 72%),
+        radial-gradient(ellipse 35rem 28rem at 78% 88%, rgba(164,220,213,.34) 0%, transparent 72%),
+        radial-gradient(ellipse 22rem 18rem at 18% 82%, rgba(250,226,164,.20) 0%, transparent 72%);
+    filter: blur(2px);
+}
+body.dashboard-body .student-sidebar {
+    position: relative;
+    background: rgba(255,255,255,.48);
+    border: 1px solid rgba(255,255,255,.72);
+    box-shadow: 0 10px 36px rgba(94,76,145,.13), inset 0 1px 0 rgba(255,255,255,.65);
+    backdrop-filter: blur(22px) saturate(145%);
+    -webkit-backdrop-filter: blur(22px) saturate(145%);
+}

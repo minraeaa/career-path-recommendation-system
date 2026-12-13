@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" href="${pageContext.request.contextPath}/image/logo.png">
     <title>Reset Password | CPRS</title>
 
     <link rel="stylesheet" href="${pageContext.request.contextPath}/style.css">

@@ -1,5 +1,4 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="java.util.Locale" %>
 <%@ page import="com.careerpath.dao.AdminDashboardDAO" %>
 
 <%!
@@ -32,6 +31,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="${pageContext.request.contextPath}/image/logo.png">
     <title>Admin Dashboard | Career Path</title>
     <link rel="stylesheet" href="<%= esc(ctx) %>/style.css">
     <link rel="stylesheet" href="<%= esc(ctx) %>/adminDashboard.css">
@@ -80,11 +80,8 @@
                 <a href="<%= esc(ctx) %>/admin/career-requirements" class="dashboard-menu-item">
                     <i class="bi bi-briefcase"></i><span>Career Requirements</span>
                 </a>
-                <a href="<%= esc(ctx) %>/admin/learning-resources" class="dashboard-menu-item">
-                    <i class="bi bi-journal-bookmark"></i><span>Learning Resources</span>
-                </a>
-                <a href="<%= esc(ctx) %>/admin/dashboard#career-report" class="dashboard-menu-item">
-                    <i class="bi bi-file-earmark"></i><span>Career Report</span>
+                <a href="<%= esc(ctx) %>/admin/career-reports" class="dashboard-menu-item" aria-current="page">
+                    <i class="bi bi-file-earmark-pdf"></i><span>Career Reports</span>
                 </a>
             </nav>
         </div>
@@ -103,7 +100,7 @@
                 </button>
                 <div>
                     <h1>Admin Dashboard</h1>
-                    <p>Manage the data for the career recommendation system.</p>
+                    <p>Manage system settings, assessment content and career requirement data.</p>
                 </div>
             </div>
             <a href="<%= esc(ctx) %>/admin/profile"
@@ -122,7 +119,7 @@
             <div>
                 <span class="admin-eyebrow">ADMIN WORKSPACE</span>
                 <h2>Welcome back, <%= esc(displayName) %>!</h2>
-                <p>Monitor your career data and review the IT requirements used in recommendations.</p>
+                <p>Keep track of your system data, maintain assessment questions and ensure career requirements are ready for recommendation scoring.</p>
             </div>
             <div class="admin-welcome-art" aria-hidden="true"><i class="bi bi-kanban"></i></div>
         </section>
@@ -166,24 +163,6 @@
         </div>
     </div>
 
-    <!-- Learning Resources -->
-    <div class="admin-stat admin-stat-pink">
-        <div class="admin-stat-icon">
-            <i class="bi bi-book"></i>
-        </div>
-        <span>Learning Resources</span>
-
-        <strong>
-            <%= d.getActiveResourceCount() == null
-                ? "—" : d.getActiveResourceCount() %>
-        </strong>
-
-        <small>
-            <%= d.getActiveResourceCount() == null
-                ? "Table unavailable" : "Active resources" %>
-        </small>
-    </div>
-
     <!-- Assessment Questions -->
     <div class="admin-stat admin-stat-mint">
         <div class="admin-stat-icon">
@@ -196,15 +175,16 @@
     </div>
 
 </section>
+</section>
 
         <section class="admin-overview-grid">
             <article class="admin-panel" id="career-overview">
                 <div class="admin-panel-heading">
                     <div>
-                        <h2>Career Requirements Overview</h2>
-                        <p>Review the recorded requirements for each supported IT career.</p>
+                        <h2>Career requirements</h2>
+                        <p>Check which IT careers have complete requirement data for recommendation scoring.</p>
                     </div>
-                    <span class="admin-panel-counter"><%= d.getRequirementCount() %> requirements</span>
+                    <span class="admin-panel-counter"><%= d.getCareerCount() %> careers · <%= d.getRequirementCount() %> requirements</span>
                 </div>
                 <div class="admin-table-scroll">
                     <table class="admin-career-table">
@@ -244,46 +224,21 @@
 
             <div class="admin-side-column">
                 <article class="admin-panel admin-work-panel">
-                    <div class="admin-panel-heading"><div><h2>System Activity</h2><p>Current registered usage</p></div></div>
+                    <div class="admin-panel-heading"><div><h2>System activity</h2><p>Current user and assessment overview</p></div></div>
                     <div class="admin-activity-row"><span><i class="bi bi-clipboard2-check"></i> Students with completed LSAS</span><strong><%= d.getCompletedAssessmentUsers() %></strong></div>
                     <div class="admin-activity-row"><span><i class="bi bi-mortarboard"></i> Graduate profiles</span><strong><%= d.getGraduateCount() %></strong></div>
                     <div class="admin-activity-row"><span><i class="bi bi-list-check"></i> Requirement records</span><strong><%= d.getRequirementCount() %></strong></div>
-                </article>
-                <article class="admin-panel admin-work-panel" id="learning-resources">
-                    <div class="admin-panel-heading"><div><h2>Learning Resources</h2><p>Curated material for skill-based suggestions</p></div></div>
-                    <% if (d.getActiveResourceCount() == null) { %>
-                        <p class="admin-muted"><%= esc(d.getResourceNote()) %></p>
-                    <% } else if (d.getActiveResourceCount() == 0) { %>
-                        <p class="admin-muted">No active learning resources yet. Add verified materials to LEARNING_RESOURCE when the management screen is developed.</p>
-                    <% } else { %>
-                        <p class="admin-muted"><strong><%= d.getActiveResourceCount() %></strong> active resource(s) are available to the Learning Suggestion feature.</p>
-                    <% } %>
-                    
-<div class="admin-note">
-    <i class="bi bi-info-circle"></i>
-    Manage your learning materials and skill-based resources.
-</div>
-
-<a href="<%= esc(ctx) %>/admin/learning-resources"
-   class="admin-detail-link">
-    Manage Learning Resources
-    <i class="bi bi-arrow-up-right"></i>
-</a>
-
                 </article>
 
 <article class="admin-panel admin-work-panel">
     <div class="admin-panel-heading">
         <div>
-            <h2>Assessment Questions</h2>
+            <h2>Assessment question bank</h2>
             <p>Manage questions used in the personal skills assessment.</p>
         </div>
     </div>
 
-    <p class="admin-muted">
-        <strong><%= d.getAssessmentQuestionCount() %></strong>
-        assessment questions are currently stored in the system.
-    </p>
+    <p class="admin-muted">The personal skills assessment currently contains <strong><%= d.getAssessmentQuestionCount() %> questions</strong>. Keep the question bank relevant and up to date so students can complete their assessment consistently.</p>
 
     <a href="<%= esc(ctx) %>/admin/assessment-questions"
        class="admin-detail-link">
@@ -324,7 +279,7 @@
                 <% } %>
             </section>
         <% } %>
-        <p class="admin-footer-note">Administrative overview • Each recommendation category contributes equally to suitability scores.</p>
+        <p class="admin-footer-note">Administrative overview • Career requirements support the system’s career recommendation and suitability scoring process.</p>
     </main>
 </div>
 

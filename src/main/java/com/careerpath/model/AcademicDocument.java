@@ -5,7 +5,7 @@ import java.sql.Date;
 public class AcademicDocument {
 
     private int documentId;
-    private int accountId;
+    private long accountId;
     private String documentName;
     private String documentType;
     private String filePath;
@@ -22,11 +22,11 @@ public class AcademicDocument {
         this.documentId = documentId;
     }
 
-    public int getAccountId() {
+    public long getAccountId() {
         return accountId;
     }
 
-    public void setAccountId(int accountId) {
+    public void setAccountId(long accountId) {
         this.accountId = accountId;
     }
 

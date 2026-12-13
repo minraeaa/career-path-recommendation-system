@@ -40,7 +40,7 @@ public class DetailsFormController extends HttpServlet {
             HttpServletResponse response)
             throws ServletException, IOException {
 
-        Integer accountId = getAuthenticatedAccountId(
+        Long accountId = getAuthenticatedAccountId(
                 request, response);
 
         if (accountId == null) {
@@ -170,7 +170,7 @@ public class DetailsFormController extends HttpServlet {
             HttpServletResponse response)
             throws ServletException, IOException {
 
-        Integer accountId = getAuthenticatedAccountId(
+        Long accountId = getAuthenticatedAccountId(
                 request, response);
 
         if (accountId == null) {
@@ -433,7 +433,7 @@ public class DetailsFormController extends HttpServlet {
     // =========================================
     // SESSION AND ROLE VALIDATION
     // =========================================
-    private Integer getAuthenticatedAccountId(
+    private Long getAuthenticatedAccountId(
             HttpServletRequest request,
             HttpServletResponse response)
             throws IOException {
@@ -460,7 +460,7 @@ public class DetailsFormController extends HttpServlet {
         }
 
         return ((Number) session.getAttribute("accountId"))
-                .intValue();
+                .longValue();
     }
 
     // =========================================
