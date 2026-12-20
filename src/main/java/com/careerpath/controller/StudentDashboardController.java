@@ -63,6 +63,7 @@ public class StudentDashboardController extends HttpServlet {
             }
             data.hasTranscript = hasTranscript(connection, accountId);
             loadLatestAssessment(connection, accountId, data);
+            loadLatestProfileAnalysis(connection, accountId, data);
             loadSkillTypes(connection, accountId, data);
             loadCourseCounts(connection, accountId, data);
         } catch (SQLException ex) {
@@ -177,6 +178,27 @@ public class StudentDashboardController extends HttpServlet {
         }
     }
 
+
+    private static void loadLatestProfileAnalysis(Connection con, long accountId, DashboardData d)
+            throws SQLException {
+        String sql = "SELECT pa.STRENGTH, pa.WEAKNESS, c.CAREER_NAME, pa.ANALYSIS_DATE "
+                + "FROM profile_analysis pa LEFT JOIN CAREER c ON pa.CAREER_ID=c.CAREER_ID "
+                + "WHERE pa.USER_ID=? ORDER BY pa.ANALYSIS_DATE DESC, pa.ANALYSIS_ID DESC LIMIT 1";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setLong(1, accountId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    d.hasProfileAnalysis = true;
+                    d.analysisCareerName = rs.getString("CAREER_NAME");
+                    d.analysisStrengths = rs.getString("STRENGTH");
+                    d.analysisWeaknesses = rs.getString("WEAKNESS");
+                    d.analysisDate = rs.getTimestamp("ANALYSIS_DATE") == null
+                            ? null : rs.getTimestamp("ANALYSIS_DATE").toString();
+                }
+            }
+        }
+    }
+
     private static void loadSkillTypes(Connection con, long accountId, DashboardData d) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(
                 "SELECT SKILL_TYPE, COUNT(*) AS N FROM USER_SKILL WHERE USER_ID=? GROUP BY SKILL_TYPE")) {
@@ -213,6 +235,11 @@ public class StudentDashboardController extends HttpServlet {
         public Double cgpa;
         public boolean hasTranscript;
         public boolean hasAssessment;
+        public boolean hasProfileAnalysis;
+        public String analysisCareerName;
+        public String analysisStrengths;
+        public String analysisWeaknesses;
+        public String analysisDate;
         public boolean hasTechnicalSkills;
         public boolean hasTools;
         public Double assessmentAverage;

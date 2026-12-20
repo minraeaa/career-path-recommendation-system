@@ -17,6 +17,15 @@ public class CareerReport {
     private String matricNo;
     private String accountType;
     private Integer graduateYear;
+    private String careerName;
+
+public String getCareerName() {
+    return careerName;
+}
+
+public void setCareerName(String careerName) {
+    this.careerName = careerName;
+}
 
     public CareerReport() {
     }

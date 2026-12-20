@@ -66,7 +66,7 @@ public class AcademicResultDAO {
 
 
                     result.setAccountId(
-                            resultSet.getInt(
+                            resultSet.getLong(
                                     "USER_ID"
                             )
                     );

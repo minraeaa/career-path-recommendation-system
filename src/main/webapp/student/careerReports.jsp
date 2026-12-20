@@ -16,11 +16,47 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <style>
 .reports-content{max-width:1200px;margin:0 auto;padding:10px 0 42px}
-.reports-hero{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:27px 30px;margin:4px 0 22px;border:1px solid #e8e4f6;border-radius:20px;background:linear-gradient(115deg,#f1efff 0%,#edf3ff 58%,#eef9f7 100%)}
-.reports-eyebrow{display:block;margin-bottom:9px;color:#8875dc;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
-.reports-hero h2{margin:0 0 8px;color:#342d64;font-size:25px;font-weight:800}
-.reports-hero p{margin:0;color:#81809a;font-size:13px;line-height:1.6}
-.reports-hero-icon{display:flex;align-items:center;justify-content:center;flex:0 0 66px;width:66px;height:66px;border-radius:20px;background:#fff;color:#8879d7;font-size:27px;box-shadow:0 7px 18px #6557a015}
+/* Match the Profile Analysis hero styling exactly */
+.feature-result-hero {
+    padding: 48px 16px 40px;
+    margin: 12px auto 8px;
+    text-align: center;
+}
+.feature-result-overline {
+    display: block;
+    color: #746EB5;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+.feature-result-hero h1 {
+    margin: 13px 0 14px;
+    font-size: clamp(30px, 3.4vw, 45px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.8px;
+    color: #342D64;
+}
+.feature-result-hero h1 span { color: #948AF3; }
+.feature-result-hero p {
+    max-width: 660px;
+    margin: 0 auto;
+    font-size: 14px;
+    line-height: 1.8;
+    color: #837D91;
+}
+.feature-result-icon {
+    width: 60px;
+    height: 60px;
+    margin: 26px auto 0;
+    border-radius: 50%;
+    background: #DDF3F2;
+    color: #477D74;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+}
 .reports-toolbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:0 0 15px}
 .reports-toolbar h3{margin:0;color:#393267;font-size:25px;font-weight:800}
 .reports-toolbar p{margin:4px 0 0;color:#9290a3;font-size:13px}
@@ -46,7 +82,7 @@
 .reports-empty h3{margin:0 0 7px;color:#393267;font-size:16px}
 .reports-empty p{max-width:420px;margin:0 auto 18px;color:#8c879e;font-size:12px;line-height:1.7}
 .reports-count{color:#938da3;font-size:10px;font-weight:600}
-@media(max-width:700px){.student-main{padding:20px 16px}.reports-hero{padding:22px;align-items:flex-start}.reports-hero-icon{display:none}.reports-toolbar{align-items:flex-start;flex-direction:column}.reports-hero h2{font-size:21px}.reports-panel{padding:13px}}
+@media(max-width:700px){.student-main{padding:20px 16px}.feature-result-hero{padding:35px 7px 30px}.reports-toolbar{align-items:flex-start;flex-direction:column}.reports-panel{padding:13px}}
 </style>
 </head>
 <body class="dashboard-body">
@@ -62,16 +98,15 @@
                 <div class="dashboard-avatar"><i class="bi bi-person-fill"></i></div>
                 <div><strong>${student.fullName}</strong><span>Student / Graduate</span></div>
             </div>
+            
         </header>
 
         <div class="reports-content">
-            <section class="reports-hero">
-                <div>
-                    <span class="reports-eyebrow">YOUR CAREER DOCUMENTS</span>
-                    <h2>My Career Reports</h2>
-                    <p>Open your generated career analysis reports and review them whenever you need.</p>
-                </div>
-                <div class="reports-hero-icon"><i class="bi bi-file-earmark-pdf"></i></div>
+            <section class="feature-result-hero student-feature-hero" aria-labelledby="reportsHeroTitle">
+                <span class="feature-result-overline student-feature-eyebrow">YOUR CAREER DOCUMENTS</span>
+                <h1 id="reportsHeroTitle">Your <span>Career Reports</span></h1>
+                <p>Open your generated career analysis reports and review them whenever you need.</p>
+                <div class="feature-result-icon student-feature-icon" aria-hidden="true"><i class="bi bi-file-earmark-pdf"></i></div>
             </section>
 
             <div class="reports-toolbar">
@@ -95,9 +130,24 @@
                         <% for (CareerReport report : reports) { %>
                             <tr>
                                 <td><div class="report-file"><span class="report-file-icon"><i class="bi bi-file-earmark-pdf"></i></span><span><strong><%=report.getOriginalFileName()%></strong><small><%=report.getCareerId() == null ? "Selected careers" : "Career-specific report"%></small></span></div></td>
-                                <td><span class="report-type <%= "COMBINED".equalsIgnoreCase(report.getReportType()) ? "combined" : "" %>"><%=report.getReportType()%></span></td>
+                                <td>
+                                    <%
+                                        String displayType = report.getReportType();
+
+                                        if ("INDIVIDUAL".equalsIgnoreCase(report.getReportType())
+                                                && report.getCareerName() != null
+                                                && !report.getCareerName().trim().isEmpty()) {
+
+                                            displayType += " (" + report.getCareerName() + ")";
+                                        }
+                                    %>
+
+                                    <span class="report-type <%= "COMBINED".equalsIgnoreCase(report.getReportType()) ? "combined" : "" %>">
+                                        <%= displayType %>
+                                    </span>
+                                </td>
                                 <td><%=report.getGeneratedAt() == null ? "—" : dateFormat.format(report.getGeneratedAt())%></td>
-                                <td><a class="download-btn" href="<%=ctx%>/career-reports/view?reportId=<%=report.getReportId()%>"><i class="bi bi-eye"></i> View Report</a></td>
+                                <td><a class="download-btn" href="<%= request.getContextPath() %>/student/view-career-report?reportId=<%= report.getReportId() %>">  <i class="bi bi-eye"></i>View Report</a></td>
                             </tr>
                         <% } %>
                         </tbody>

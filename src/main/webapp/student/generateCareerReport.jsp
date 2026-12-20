@@ -125,25 +125,6 @@
                 %>
             </div>
         </section>
-
-        <section class="report-panel">
-            <h3><i class="bi bi-file-earmark-pdf"></i> Report Format</h3>
-            <p class="report-sub">Choose whether to create an additional combined PDF.</p>
-            <label class="report-option">
-                <input type="checkbox" name="includeCombined" value="yes" checked>
-                <span>
-                    <strong>Include combined report</strong>
-                    <small>Generate one additional PDF containing all the careers selected above.</small>
-                </span>
-            </label>
-            <div class="report-actions">
-                <button class="report-submit" type="submit"
-                    <%= availableCareerCount == 0 ? "disabled" : "" %>>
-                    <i class="bi bi-file-earmark-pdf"></i> Generate Selected Reports
-                </button>
-                <a class="report-link" href="<%=escReport(ctx)%>/student/career-reports">View Report History</a>
-            </div>
-        </section>
     </form>
 <% } %>
 </div>

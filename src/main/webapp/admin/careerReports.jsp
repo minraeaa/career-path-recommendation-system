@@ -194,8 +194,19 @@ private static String escReportValue(Object value) {
                                         </div>
                                     </td>
                                     <td>
+                                        <%
+                                            String displayType = report.getReportType();
+
+                                            if ("INDIVIDUAL".equalsIgnoreCase(report.getReportType())
+                                                    && report.getCareerName() != null
+                                                    && !report.getCareerName().trim().isEmpty()) {
+
+                                                displayType += " (" + report.getCareerName() + ")";
+                                            }
+                                        %>
+
                                         <span class="ar-type <%= "COMBINED".equalsIgnoreCase(report.getReportType()) ? "combined" : "" %>">
-                                            <%=escReportValue(report.getReportType())%>
+                                            <%= displayType %>
                                         </span>
                                     </td>
                                     <td><span class="ar-career"><%=report.getCareerId() == null ? "Multiple careers" : "Career-specific"%></span></td>

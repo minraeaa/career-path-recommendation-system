@@ -2,7 +2,6 @@
 <%@ page import="java.util.Locale" %>
 <%@ page import="com.careerpath.controller.StudentDashboardController.DashboardData" %>
 <%@ page import="com.careerpath.controller.StudentDashboardController.CareerPreview" %>
-<%@ page import="com.careerpath.controller.StudentDashboardController.SkillPreview" %>
 <%@ page import="com.careerpath.controller.StudentDashboardController.SemesterPreview" %>
 <%!
     private String esc(Object value) {
@@ -63,6 +62,18 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
       .dashboard-placeholder { color:#788095; font-size:14px; line-height:1.7; padding:12px 0; }
+      .student-main, .dashboard-panel, .dashboard-summary, .dashboard-content-grid,
+      .dashboard-lower-grid, .career-dashboard-grid { min-width:0; max-width:100%; }
+      .dashboard-stat, .career-dashboard-card { overflow-wrap:anywhere; }
+      .profile-analysis-result-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:18px; }
+      .profile-analysis-result-section { min-width:0; padding:16px; border:1px solid #eee9f7; border-radius:16px; background:#fcfbff; }
+      .profile-analysis-result-section h3 { margin:0 0 12px; font-size:15px; color:#342d64; }
+      .profile-analysis-result-section h3 i { margin-right:6px; color:#69b99d; }
+      .profile-analysis-result-section.development h3 i { color:#d69b55; }
+      .profile-analysis-tags { display:flex; flex-wrap:wrap; gap:8px; }
+      .profile-analysis-tags span { display:inline-flex; max-width:100%; padding:7px 11px; border-radius:20px; background:#f0edfb; color:#625b85; font-size:12px; overflow-wrap:anywhere; }
+      .profile-analysis-result-section.development .profile-analysis-tags span { background:#fff4e4; color:#86653a; }
+      @media(max-width:850px) { .profile-analysis-result-grid { grid-template-columns:minmax(0,1fr); } }
       .dashboard-muted-note { color:#85809b; font-size:12px; margin-top:10px; line-height:1.5; }
       .dashboard-card-link { text-decoration:none; color:inherit; }
       .dashboard-card-link:hover h3 { color:#7869cb; }
@@ -323,32 +334,56 @@
                 <% } %>
             </div>
 
-            <div class="dashboard-panel">
+            <div class="dashboard-panel profile-analysis-dashboard">
                 <div class="dashboard-panel-header">
-                    <h2>Your Skill Profile</h2>
-                    <a href="<%= esc(ctx) %>/student/assessment/result">View Details →</a>
-                </div>
-                <% if (d.skills.isEmpty()) { %>
-                    <p class="dashboard-placeholder">No completed LSAS assessment results yet.</p>
-                <% } else { %>
-                    <div class="skill-list">
-                        <% for (SkillPreview skill : d.skills) { %>
-                            <div class="skill-dashboard-item">
-                                <div><span><%= esc(skill.name) %></span>
-                                    <strong><%= num(skill.average) %> / 5</strong>
-                                </div>
-                                <div class="skill-dashboard-progress">
-                                    <div class="dashboard-dynamic-width" data-pct="<%= pct(skill.percentOfMax) %>"></div>
-                                </div>
-                            </div>
-                        <% } %>
+                    <div>
+                        <h2>Profile Analysis Result</h2>
+                        <p class="dashboard-muted-note">
+                            <% if (d.hasProfileAnalysis) { %>
+                                Latest saved analysis<%= d.analysisCareerName == null ? "" : " for " + esc(d.analysisCareerName) %>
+                            <% } else { %>
+                                Your saved career profile analysis
+                            <% } %>
+                        </p>
                     </div>
-                    <p class="dashboard-muted-note">Self-reported LSAS averages (1–5 scale). Bars represent the proportion of the maximum possible score, not externally validated proficiency.</p>
+                    <a href="<%= esc(ctx) %>/student/profile-analysis">View Analysis →</a>
+                </div>
+                <% if (!d.hasProfileAnalysis) { %>
+                    <p class="dashboard-placeholder">
+                        No completed profile analysis is available yet. Select a career and complete its profile analysis to see your strengths and development areas here.
+                    </p>
+                <% } else { %>
+                    <div class="profile-analysis-result-grid">
+                        <div class="profile-analysis-result-section">
+                            <h3><i class="bi bi-check-circle-fill"></i> Strengths</h3>
+                            <% if (d.analysisStrengths == null || d.analysisStrengths.isBlank()) { %>
+                                <p class="dashboard-placeholder">No technical strengths were recorded in this analysis.</p>
+                            <% } else { %>
+                                <div class="profile-analysis-tags">
+                                    <% for (String item : d.analysisStrengths.split("\\s*,\\s*")) { if (!item.isBlank()) { %>
+                                        <span><%= esc(item) %></span>
+                                    <% }} %>
+                                </div>
+                            <% } %>
+                        </div>
+                        <div class="profile-analysis-result-section development">
+                            <h3><i class="bi bi-lightbulb-fill"></i> Areas for Development</h3>
+                            <% if (d.analysisWeaknesses == null || d.analysisWeaknesses.isBlank()) { %>
+                                <p class="dashboard-placeholder">No missing technical skills or tools were recorded in this analysis.</p>
+                            <% } else { %>
+                                <div class="profile-analysis-tags">
+                                    <% for (String item : d.analysisWeaknesses.split("\\s*,\\s*")) { if (!item.isBlank()) { %>
+                                        <span><%= esc(item) %></span>
+                                    <% }} %>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
                 <% } %>
             </div>
         </section>
 
-        <section class="dashboard-lower-grid">
+        <section class="dashboard-lower-grid dashboard-academic-only">
             <div class="dashboard-panel">
                 <div class="dashboard-panel-header">
                     <h2>Academic Overview</h2>
@@ -374,16 +409,7 @@
                     </div>
                 <% } %>
             </div>
-            <div class="dashboard-panel">
-                <div class="dashboard-panel-header">
-                    <h2>Areas for Development</h2>
-                    <a href="<%= esc(ctx) %>/student/profile-analysis">View Analysis →</a>
-                </div>
-                <p class="dashboard-placeholder">
-                    Review your profile analysis to identify technical skills and tools
-                    that you may want to develop for your career opportunities.
-                </p>
-            </div>
+
         </section>
     </main>
 </div>

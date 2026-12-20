@@ -35,6 +35,32 @@ public class UploadAcademicController extends HttpServlet {
     private static final long serialVersionUID = 1L;
 
     // =====================================================
+    // CHECK STUDENT / GRADUATE SESSION
+    // =====================================================
+
+    private Long getAccountId(HttpSession session) {
+
+        if (session == null) {
+            return null;
+        }
+
+        Object accountIdObj = session.getAttribute("accountId");
+
+        if (!(accountIdObj instanceof Number)) {
+            return null;
+        }
+
+        String userRole = (String) session.getAttribute("userRole");
+
+        if (!"student".equalsIgnoreCase(userRole)
+                && !"graduate".equalsIgnoreCase(userRole)) {
+            return null;
+        }
+
+        return ((Number) accountIdObj).longValue();
+    }
+
+    // =====================================================
     // DISPLAY UPLOAD PAGE
     // =====================================================
 
@@ -46,35 +72,27 @@ public class UploadAcademicController extends HttpServlet {
 
         HttpSession session = request.getSession(false);
 
-        // CHECK LOGIN
+        Long accountId = getAccountId(session);
 
-        if (session == null
-                || session.getAttribute("accountId") == null) {
+        if (accountId == null) {
 
-            response.sendRedirect(
-                    request.getContextPath() + "/login.jsp"
-            );
+            if (session == null
+                    || session.getAttribute("accountId") == null) {
+
+                response.sendRedirect(
+                        request.getContextPath() + "/login.jsp"
+                );
+
+            } else {
+
+                response.sendError(
+                        HttpServletResponse.SC_FORBIDDEN,
+                        "Student or graduate access only."
+                );
+            }
+
             return;
         }
-
-        // ALLOW STUDENT AND GRADUATE
-
-        String userRole =
-                (String) session.getAttribute("userRole");
-
-        if (!"student".equalsIgnoreCase(userRole)
-                && !"graduate".equalsIgnoreCase(userRole)) {
-
-            response.sendError(
-                    HttpServletResponse.SC_FORBIDDEN,
-                    "Student or graduate access only."
-            );
-            return;
-        }
-
-        long accountId = ((Number) session.getAttribute("accountId")).longValue();
-
-        // LOAD EXISTING DOCUMENTS
 
         AcademicDocumentDAO documentDAO =
                 new AcademicDocumentDAO();
@@ -111,39 +129,36 @@ public class UploadAcademicController extends HttpServlet {
 
         HttpSession session = request.getSession(false);
 
-        // CHECK LOGIN
+        Long accountId = getAccountId(session);
 
-        if (session == null
-                || session.getAttribute("accountId") == null) {
+        if (accountId == null) {
 
-            response.sendRedirect(
-                    request.getContextPath() + "/login.jsp"
-            );
+            if (session == null
+                    || session.getAttribute("accountId") == null) {
+
+                response.sendRedirect(
+                        request.getContextPath() + "/login.jsp"
+                );
+
+            } else {
+
+                response.sendError(
+                        HttpServletResponse.SC_FORBIDDEN,
+                        "Student or graduate access only."
+                );
+            }
+
             return;
         }
 
-        System.out.println("UPLOAD SESSION: " + session.getId());
-        System.out.println("UPLOAD ACCOUNT ID: " + session.getAttribute("accountId"));
-        System.out.println("UPLOAD ROLE: " + session.getAttribute("userRole"));
+        System.out.println("========== TRANSCRIPT UPLOAD ==========");
+        System.out.println("Session: " + session.getId());
+        System.out.println("Account ID: " + accountId);
+        System.out.println("Role: " + session.getAttribute("userRole"));
 
-        // ALLOW STUDENT AND GRADUATE
-
-        String userRole =
-                (String) session.getAttribute("userRole");
-
-        if (!"student".equalsIgnoreCase(userRole)
-                && !"graduate".equalsIgnoreCase(userRole)) {
-
-            response.sendError(
-                    HttpServletResponse.SC_FORBIDDEN,
-                    "Student or graduate access only."
-            );
-            return;
-        }
-
-        long accountId = ((Number) session.getAttribute("accountId")).longValue();
-
+        // ---------------------------------------------
         // GET UPLOADED FILE
+        // ---------------------------------------------
 
         Part filePart = request.getPart("transcript");
 
@@ -159,7 +174,9 @@ public class UploadAcademicController extends HttpServlet {
         String originalFileName =
                 filePart.getSubmittedFileName();
 
+        // ---------------------------------------------
         // VALIDATE PDF
+        // ---------------------------------------------
 
         if (originalFileName == null
                 || !originalFileName.toLowerCase().endsWith(".pdf")) {
@@ -171,7 +188,9 @@ public class UploadAcademicController extends HttpServlet {
             return;
         }
 
+        // ---------------------------------------------
         // CREATE UPLOAD FOLDER
+        // ---------------------------------------------
 
         String baseUploadPath =
                 System.getProperty("user.home")
@@ -199,7 +218,9 @@ public class UploadAcademicController extends HttpServlet {
             }
         }
 
+        // ---------------------------------------------
         // GENERATE SAFE FILE NAME
+        // ---------------------------------------------
 
         String storedFileName =
                 "transcript_"
@@ -213,11 +234,15 @@ public class UploadAcademicController extends HttpServlet {
                 + File.separator
                 + storedFileName;
 
+        // ---------------------------------------------
         // SAVE PHYSICAL FILE
+        // ---------------------------------------------
 
         filePart.write(filePath);
 
+        // ---------------------------------------------
         // SAVE DOCUMENT INFORMATION
+        // ---------------------------------------------
 
         AcademicDocumentDAO documentDAO =
                 new AcademicDocumentDAO();
@@ -232,8 +257,6 @@ public class UploadAcademicController extends HttpServlet {
 
         if (existingTranscript == null) {
 
-            // FIRST UPLOAD
-
             documentSaved = documentDAO.addDocument(
                     accountId,
                     "TRANSCRIPT",
@@ -243,8 +266,6 @@ public class UploadAcademicController extends HttpServlet {
 
         } else {
 
-            // REPLACE EXISTING TRANSCRIPT
-
             documentSaved = documentDAO.updateDocument(
                     existingTranscript.getDocumentId(),
                     accountId,
@@ -252,7 +273,7 @@ public class UploadAcademicController extends HttpServlet {
                     filePath
             );
 
-            // DELETE PREVIOUS PHYSICAL FILE
+            // Delete previous physical file only after successful update.
 
             if (documentSaved) {
 
@@ -270,7 +291,9 @@ public class UploadAcademicController extends HttpServlet {
             }
         }
 
-        // DATABASE SAVE FAILED
+        // ---------------------------------------------
+        // HANDLE DATABASE SAVE FAILURE
+        // ---------------------------------------------
 
         if (!documentSaved) {
 
@@ -287,7 +310,9 @@ public class UploadAcademicController extends HttpServlet {
             return;
         }
 
-        // EXTRACT TRANSCRIPT
+        // ---------------------------------------------
+        // EXTRACT AND PARSE TRANSCRIPT
+        // ---------------------------------------------
 
         try {
 
@@ -296,6 +321,26 @@ public class UploadAcademicController extends HttpServlet {
 
             String extractedText =
                     extractionService.extractText(filePath);
+
+            System.out.println(
+                    "========== EXTRACTED TRANSCRIPT TEXT =========="
+            );
+
+            System.out.println(extractedText);
+
+            System.out.println(
+                    "========== END EXTRACTED TEXT =========="
+            );
+
+            System.out.println(
+                    "Extracted text length: "
+                    + (extractedText == null
+                    ? 0 : extractedText.length())
+            );
+
+            // -----------------------------------------
+            // PARSE ACADEMIC INFORMATION
+            // -----------------------------------------
 
             ParserService parserService =
                     new ParserService();
@@ -306,53 +351,105 @@ public class UploadAcademicController extends HttpServlet {
             List<AcademicResult> parsedResults =
                     parserService.parseAcademicResults(extractedText);
 
-            // SAVE EXTRACTED ACADEMIC INFORMATION
+            // -----------------------------------------
+            // SAVE COURSE RESULTS INDEPENDENTLY
+            // -----------------------------------------
 
-            if (finalCgpa != null
-                    && parsedResults != null
-                    && !parsedResults.isEmpty()) {
+            boolean resultsSaved = false;
+
+            if (parsedResults != null && !parsedResults.isEmpty()) {
 
                 AcademicResultDAO academicResultDAO =
                         new AcademicResultDAO();
 
-                StudentDAO studentDAO =
-                        new StudentDAO();
-
-                // Save course results
-
-                boolean resultsSaved =
+                resultsSaved =
                         academicResultDAO.replaceAcademicResults(
                                 accountId,
                                 parsedResults
                         );
 
-                // CGPA belongs to the shared STUDENT table.
-
-                boolean cgpaSaved =
-                        studentDAO.updateCgpa(
-                                accountId,
-                                finalCgpa
-                        );
-
                 System.out.println(
-                        "Academic results saved = " + resultsSaved
+                        "Parsed course count: " + parsedResults.size()
                 );
 
                 System.out.println(
-                        "CGPA saved = " + cgpaSaved
+                        "Academic results saved: " + resultsSaved
                 );
 
             } else {
 
                 System.out.println(
-                        "Transcript parsing did not produce complete academic data."
+                        "No academic results detected from transcript."
                 );
             }
 
+            // -----------------------------------------
+            // SAVE CGPA INDEPENDENTLY
+            // -----------------------------------------
+
+            boolean cgpaSaved = false;
+
+            if (finalCgpa != null) {
+
+                StudentDAO studentDAO =
+                        new StudentDAO();
+
+                cgpaSaved = studentDAO.updateCgpa(
+                        accountId,
+                        finalCgpa
+                );
+
+                System.out.println(
+                        "Detected CGPA: " + finalCgpa
+                );
+
+                System.out.println(
+                        "CGPA saved: " + cgpaSaved
+                );
+
+            } else {
+
+                System.out.println(
+                        "Final CGPA was not detected."
+                );
+            }
+
+            // -----------------------------------------
+            // PARSING SUMMARY
+            // -----------------------------------------
+
+            System.out.println(
+                    "========== PARSING SUMMARY =========="
+            );
+
+            System.out.println(
+                    "Extracted text length: "
+                    + (extractedText == null
+                    ? 0 : extractedText.length())
+            );
+
+            System.out.println(
+                    "Parsed course count: "
+                    + (parsedResults == null
+                    ? 0 : parsedResults.size())
+            );
+
+            System.out.println("Final CGPA: " + finalCgpa);
+            System.out.println("Results saved: " + resultsSaved);
+            System.out.println("CGPA saved: " + cgpaSaved);
+
+            System.out.println(
+                    "====================================="
+            );
+
         } catch (Exception e) {
 
-            // Document has already been uploaded.
-            // Extraction failure should not remove the uploaded transcript.
+            // The document is already uploaded.
+            // Keep it even if extraction or parsing fails.
+
+            System.err.println(
+                    "Transcript extraction or parsing failed."
+            );
 
             e.printStackTrace();
 
@@ -361,10 +458,13 @@ public class UploadAcademicController extends HttpServlet {
                     + "/student/uploadAcademic"
                     + "?upload=success&parse=failed"
             );
+
             return;
         }
 
+        // ---------------------------------------------
         // SUCCESS
+        // ---------------------------------------------
 
         response.sendRedirect(
                 request.getContextPath()

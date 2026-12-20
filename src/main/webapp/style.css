@@ -6916,3 +6916,557 @@ body.dashboard-body .student-sidebar {
     backdrop-filter: blur(22px) saturate(145%);
     -webkit-backdrop-filter: blur(22px) saturate(145%);
 }
+
+
+
+/* =========================================================
+   STUDENT DASHBOARD LAYOUT FIX
+   Scoped to dashboardStudent.jsp / .student-dashboard only.
+   Prevents horizontal overflow and makes the dashboard adapt
+   to desktop, laptop, tablet and mobile widths.
+========================================================= */
+
+html:has(body.dashboard-body) {
+    width: 100%;
+    min-width: 320px;
+    overflow-x: clip;
+}
+
+body.dashboard-body {
+    display: block !important;
+    width: 100%;
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    overflow-x: clip;
+}
+
+body.dashboard-body .student-dashboard {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    align-items: start;
+    width: 100%;
+    max-width: 100%;
+    min-height: 100vh;
+    margin: 0;
+    overflow-x: clip;
+}
+
+body.dashboard-body .student-sidebar {
+    width: 100%;
+    min-width: 0;
+    min-height: calc(100vh - 32px);
+    height: calc(100vh - 32px);
+    position: sticky;
+    top: 16px;
+    margin: 16px 0 16px 16px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+body.dashboard-body .student-main {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: clamp(20px, 2.2vw, 38px);
+    box-sizing: border-box;
+    overflow-x: clip;
+}
+
+body.dashboard-body .dashboard-header,
+body.dashboard-body .dashboard-header-left,
+body.dashboard-body .dashboard-user,
+body.dashboard-body .dashboard-summary,
+body.dashboard-body .dashboard-content-grid,
+body.dashboard-body .dashboard-lower-grid,
+body.dashboard-body .dashboard-panel,
+body.dashboard-body .career-dashboard-grid,
+body.dashboard-body .career-dashboard-card {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+body.dashboard-body .dashboard-header-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+body.dashboard-body .dashboard-header {
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+body.dashboard-body .dashboard-user {
+    margin-left: auto;
+    overflow-wrap: anywhere;
+}
+
+/* This dashboard has three summary metrics, so use three equal columns. */
+body.dashboard-body .dashboard-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+    margin: 0 0 20px;
+}
+
+body.dashboard-body .dashboard-stat {
+    min-width: 0;
+    width: 100%;
+    min-height: 132px;
+    padding: 20px;
+    gap: 14px;
+    overflow: hidden;
+}
+
+body.dashboard-body .dashboard-stat > div:last-child {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+body.dashboard-body .dashboard-stat h2,
+body.dashboard-body .dashboard-stat h3,
+body.dashboard-body .dashboard-stat p {
+    overflow-wrap: anywhere;
+}
+
+body.dashboard-body .dashboard-stat span {
+    font-size: 11px;
+}
+
+body.dashboard-body .dashboard-stat h2 {
+    font-size: clamp(21px, 1.7vw, 28px);
+    line-height: 1.25;
+}
+
+body.dashboard-body .dashboard-stat h3 {
+    font-size: clamp(13px, 1.1vw, 16px);
+    line-height: 1.4;
+}
+
+body.dashboard-body .dashboard-stat p {
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+body.dashboard-body .dashboard-content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(280px, 0.9fr);
+    gap: 18px;
+    width: 100%;
+    margin-bottom: 18px;
+}
+
+body.dashboard-body .dashboard-lower-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+body.dashboard-body .dashboard-panel {
+    width: 100%;
+    min-width: 0;
+    padding: clamp(18px, 1.6vw, 26px);
+    overflow: hidden;
+}
+
+body.dashboard-body .dashboard-panel-header {
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+body.dashboard-body .dashboard-panel-header > div {
+    min-width: 0;
+}
+
+body.dashboard-body .dashboard-panel-header h2 {
+    font-size: clamp(17px, 1.35vw, 21px);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+body.dashboard-body .dashboard-panel-header p {
+    line-height: 1.5;
+}
+
+body.dashboard-body .career-dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    width: 100%;
+}
+
+body.dashboard-body .career-dashboard-card {
+    min-width: 0;
+    min-height: 250px;
+    padding: 18px;
+    overflow-wrap: anywhere;
+}
+
+body.dashboard-body .career-dashboard-card h3 {
+    font-size: 14px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+body.dashboard-body .career-dashboard-card strong {
+    display: inline-block;
+    margin-top: 5px;
+    font-size: 13px;
+}
+
+body.dashboard-body .dashboard-tags {
+    gap: 6px;
+}
+
+body.dashboard-body .dashboard-tags span {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+}
+
+body.dashboard-body .skill-dashboard-item {
+    min-width: 0;
+}
+
+body.dashboard-body .semester-chart {
+    max-width: 100%;
+    min-width: 0;
+}
+
+/* Collapsed sidebar: keep the content column shrinkable. */
+body.dashboard-body .student-dashboard.sidebar-collapsed {
+    grid-template-columns: 82px minmax(0, 1fr);
+}
+
+body.dashboard-body .student-dashboard.sidebar-collapsed .student-sidebar {
+    margin-left: 12px;
+}
+
+/* Laptop and compact desktop */
+@media (max-width: 1200px) {
+    body.dashboard-body .student-dashboard {
+        grid-template-columns: 235px minmax(0, 1fr);
+    }
+
+    body.dashboard-body .student-main {
+        padding: 24px;
+    }
+
+    body.dashboard-body .dashboard-content-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body.dashboard-body .dashboard-summary {
+        gap: 12px;
+    }
+
+    body.dashboard-body .dashboard-stat {
+        padding: 16px;
+    }
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    body.dashboard-body .student-dashboard,
+    body.dashboard-body .student-dashboard.sidebar-collapsed {
+        grid-template-columns: 78px minmax(0, 1fr);
+    }
+
+    body.dashboard-body .student-sidebar {
+        margin-left: 10px;
+        padding: 20px 10px;
+    }
+
+    body.dashboard-body .student-dashboard .dashboard-brand div:last-child,
+    body.dashboard-body .student-dashboard .sidebar-label {
+        display: none;
+    }
+
+    body.dashboard-body .student-dashboard .dashboard-menu-item {
+        justify-content: center;
+        gap: 0;
+        padding: 13px 8px;
+        font-size: 0;
+    }
+
+    body.dashboard-body .student-dashboard .dashboard-menu-item i {
+        font-size: 19px;
+    }
+
+    body.dashboard-body .dashboard-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body.dashboard-body .dashboard-lower-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body.dashboard-body .career-dashboard-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body.dashboard-body .student-dashboard.sidebar-collapsed {
+        grid-template-columns: 78px minmax(0, 1fr);
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    body.dashboard-body .student-dashboard,
+    body.dashboard-body .student-dashboard.sidebar-collapsed {
+        display: block;
+        width: 100%;
+    }
+
+    body.dashboard-body .student-sidebar {
+        position: relative;
+        top: auto;
+        width: auto;
+        height: auto;
+        min-height: 0;
+        margin: 10px;
+        padding: 14px;
+        overflow: visible;
+    }
+
+    body.dashboard-body .student-main {
+        padding: 16px 12px 24px;
+    }
+
+    body.dashboard-body .dashboard-header {
+        align-items: flex-start;
+    }
+
+    body.dashboard-body .dashboard-header-left {
+        gap: 10px;
+    }
+
+    body.dashboard-body .dashboard-header h1 {
+        font-size: 19px;
+    }
+
+    body.dashboard-body .dashboard-header p {
+        font-size: 12px;
+    }
+
+    body.dashboard-body .dashboard-user {
+        margin-left: 0;
+    }
+
+    body.dashboard-body .dashboard-summary {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body.dashboard-body .dashboard-stat {
+        min-height: 100px;
+    }
+
+    body.dashboard-body .career-dashboard-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body.dashboard-body .career-dashboard-card {
+        min-height: 0;
+    }
+
+    body.dashboard-body .dashboard-panel {
+        padding: 16px;
+    }
+
+    body.dashboard-body .dashboard-panel-header {
+        align-items: flex-start;
+    }
+
+    body.dashboard-body .dashboard-panel-header a {
+        white-space: nowrap;
+    }
+
+    body.dashboard-body .student-dashboard .dashboard-brand div:last-child,
+    body.dashboard-body .student-dashboard .sidebar-label {
+        display: block;
+    }
+
+    body.dashboard-body .student-dashboard .dashboard-menu-item {
+        justify-content: flex-start;
+        gap: 10px;
+        font-size: 13px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.dashboard-body .student-sidebar,
+    body.dashboard-body .student-dashboard {
+        transition: none !important;
+    }
+}
+
+
+
+/* ===== Student dashboard: prevent skill-profile overflow ===== */
+body.dashboard-body .student-dashboard,
+body.dashboard-body .student-main,
+body.dashboard-body .dashboard-content-grid,
+body.dashboard-body .dashboard-lower-grid,
+body.dashboard-body .dashboard-panel {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+body.dashboard-body .dashboard-content-grid {
+    grid-template-columns: minmax(0, 1.55fr) minmax(390px, 1fr);
+    align-items: stretch;
+}
+
+body.dashboard-body .skill-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 18px;
+    width: 100%;
+}
+
+body.dashboard-body .skill-dashboard-item,
+body.dashboard-body .skill-dashboard-item > div:first-child {
+    min-width: 0;
+    max-width: 100%;
+}
+
+body.dashboard-body .skill-dashboard-item > div:first-child {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+body.dashboard-body .skill-dashboard-item span {
+    min-width: 0;
+    flex: 1 1 auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    line-height: 1.4;
+    font-size: 12px;
+}
+
+body.dashboard-body .skill-dashboard-item strong {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 11px;
+}
+
+body.dashboard-body .skill-dashboard-progress {
+    width: 100%;
+    min-width: 0;
+}
+
+body.dashboard-body .dashboard-lower-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+}
+
+@media (max-width: 1250px) {
+    body.dashboard-body .dashboard-content-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    body.dashboard-body .skill-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 850px) {
+    body.dashboard-body .skill-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    body.dashboard-body .dashboard-lower-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 520px) {
+    body.dashboard-body .skill-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+/* Student dashboard: profile analysis result and overflow correction */
+body.dashboard-body,
+body.dashboard-body .student-dashboard,
+body.dashboard-body .student-main {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: clip;
+}
+body.dashboard-body .student-dashboard {
+    grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
+}
+body.dashboard-body .student-main > section,
+body.dashboard-body .dashboard-panel,
+body.dashboard-body .dashboard-header,
+body.dashboard-body .dashboard-summary {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+body.dashboard-body .dashboard-content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+    gap: 20px;
+}
+body.dashboard-body .dashboard-lower-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+body.dashboard-body .profile-analysis-dashboard {
+    overflow: hidden;
+}
+body.dashboard-body .profile-analysis-result-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+body.dashboard-body .profile-analysis-result-section {
+    min-width: 0;
+    overflow: hidden;
+}
+body.dashboard-body .profile-analysis-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+body.dashboard-body .profile-analysis-tags span {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+@media (max-width: 1250px) {
+    body.dashboard-body .dashboard-content-grid,
+    body.dashboard-body .dashboard-lower-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (max-width: 900px) {
+    body.dashboard-body .student-dashboard {
+        grid-template-columns: 78px minmax(0, 1fr);
+    }
+}
+@media (max-width: 650px) {
+    body.dashboard-body .student-dashboard {
+        display: block;
+    }
+    body.dashboard-body .profile-analysis-result-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+body.dashboard-body .dashboard-lower-grid.dashboard-academic-only {
+    grid-template-columns: minmax(0, 1fr);
+}

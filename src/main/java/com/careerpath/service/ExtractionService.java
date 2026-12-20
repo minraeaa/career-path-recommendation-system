@@ -29,10 +29,17 @@ public class ExtractionService {
                     Loader.loadPDF(file)
         ) {
 
-            PDFTextStripper stripper =
-                    new PDFTextStripper();
+           PDFTextStripper stripper = new PDFTextStripper();
 
-            return stripper.getText(document);
+stripper.setSortByPosition(true);
+
+String extractedText = stripper.getText(document);
+
+System.out.println("===== PDF EXTRACTED TEXT =====");
+System.out.println(extractedText);
+System.out.println("===== END PDF TEXT =====");
+
+return extractedText;
 
         } catch (IOException e) {
 

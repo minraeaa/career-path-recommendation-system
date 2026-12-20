@@ -61,10 +61,16 @@ if (!"student".equalsIgnoreCase(userRole)
     return;
 }
 
-        long accountId =
-                (Integer) session.getAttribute(
-                        "accountId"
-                );
+        Object accountIdObj = session.getAttribute("accountId");
+
+if (!(accountIdObj instanceof Number)) {
+    response.sendRedirect(
+            request.getContextPath() + "/login.jsp"
+    );
+    return;
+}
+
+long accountId = ((Number) accountIdObj).longValue();
 
 
         // =========================================

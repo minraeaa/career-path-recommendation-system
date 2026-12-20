@@ -526,7 +526,6 @@ Long selectedCareerId = selectedCareerValue instanceof Number
                         <% if (academic != null) { %>
                             <div class="ia-item"><strong>Recorded CGPA</strong>
                                 <span class="ia-score"><%= String.format(Locale.US,"%.2f",academic.getMatchFactor()*4.0) %> / 4.00</span></div>
-                            <p class="ia-note">The current prototype uses CGPA as a general academic factor. Career-specific course alignment has not been evaluated yet.</p>
                         <% } else { %>
                             <p class="ia-muted">No academic factor is available for this career.</p>
                         <% } %>

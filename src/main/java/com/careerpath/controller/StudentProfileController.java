@@ -310,8 +310,8 @@ request.getRequestDispatcher(profilePage)
                 return;
             }
 
-            // Keep the same 1-12 range used by the registration controller.
-            if (semester < 1 || semester > 12) {
+            // Active-student semester must be between 1 and 8.
+            if (semester < 1 || semester > 8) {
                 redirectProfileError(request, response, "semester");
                 return;
             }
@@ -420,7 +420,7 @@ request.getRequestDispatcher(profilePage)
                 return;
             }
 
-            if (semester < 1 || semester > 12) {
+            if (semester < 1 || semester > 8) {
                 showRegistrationError(request, response, "Please select a valid semester.");
                 return;
             }
@@ -503,7 +503,7 @@ request.getRequestDispatcher(profilePage)
                         if (!keys.next()) {
                             throw new SQLException("Generated user ID is missing.");
                         }
-                        accountId = keys.getInt(1);
+                        accountId = keys.getLong(1);
                     }
                 }
 

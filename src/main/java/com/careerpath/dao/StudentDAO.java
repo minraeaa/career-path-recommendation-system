@@ -104,8 +104,13 @@ public class StudentDAO {
         String updateGraduateSql =
                 "UPDATE GRADUATE SET GRADUATE_YEAR = ? WHERE USER_ID = ?";
 
-        if (isGraduate && graduateYear == null) return false;
-        if (!isGraduate && semester == null) return false;
+        if (isGraduate && (graduateYear == null || graduateYear < 1900
+                || graduateYear > java.time.Year.now().getValue())) {
+            return false;
+        }
+        if (!isGraduate && (semester == null || semester < 1 || semester > 8)) {
+            return false;
+        }
 
         try (Connection connection = DBConnection.getConnection()) {
             connection.setAutoCommit(false);
