@@ -58,9 +58,9 @@ public class ManageCareerController extends HttpServlet {
         return session;
     }
 
-    private int parsePositiveId(String value) {
+    private long parsePositiveId(String value) {
         try {
-            int id = Integer.parseInt(value);
+            long id = Long.parseLong(value);
             if (id <= 0) throw new NumberFormatException();
             return id;
         } catch (NumberFormatException ex) {
@@ -80,7 +80,7 @@ public class ManageCareerController extends HttpServlet {
 
         try {
             List<Career> careers = careerDAO.getAllCareers();
-            int careerId = careers.isEmpty() ? 0 : careers.get(0).getCareerId();
+            long careerId = careers.isEmpty() ? 0 : careers.get(0).getCareerId();
             String selected = request.getParameter("careerId");
             if (selected != null && !selected.isBlank()) careerId = parsePositiveId(selected);
 
@@ -104,7 +104,7 @@ public class ManageCareerController extends HttpServlet {
 
             List<CareerRequirement> requirements = careerId == 0
                     ? List.of() : requirementDAO.getByCareerId(careerId);
-            Map<Integer, CareerRequirementRule> rulesByRequirementId = new LinkedHashMap<>();
+            Map<Long, CareerRequirementRule> rulesByRequirementId = new LinkedHashMap<>();
             int activeRuleCount = 0;
             for (CareerRequirement requirement : requirements) {
                 List<CareerRequirementRule> rules =
@@ -138,7 +138,7 @@ public class ManageCareerController extends HttpServlet {
                 return;
             }
             if (editValue != null && !editValue.isBlank()) {
-                int requirementId = parsePositiveId(editValue);
+                long requirementId = parsePositiveId(editValue);
                 CareerRequirement editing = requirementDAO.getById(requirementId);
                 if (editing == null || editing.getCareerId() != careerId) {
                     response.sendError(HttpServletResponse.SC_NOT_FOUND, "Requirement not found.");
@@ -178,7 +178,7 @@ public class ManageCareerController extends HttpServlet {
         }
 
         try {
-            int careerId = parsePositiveId(request.getParameter("careerId"));
+            long careerId = parsePositiveId(request.getParameter("careerId"));
             if (!careerDAO.exists(careerId)) {
                 response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid career.");
                 return;
@@ -189,7 +189,7 @@ public class ManageCareerController extends HttpServlet {
                 CareerRequirement requirement = readRequirement(request, careerId);
 
                 // When editing, exclude the current row from the duplicate check.
-                int editingRequirementId = 0;
+                long editingRequirementId = 0;
                 if ("update".equals(action)) {
                     editingRequirementId = parsePositiveId(
                             request.getParameter("requirementId"));
@@ -232,14 +232,14 @@ public class ManageCareerController extends HttpServlet {
                 ruleDAO.saveSingleRule(rule);
             } else if ("activateRequirement".equals(action)
                     || "deactivateRequirement".equals(action)) {
-                int requirementId = parsePositiveId(request.getParameter("requirementId"));
+                long requirementId = parsePositiveId(request.getParameter("requirementId"));
                 boolean active = "activateRequirement".equals(action);
                 if (!requirementDAO.setActive(requirementId, careerId, active)) {
                     response.sendError(HttpServletResponse.SC_NOT_FOUND, "Requirement not found.");
                     return;
                 }
             } else if ("activateRule".equals(action) || "deactivateRule".equals(action)) {
-                int requirementId = parsePositiveId(request.getParameter("requirementId"));
+                long requirementId = parsePositiveId(request.getParameter("requirementId"));
                 long ruleId = Long.parseLong(request.getParameter("ruleId"));
                 if (ruleId <= 0) throw new IllegalArgumentException("Invalid rule ID.");
                 CareerRequirement parent = requirementDAO.getById(requirementId);
@@ -267,7 +267,7 @@ public class ManageCareerController extends HttpServlet {
         }
     }
 
-    private CareerRequirement readRequirement(HttpServletRequest request, int careerId) {
+    private CareerRequirement readRequirement(HttpServletRequest request, long careerId) {
         String type = request.getParameter("requirementType");
         String name = request.getParameter("requirementName");
         String description = request.getParameter("description");

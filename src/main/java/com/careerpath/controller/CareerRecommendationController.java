@@ -1,6 +1,5 @@
 package com.careerpath.controller;
 
-import com.careerpath.service.CareerRuleScoringService;
 import com.careerpath.service.CareerRuleScoringService.ScoreReport;
 import com.careerpath.dao.CareerDAO;
 import com.careerpath.dao.CareerRecommendationDAO;
@@ -36,9 +35,6 @@ public class CareerRecommendationController extends HttpServlet {
     private final CareerRecommendationDAO recommendationDAO =
         new CareerRecommendationDAO();
 
-    private final CareerRuleScoringService scoringService =
-        new CareerRuleScoringService();
-
     private final CareerRankingService rankingService =
         new CareerRankingService();
 
@@ -71,44 +67,6 @@ private HttpSession requireStudent(
 
     return session;
 }
-
-    // =====================================================
-    // LOAD SOFTWARE DEVELOPER SCORE
-    // =====================================================
-
-    private void loadSoftwareDeveloperScore(
-            HttpServletRequest request,
-            HttpSession session) {
-
-        Object accountIdObject = session.getAttribute("accountId");
-
-        if (!(accountIdObject instanceof Number)) {
-            return;
-        }
-
-        long accountId = ((Number) accountIdObject).longValue();
-
-        try {
-
-            ScoreReport report =
-                scoringService.scoreSoftwareDeveloper(accountId);
-
-            request.setAttribute(
-                "softwareDeveloperScore",
-                report
-            );
-
-        } catch (SQLException
-                | IllegalStateException
-                | IllegalArgumentException ex) {
-
-            getServletContext().log(
-                "Unable to calculate Software Developer score",
-                ex
-            );
-        }
-    }
-
 
     // =====================================================
     // DISPLAY CAREER RECOMMENDATIONS
@@ -160,8 +118,6 @@ private HttpSession requireStudent(
 
             request.setAttribute("careers", careers);
 
-            loadSoftwareDeveloperScore(request, session);
-
             // Calculate career scores and ranking.
             CareerRankingService.RankingResult ranking =
                 rankingService.rank(accountId, careers);
@@ -192,7 +148,7 @@ private HttpSession requireStudent(
                     CareerRecommendation recommendation =
                         new CareerRecommendation();
 
-                    recommendation.setCareerId(Math.toIntExact(careerId));
+                    recommendation.setCareerId(careerId);
 
                     recommendation.setSuitabilityScore(
                         score.getSuitabilityPercent()
@@ -237,6 +193,11 @@ private HttpSession requireStudent(
             request.setAttribute(
                 "rankingReady",
                 ranking.isRankingReady()
+            );
+
+            request.setAttribute(
+                "rankingDiagnostics",
+                ranking.getDiagnostics()
             );
 
             System.out.println(
@@ -322,7 +283,7 @@ private HttpSession requireStudent(
                 if (score == null || rank == null || score.getSuitabilityPercent() == null) continue;
 
                 CareerRecommendation item = new CareerRecommendation();
-                item.setCareerId(Math.toIntExact(careerId));
+                item.setCareerId(careerId);
                 item.setSuitabilityScore(score.getSuitabilityPercent());
                 item.setRanking(rank);
                 recommendations.add(item);

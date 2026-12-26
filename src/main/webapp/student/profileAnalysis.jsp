@@ -300,7 +300,7 @@ Long selectedCareerId = selectedCareerValue instanceof Number
     font-weight: 600;
 }
 
-.career-analysis-form select {
+.career-analysis-form input {
     width: 100%;
     padding: 12px 14px;
     border: 1px solid #e2dcef;
@@ -310,12 +310,15 @@ Long selectedCareerId = selectedCareerValue instanceof Number
     font-family: inherit;
     font-size: 13px;
     outline: none;
-    cursor: pointer;
 }
 
-.career-analysis-form select:focus {
+.career-analysis-form input:focus {
     border-color: #9283dc;
     box-shadow: 0 0 0 3px rgba(146, 131, 220, 0.12);
+}
+
+.career-analysis-form button {
+    margin-top: 10px;
 }
 
 .feature-career-context {
@@ -383,42 +386,28 @@ Long selectedCareerId = selectedCareerValue instanceof Number
               action="<%= escapeHtml(ctx) %>/student/profile-analysis"
               class="career-analysis-form">
 
-            <label for="analysisCareer">Select a career</label>
+            <label for="analysisCareerSearch">Search and select a career</label>
 
-            <select id="analysisCareer"
-                    name="careerId"
-                    onchange="this.form.submit()"
-                    required>
+            <input type="text"
+                   id="analysisCareerSearch"
+                   name="careerName"
+                   list="analysisCareerOptions"
+                   value="<%= selectedCareerName == null ? "" : escapeHtml(selectedCareerName) %>"
+                   placeholder="Type a career name..."
+                   autocomplete="off"
+                   required>
 
-                <option value="">Select a career</option>
-
+            <datalist id="analysisCareerOptions">
                 <% for (Map<String, Object> career : careerOptions) {
-
-                    long careerId =
-                        ((Number) career.get("id")).longValue();
-
-                    String careerName =
-                        String.valueOf(career.get("name"));
-
+                    String careerName = String.valueOf(career.get("name"));
                 %>
-
-                    <option value="<%= careerId %>"
-                        <%= selectedCareerId != null
-                            && selectedCareerId.longValue() == careerId
-                            ? "selected"
-                            : "" %>>
-
-                        <%= escapeHtml(careerName) %>
-
-                    </option>
-
+                    <option value="<%= escapeHtml(careerName) %>"></option>
                 <% } %>
+            </datalist>
 
-            </select>
-
-            <noscript>
-                <button type="submit">Analyse Career</button>
-            </noscript>
+            <button type="submit" class="ia-link" style="border:0;cursor:pointer;">
+                <i class="bi bi-search"></i> Analyse Career
+            </button>
 
         </form>
 
@@ -458,19 +447,29 @@ Long selectedCareerId = selectedCareerValue instanceof Number
                             <span class="ia-competency-count"><%= strengths.size() %></span>
                         </div>
                         <p class="ia-competency-subtitle">
-                            Requirements you have reported in your profile that match this career.
+                            Technical skills and tools recorded in your Portfolio, plus personal skills assessed through your latest LSAS assessment.
                         </p>
                         <% if (strengths.isEmpty()) { %>
                             <div class="ia-competency-empty">
-                                No matching technical skills or tools are currently listed in your profile.
-                                You can update your Portfolio.
+                                No matching career requirements were found in your Portfolio or latest LSAS assessment.
                             </div>
                         <% } else { %>
                             <div class="ia-competency-list">
                                 <% for (RuleOutcome item : strengths) { %>
                                     <div class="ia-competency-item">
                                         <i class="bi bi-check-circle-fill"></i>
-                                        <span><%= escapeHtml(item.getRequirementName()) %></span>
+                                        <span>
+                                            <%= escapeHtml(item.getRequirementName()) %>
+                                            <% if ("PERSONAL_SKILL".equals(item.getRequirementType())) { %>
+                                                <small style="display:block;font-size:11px;font-weight:400;opacity:.8;margin-top:3px;">
+                                                    Personal skill · LSAS: <%= String.format(Locale.US, "%.2f", 1.0 + 4.0 * item.getMatchFactor()) %> / 5
+                                                </small>
+                                            <% } else { %>
+                                                <small style="display:block;font-size:11px;font-weight:400;opacity:.8;margin-top:3px;">
+                                                    <%= "TOOL".equals(item.getRequirementType()) ? "Tool or technology" : "Technical skill" %>
+                                                </small>
+                                            <% } %>
+                                        </span>
                                     </div>
                                 <% } %>
                             </div>

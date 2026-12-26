@@ -161,7 +161,7 @@ public class CareerRecommendationDAO {
         "WHERE USER_ID = ? AND RUN_ID = ? " +
         "ORDER BY RANKING, CAREER_ID";
 
-    Map<Integer, CareerRecommendation> saved = new TreeMap<>();
+    Map<Long, CareerRecommendation> saved = new TreeMap<>();
 
     try (PreparedStatement statement =
             connection.prepareStatement(sql)) {
@@ -173,7 +173,7 @@ public class CareerRecommendationDAO {
 
             while (rs.next()) {
 
-                int careerId = rs.getInt("CAREER_ID");
+                long careerId = rs.getLong("CAREER_ID");
 
                 CareerRecommendation item =
                     new CareerRecommendation();
@@ -228,21 +228,21 @@ public class CareerRecommendationDAO {
 
         if (accountId <= 0 ||
             recommendations == null ||
-            recommendations.size() != 5) {
+            recommendations.isEmpty()) {
 
             throw new IllegalArgumentException(
-                "A valid account and five career recommendations are required."
+                "A valid account and at least one career recommendation are required."
             );
         }
 
-        Set<Integer> careerIds = new HashSet<>();
+        Set<Long> careerIds = new HashSet<>();
         Set<Integer> ranks = new HashSet<>();
         for (CareerRecommendation item : recommendations) {
 
             if (item == null ||
                 item.getCareerId() <= 0 ||
                 item.getRanking() < 1 ||
-                item.getRanking() > 5 ||
+                item.getRanking() > recommendations.size() ||
                 !careerIds.add(item.getCareerId()) ||
                 !ranks.add(item.getRanking()) ||
                 !Double.isFinite(item.getSuitabilityScore()) ||
@@ -251,6 +251,20 @@ public class CareerRecommendationDAO {
 
                 throw new IllegalArgumentException(
                     "Recommendation data is invalid."
+                );
+            }
+        }
+
+        if (ranks.size() != recommendations.size()) {
+            throw new IllegalArgumentException(
+                "Recommendation ranking positions must be unique."
+            );
+        }
+
+        for (int rank = 1; rank <= recommendations.size(); rank++) {
+            if (!ranks.contains(rank)) {
+                throw new IllegalArgumentException(
+                    "Recommendation ranking positions must be consecutive from 1."
                 );
             }
         }

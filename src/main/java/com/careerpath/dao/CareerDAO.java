@@ -25,7 +25,7 @@ public class CareerDAO {
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 Career career = new Career();
-                career.setCareerId(rs.getInt("CAREER_ID"));
+                career.setCareerId(rs.getLong("CAREER_ID"));
                 career.setCareerName(rs.getString("CAREER_NAME"));
                 career.setCareerDomain(rs.getString("CAREER_DOMAIN"));
                 career.setDescription(rs.getString("DESCRIPTION"));
@@ -36,13 +36,13 @@ public class CareerDAO {
         return careers;
     }
 
-    public boolean exists(int careerId) throws SQLException {
+    public boolean exists(long careerId) throws SQLException {
     String sql = "SELECT 1 FROM CAREER WHERE CAREER_ID = ?";
 
     try (Connection con = DBConnection.getConnection();
          PreparedStatement ps = con.prepareStatement(sql)) {
 
-        ps.setInt(1, careerId);
+        ps.setLong(1, careerId);
 
         try (ResultSet rs = ps.executeQuery()) {
             return rs.next();

@@ -14,14 +14,14 @@ import java.util.List;
 
 public class CareerRequirementRuleDAO {
 
-    public List<CareerRequirementRule> getByRequirementId(int requirementId) throws SQLException {
+    public List<CareerRequirementRule> getByRequirementId(long requirementId) throws SQLException {
         String sql = "SELECT RULE_ID, REQUIREMENT_ID, EVALUATE_TYPE, MATCH_METHOD, "
                 + "EXPECTED_VALUE, MIN_VALUE, MAX_VALUE, IS_ACTIVE "
                 + "FROM CAREER_REQUIREMENT_RULE WHERE REQUIREMENT_ID = ? ORDER BY RULE_ID";
         List<CareerRequirementRule> rules = new ArrayList<>();
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, requirementId);
+            ps.setLong(1, requirementId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) rules.add(map(rs));
             }
@@ -29,7 +29,7 @@ public class CareerRequirementRuleDAO {
         return rules;
     }
 
-    public List<CareerRequirementRule> getByCareerId(int careerId) throws SQLException {
+    public List<CareerRequirementRule> getByCareerId(long careerId) throws SQLException {
         String sql = "SELECT rr.RULE_ID, rr.REQUIREMENT_ID, rr.EVALUATE_TYPE, "
                 + "rr.MATCH_METHOD, rr.EXPECTED_VALUE, rr.MIN_VALUE, rr.MAX_VALUE, rr.IS_ACTIVE "
                 + "FROM CAREER_REQUIREMENT_RULE rr "
@@ -38,7 +38,7 @@ public class CareerRequirementRuleDAO {
         List<CareerRequirementRule> rules = new ArrayList<>();
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, careerId);
+            ps.setLong(1, careerId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) rules.add(map(rs));
             }
@@ -73,7 +73,7 @@ public class CareerRequirementRuleDAO {
             setDecimal(ps, 4, rule.getMinValue());
             setDecimal(ps, 5, rule.getMaxValue());
             ps.setLong(6, rule.getRuleId());
-            ps.setInt(7, rule.getRequirementId());
+            ps.setLong(7, rule.getRequirementId());
             return ps.executeUpdate() > 0;
         }
     }
@@ -90,20 +90,20 @@ public class CareerRequirementRuleDAO {
         }
     }
 
-    public boolean setActive(long ruleId, int requirementId, boolean active) throws SQLException {
+    public boolean setActive(long ruleId, long requirementId, boolean active) throws SQLException {
         String sql = "UPDATE CAREER_REQUIREMENT_RULE SET IS_ACTIVE = ? "
                 + "WHERE RULE_ID = ? AND REQUIREMENT_ID = ?";
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setBoolean(1, active);
             ps.setLong(2, ruleId);
-            ps.setInt(3, requirementId);
+            ps.setLong(3, requirementId);
             return ps.executeUpdate() > 0;
         }
     }
 
     private void bind(PreparedStatement ps, CareerRequirementRule rule) throws SQLException {
-        ps.setInt(1, rule.getRequirementId());
+        ps.setLong(1, rule.getRequirementId());
         ps.setString(2, rule.getEvaluateType());
         ps.setString(3, rule.getMatchMethod());
         ps.setString(4, rule.getExpectedValue());
@@ -120,7 +120,7 @@ public class CareerRequirementRuleDAO {
     private CareerRequirementRule map(ResultSet rs) throws SQLException {
         CareerRequirementRule rule = new CareerRequirementRule();
         rule.setRuleId(rs.getLong("RULE_ID"));
-        rule.setRequirementId(rs.getInt("REQUIREMENT_ID"));
+        rule.setRequirementId(rs.getLong("REQUIREMENT_ID"));
         rule.setEvaluateType(rs.getString("EVALUATE_TYPE"));
         rule.setMatchMethod(rs.getString("MATCH_METHOD"));
         rule.setExpectedValue(rs.getString("EXPECTED_VALUE"));

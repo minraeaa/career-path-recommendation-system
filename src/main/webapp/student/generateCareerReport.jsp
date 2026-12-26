@@ -44,7 +44,7 @@
 </head>
 <body class="dashboard-body">
 <div class="student-dashboard">
-<% request.setAttribute("activeStudentNav", "careers"); %>
+<% request.setAttribute("activeStudentNav", "generate-report"); %>
 <%@ include file="/student/studentSidebar.jspf" %>
 <main class="student-main">
 <header class="dashboard-header">
@@ -124,7 +124,20 @@
                     }
                 %>
             </div>
-        </section>
+                </section>
+
+        <div class="report-actions">
+            <button type="submit" class="report-submit">
+                <i class="bi bi-file-earmark-pdf"></i>
+                Generate Selected Reports
+            </button>
+
+            <a href="<%=escReport(ctx)%>/student/career-reports"
+               class="report-link">
+                View Previously Generated Reports
+            </a>
+        </div>
+
     </form>
 <% } %>
 </div>

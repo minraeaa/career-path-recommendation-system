@@ -18,8 +18,8 @@ private String category(String type) {
 <%
 List<Career> careers = (List<Career>) request.getAttribute("careers");
 List<CareerRequirement> requirements = (List<CareerRequirement>) request.getAttribute("requirements");
-Map<Integer,CareerRequirementRule> rules = (Map<Integer,CareerRequirementRule>) request.getAttribute("rulesByRequirementId");
-Integer selectedCareerId = (Integer) request.getAttribute("selectedCareerId");
+Map<Long,CareerRequirementRule> rules = (Map<Long,CareerRequirementRule>) request.getAttribute("rulesByRequirementId");
+Long selectedCareerId = (Long) request.getAttribute("selectedCareerId");
 String adminName = (String) request.getAttribute("adminName");
 if (adminName == null || adminName.isBlank()) adminName = "Administrator";
 String ctx = request.getContextPath();
@@ -109,7 +109,32 @@ for (CareerRequirement r : requirements) {
 <nav class="dashboard-menu">
 <a href="<%=esc(ctx)%>/admin/dashboard" class="dashboard-menu-item"><i class="bi bi-grid"></i><span>Dashboard</span></a>
 <a href="<%=esc(ctx)%>/admin/assessment-questions" class="dashboard-menu-item"><i class="bi bi-clipboard-check"></i><span>Assessment Questions</span></a>
-<a href="<%=esc(ctx)%>/admin/career-requirements" class="dashboard-menu-item active" aria-current="page"><i class="bi bi-briefcase"></i><span>Career Requirements</span></a>
+
+<button type="button"
+        class="dashboard-menu-item active"
+        id="careerRequirementsToggle"
+        aria-expanded="true"
+        aria-controls="careerRequirementsSubmenu"
+        style="width:100%;border:0;background:transparent;text-align:left;cursor:pointer;">
+    <i class="bi bi-briefcase"></i>
+    <span>Career Requirements</span>
+    <i class="bi bi-chevron-down" id="careerRequirementsArrow" style="margin-left:auto;"></i>
+</button>
+
+<div id="careerRequirementsSubmenu">
+    <a href="<%=esc(ctx)%>/admin/career-requirements"
+       class="dashboard-menu-item active"
+       aria-current="page"
+       style="padding-left:42px;">
+        <i class="bi bi-list-check"></i><span>Manage Requirements</span>
+    </a>
+    <a href="<%=esc(ctx)%>/admin/career-discovery"
+       class="dashboard-menu-item"
+       style="padding-left:42px;">
+        <i class="bi bi-search"></i><span>Career Discovery</span>
+    </a>
+</div>
+
 <a href="<%=esc(ctx)%>/admin/career-reports" class="dashboard-menu-item"><i class="bi bi-file-earmark-pdf"></i><span>Career Reports</span></a>
 </nav></div>
 <div class="sidebar-footer"><a href="<%=esc(ctx)%>/logout" class="dashboard-menu-item"><i class="bi bi-box-arrow-right"></i><span>Logout</span></a></div>
@@ -194,6 +219,22 @@ session.removeAttribute("careerScanMessageType");
 (function(){
  const toggle=document.getElementById('sidebarToggle');
  if(toggle){toggle.addEventListener('click',function(){document.getElementById('adminDashboardLayout').classList.toggle('sidebar-collapsed');toggle.setAttribute('aria-expanded',String(!document.getElementById('adminDashboardLayout').classList.contains('sidebar-collapsed')));});}
+ const careerToggle=document.getElementById('careerRequirementsToggle');
+ const careerSubmenu=document.getElementById('careerRequirementsSubmenu');
+ const careerArrow=document.getElementById('careerRequirementsArrow');
+
+ if(careerToggle && careerSubmenu){
+   careerToggle.addEventListener('click',function(){
+     const isOpen=careerSubmenu.style.display!=='none';
+     careerSubmenu.style.display=isOpen?'none':'block';
+     careerToggle.setAttribute('aria-expanded',String(!isOpen));
+     if(careerArrow){
+       careerArrow.classList.toggle('bi-chevron-down',isOpen);
+       careerArrow.classList.toggle('bi-chevron-up',!isOpen);
+     }
+   });
+ }
+
  const buttons=document.querySelectorAll('[data-filter]');
  const rows=document.querySelectorAll('#requirementRows tr[data-type]');
  buttons.forEach(button=>button.addEventListener('click',function(){

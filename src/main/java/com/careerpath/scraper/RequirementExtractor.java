@@ -64,6 +64,10 @@ public class RequirementExtractor {
                 "detail oriented"
         ));
 
+        REQUIREMENT_KEYWORDS.put("Creativity", List.of(
+        "creativity", "creative thinking", "creative skills"
+));
+
         // Tools
         REQUIREMENT_KEYWORDS.put("Microsoft Excel", List.of(
                 "microsoft excel", "ms excel", "excel"
@@ -92,6 +96,38 @@ public class RequirementExtractor {
         REQUIREMENT_KEYWORDS.put("Google Sheets", List.of(
                 "google sheets"
         ));
+
+
+        // Existing LSAS Personal Skills
+
+        REQUIREMENT_KEYWORDS.put("Teamwork", List.of(
+                "teamwork", "team work"
+        ));
+
+        REQUIREMENT_KEYWORDS.put("Goal Setting", List.of(
+                "goal setting", "goal-setting"
+        ));
+
+        REQUIREMENT_KEYWORDS.put("Time Management", List.of(
+                "time management", "time-management"
+        ));
+
+        REQUIREMENT_KEYWORDS.put("Emotional Skills", List.of(
+                "emotional skills"
+        ));
+
+        REQUIREMENT_KEYWORDS.put("Interpersonal Communication", List.of(
+                "interpersonal communication"
+        ));
+
+        REQUIREMENT_KEYWORDS.put("Social Skills", List.of(
+                "social skills"
+        ));
+
+        REQUIREMENT_KEYWORDS.put("Leadership", List.of(
+                "leadership skills", "leadership"
+        ));
+
     }
 
     public Map<String, Integer> extractRequirements(String description) {
@@ -146,14 +182,26 @@ public class RequirementExtractor {
     }
 
     
+
 public String getRequirementType(String requirementName) {
 
     switch (requirementName) {
 
+        // Personal skills supported by LSAS
+        case "Teamwork":
+        case "Goal Setting":
+        case "Time Management":
+        case "Emotional Skills":
+        case "Interpersonal Communication":
+        case "Social Skills":
+        case "Leadership":
         case "Problem Solving":
+
+        // Extracted personal skills that will be filtered out
         case "Communication":
         case "Analytical Thinking":
         case "Attention to Detail":
+        case "Creativity":
             return "PERSONAL_SKILL";
 
         case "Microsoft Excel":

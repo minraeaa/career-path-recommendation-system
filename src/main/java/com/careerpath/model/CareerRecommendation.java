@@ -7,7 +7,7 @@ public class CareerRecommendation {
     private long recommendationId;
     private long runId;
     private long accountId;
-    private int careerId;
+    private long careerId;
     private double suitabilityScore;
     private int ranking;
     private LocalDateTime recommendationDate;
@@ -36,11 +36,11 @@ public class CareerRecommendation {
         this.accountId = accountId;
     }
 
-    public int getCareerId() {
+    public long getCareerId() {
         return careerId;
     }
 
-    public void setCareerId(int careerId) {
+    public void setCareerId(long careerId) {
         this.careerId = careerId;
     }
 

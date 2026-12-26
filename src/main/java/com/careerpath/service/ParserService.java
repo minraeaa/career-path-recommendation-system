@@ -11,12 +11,8 @@ import java.util.regex.Pattern;
 public class ParserService {
 
     private static final Pattern PART_PATTERN =
-            Pattern.compile("\\bPART\\s*(\\d+)\\b",
-                    Pattern.CASE_INSENSITIVE);
-
-    private static final Pattern SESSION_PATTERN =
             Pattern.compile(
-                    "(\\d{5})\\s*-\\s*SESSION\\s*(\\d+)\\s+(\\d{4}/\\d{4})",
+                    "\\b(?:PART|SEMESTER)\\s*(\\d+)\\b",
                     Pattern.CASE_INSENSITIVE
             );
 
@@ -32,30 +28,29 @@ public class ParserService {
                     Pattern.CASE_INSENSITIVE
             );
 
-    private static final Pattern FINAL_GRADE_PATTERN =
-            Pattern.compile(
-                    "^(.*?)\\s+(\\d+\\.\\d{2})\\s+(" + GRADE + ")$",
-                    Pattern.CASE_INSENSITIVE
-            );
+    // Existing format: course name, grade point, credit, grade
+    private static final Pattern GRADE_POINT_PATTERN =
+        Pattern.compile(
+                "^(.*?)\\s+(\\d+(?:\\.\\d+)?)\\s+(\\d+(?:\\.\\d+)?)\\s+("
+                + GRADE + ")(?:\\s+[A-Z]{1,5})?$",
+                Pattern.CASE_INSENSITIVE
+        );
 
-    private static final Pattern FINAL_CREDIT_PATTERN =
+    // New format: course name, credit, grade
+    private static final Pattern CREDIT_GRADE_PATTERN =
             Pattern.compile(
-                    "^(.*?)\\s+\\d+(?:\\.\\d+)?$"
+                    "^(.*?)\\s+(\\d+(?:\\.\\d+)?)\\s+(" + GRADE + ")$",
+                    Pattern.CASE_INSENSITIVE
             );
 
     private static final Pattern CGPA_PATTERN =
             Pattern.compile(
-                    "\\bFINAL\\s+CGPA\\b",
+                    "\\b(?:FINAL\\s+CGPA|OVERALL\\s+CGPA)\\b",
                     Pattern.CASE_INSENSITIVE
             );
 
     private static final Pattern CGPA_VALUE_PATTERN =
-            Pattern.compile("\\b([0-4]\\.\\d{2})\\b");
-
-
-    // =====================================================
-    // PARSE ACADEMIC RESULTS
-    // =====================================================
+            Pattern.compile("\\b([0-4](?:\\.\\d{1,2})?)\\b");
 
     public List<AcademicResult> parseAcademicResults(String text) {
 
@@ -69,7 +64,6 @@ public class ParserService {
         String[] lines = text.split("\\R");
 
         int currentSemester = 0;
-
         StringBuilder courseBuffer = null;
         String currentCourseCode = null;
 
@@ -81,94 +75,97 @@ public class ParserService {
                 continue;
             }
 
-            // -----------------------------------------
-            // SESSION INFORMATION
-            // -----------------------------------------
+            Matcher semesterMatcher = PART_PATTERN.matcher(line);
 
-            Matcher sessionMatcher =
-                    SESSION_PATTERN.matcher(line);
+            if (semesterMatcher.find()) {
 
-            if (sessionMatcher.find()) {
-
-                System.out.println(
-                        "Session code: " + sessionMatcher.group(1)
-                        + " | Session: " + sessionMatcher.group(2)
-                        + " | Academic year: " + sessionMatcher.group(3)
-                );
-
-                // Do NOT continue here.
-                // The same line also contains PART information.
-            }
-
-            // -----------------------------------------
-            // PART / SEMESTER DETECTION
-            // -----------------------------------------
-
-            Matcher partMatcher =
-                    PART_PATTERN.matcher(line);
-
-            if (partMatcher.find()) {
-
-                // Finish the previous course before changing semester.
                 if (courseBuffer != null) {
-
                     parseCourse(
                             currentCourseCode,
                             courseBuffer.toString(),
                             currentSemester,
                             results
                     );
-
-                    courseBuffer = null;
-                    currentCourseCode = null;
                 }
 
-                currentSemester =
-                        Integer.parseInt(partMatcher.group(1));
+                currentCourseCode = null;
+                courseBuffer = null;
+
+                int detectedSemester =
+        Integer.parseInt(semesterMatcher.group(1));
+
+if (detectedSemester < 1 || detectedSemester > 8) {
+    currentSemester = 0;
+    continue;
+}
+
+currentSemester = detectedSemester;
 
                 System.out.println(
-                        "Current PART / Semester: " + currentSemester
+                        "Detected semester: " + currentSemester
                 );
 
                 continue;
             }
 
-            // Ignore content before the first PART.
-            if (currentSemester == 0) {
+            if (currentSemester < 1 || currentSemester > 8) {
                 continue;
             }
-
-            // -----------------------------------------
-            // IGNORE HEADINGS AND SUMMARY INFORMATION
-            // -----------------------------------------
 
             String upper = line.toUpperCase();
 
-            if (upper.contains("COURSE CODE")
-                    || upper.contains("COURSE NAME")
-                    || upper.contains("GRADE POINT")
-                    || upper.contains("PART TOTAL")
-                    || upper.contains("GPA:")
-                    || upper.contains("ACADEMIC RESULTS")
-                    || upper.contains("FICTIONAL TEST DATA")
-                    || upper.contains("CONTINUED")
-                    || upper.contains("ACADEMIC MINI TRANSCRIPT")) {
+            // Detect transcript summary and footer information.
+boolean summaryLine =
+        upper.contains("THIS IS COMPUTER GENERATED")
+        || upper.startsWith("GPA :")
+        || upper.startsWith("GPA:")
+        || upper.startsWith("UNITS OBTAINED")
+        || upper.contains("AD DATE")
+        || upper.contains("OVERALL SUMMARY")
+        || upper.contains("OVERALL CGPA")
+        || upper.contains("CAREER INTEREST")
+        || upper.contains("DOCUMENT TYPE")
+        || upper.contains("IMPORTANT:");
 
-                continue;
-            }
+if (summaryLine) {
 
-            // -----------------------------------------
-            // IDENTIFY THE START OF A COURSE
-            // -----------------------------------------
+    // Process the previous course before skipping the summary.
+    if (courseBuffer != null) {
+
+        parseCourse(
+                currentCourseCode,
+                courseBuffer.toString(),
+                currentSemester,
+                results
+        );
+
+        courseBuffer = null;
+        currentCourseCode = null;
+    }
+
+    continue;
+}
+
+// Ignore ordinary table headers and irrelevant document information.
+if (upper.contains("COURSE CODE")
+        || upper.contains("COURSE TITLE")
+        || upper.contains("COURSE NAME")
+        || upper.contains("CREDIT")
+        || upper.contains("ACADEMIC RESULTS")
+        || upper.contains("SEMESTER GPA")
+        || upper.contains("FICTIONAL")
+        || upper.contains("NOT AN OFFICIAL")
+        || upper.contains("NOT VALID")) {
+
+    continue;
+}
 
             Matcher courseMatcher =
                     COURSE_START_PATTERN.matcher(line);
 
             if (courseMatcher.matches()) {
 
-                // Save the previous course first.
                 if (courseBuffer != null) {
-
                     parseCourse(
                             currentCourseCode,
                             courseBuffer.toString(),
@@ -186,17 +183,11 @@ public class ParserService {
 
             } else if (courseBuffer != null) {
 
-                // Continuation line of the current course.
                 courseBuffer.append(" ").append(line);
             }
         }
 
-        // -----------------------------------------
-        // PROCESS THE LAST COURSE
-        // -----------------------------------------
-
         if (courseBuffer != null) {
-
             parseCourse(
                     currentCourseCode,
                     courseBuffer.toString(),
@@ -212,11 +203,6 @@ public class ParserService {
         return results;
     }
 
-
-    // =====================================================
-    // PARSE ONE COURSE
-    // =====================================================
-
     private boolean parseCourse(
             String courseCode,
             String courseText,
@@ -227,79 +213,70 @@ public class ParserService {
                 || courseText == null
                 || semester < 1
                 || semester > 8) {
-
             return false;
         }
 
         String content = cleanLine(courseText);
 
-        // Find grade point and grade at the end.
-        Matcher gradeMatcher =
-                FINAL_GRADE_PATTERN.matcher(content);
+// Remove transcript summary information that may
+// accidentally be appended to the final course.
+content = content.replaceAll(
+    "(?i)\\s*(OVERALL SUMMARY|OVERALL CGPA|"
+    + "CAREER INTEREST|ACADEMIC RECORD|"
+    + "DOCUMENT TYPE|IMPORTANT:).*",
+    ""
+).trim();
 
-        if (!gradeMatcher.matches()) {
+        Double gradePoint = null;
+        String grade;
+        String courseName;
 
-            System.out.println(
-                    "UNPARSED COURSE: "
-                    + courseCode + " | " + content
-            );
+        Matcher gradePointMatcher =
+                GRADE_POINT_PATTERN.matcher(content);
 
+        if (gradePointMatcher.matches()) {
+
+            courseName = gradePointMatcher.group(1).trim();
+
+            gradePoint = Double.parseDouble(
+        gradePointMatcher.group(3)
+);
+
+            grade = gradePointMatcher.group(4).toUpperCase();
+
+        } else {
+
+            Matcher creditGradeMatcher =
+                    CREDIT_GRADE_PATTERN.matcher(content);
+
+            if (!creditGradeMatcher.matches()) {
+
+                System.out.println(
+                        "UNPARSED COURSE: "
+                        + courseCode + " | " + content
+                );
+
+                return false;
+            }
+
+            courseName =
+                    creditGradeMatcher.group(1).trim();
+
+            grade =
+                    creditGradeMatcher.group(3).toUpperCase();
+
+            // No numeric grade point was supplied.
+            gradePoint = null;
+        }
+
+        courseName = cleanLine(courseName);
+
+        if (courseName.isEmpty()) {
             return false;
         }
 
-        String beforeGrade = gradeMatcher.group(1).trim();
-
-        double gradePoint =
-                Double.parseDouble(gradeMatcher.group(2));
-
-        String grade =
-                gradeMatcher.group(3).toUpperCase();
-
-        // -----------------------------------------
-        // REMOVE KNOWN EXTRACTION ARTEFACTS
-        // -----------------------------------------
-
-        beforeGrade = beforeGrade
-                .replaceAll("(?i)\\bICIA\\b", " ")
-                .replaceAll("(?i)\\bCIAL\\b", " ")
-                .replaceAll("(?i)\\bNOT\\b", " ")
-                .replaceAll("\\?\\s*N\\s*O\\b", " ")
-                .replaceAll("\\s+", " ")
-                .trim();
-
-        // Remove the credit value at the end.
-        Matcher creditMatcher =
-                FINAL_CREDIT_PATTERN.matcher(beforeGrade);
-
-        if (!creditMatcher.matches()) {
-
-            System.out.println(
-                    "UNPARSED COURSE CREDIT: "
-                    + courseCode + " | " + beforeGrade
-            );
-
-            return false;
-        }
-
-        String courseName =
-                creditMatcher.group(1).trim();
-
-        // Handle the known extraction artefact in this test transcript.
-        courseName = courseName.replaceFirst(
-                "(?i)^SA(?=OPERATING SYSTEMS$)",
-                ""
-        ).trim();
-
-        courseName = courseName.replaceAll("\\s+", " ");
-
-        if (courseName.isEmpty()
-                || gradePoint < 0
-                || gradePoint > 4.0) {
-
-            System.out.println(
-                    "INVALID COURSE: " + courseCode
-            );
-
+        if (gradePoint != null
+                && (gradePoint < 0 || gradePoint > 4.0)) {
             return false;
         }
 
@@ -313,20 +290,14 @@ public class ParserService {
         );
     }
 
-
-    // =====================================================
-    // ADD COURSE
-    // =====================================================
-
     private boolean addCourse(
             List<AcademicResult> results,
             String courseCode,
             String courseName,
-            double gradePoint,
+            Double gradePoint,
             String grade,
             int semester) {
 
-        // Prevent duplicate records.
         for (AcademicResult existing : results) {
 
             if (existing.getCourseCode() != null
@@ -361,17 +332,12 @@ public class ParserService {
                 + gradePoint
                 + " | Grade: "
                 + grade
-                + " | PART: "
+                + " | Semester: "
                 + semester
         );
 
         return true;
     }
-
-
-    // =====================================================
-    // CLEAN EXTRACTED TEXT
-    // =====================================================
 
     private String cleanLine(String line) {
 
@@ -385,11 +351,6 @@ public class ParserService {
                 .trim();
     }
 
-
-    // =====================================================
-    // PARSE FINAL CGPA
-    // =====================================================
-
     public Double parseFinalCgpa(String text) {
 
         if (text == null || text.trim().isEmpty()) {
@@ -401,7 +362,7 @@ public class ParserService {
 
         if (!headingMatcher.find()) {
 
-            System.out.println("FINAL CGPA heading not found.");
+            System.out.println("CGPA heading not found.");
 
             return null;
         }

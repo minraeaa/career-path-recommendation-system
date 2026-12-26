@@ -314,6 +314,9 @@ boolean rankingReady = Boolean.TRUE.equals(
 
     Integer careerRank =
         ranksByCareerId.get(cardCareerId);
+
+    int totalRankedCareers = ranksByCareerId.size();
+
 %>
 
 <% if (cardScore != null) { %>
@@ -378,7 +381,7 @@ boolean rankingReady = Boolean.TRUE.equals(
                         Top Match ·
                     <% } %>
 
-                    Rank #<%= careerRank %> of 5
+                   Rank #<%= careerRank %> of <%= totalRankedCareers %>
 
                 </div>
 
@@ -448,46 +451,13 @@ boolean rankingReady = Boolean.TRUE.equals(
 
         </section>
 
-
-        <!-- CAREER REPORT GENERATION -->
-        <% String generatedCount = request.getParameter("reportsGenerated"); %>
-        <section class="rec-section" aria-labelledby="careerReportTitle">
-            <div class="rec-section-header">
-                <div>
-                    <span class="rec-eyebrow">CAREER REPORTS</span>
-                    <h2 id="careerReportTitle">Generate Your Career Reports</h2>
-                    <p>Generate individual PDF reports for each evaluated career and one combined report.</p>
-                </div>
-            </div>
-            <% if (generatedCount != null) { %>
-                <p role="status" class="rec-info-note">
-                    <i class="bi bi-check-circle"></i>
-                    Report generation completed. <%= esc(generatedCount) %> PDF report files were created.
-                </p>
-            <% } %>
-            <% if (rankingReady) { %>
-                <form method="post" action="<%= esc(ctx) %>/student/career-recommendations">
-                    <button type="submit" class="rec-primary-button">
-                        <i class="bi bi-file-earmark-pdf"></i> Generate PDF Reports
-                    </button>
-                </form>
-            <% } else { %>
-                <p class="rec-info-note">
-                    <i class="bi bi-info-circle"></i>
-                    Complete the required profile information and assessments to enable report generation.
-                </p>
-            <% } %>
-        </section>
-
         <!-- FOOTER NOTE -->
 
         <div class="rec-info-note">
 
             <i class="bi bi-info-circle"></i>
 
-            Personalized suitability scores will appear
-            once the career requirements knowledge base
-            has been completed.
+            Personalized suitability scores are displayed for careers with complete and valid requirement data.
 
         </div>
 

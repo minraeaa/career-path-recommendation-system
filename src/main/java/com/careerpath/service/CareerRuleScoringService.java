@@ -14,21 +14,17 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Scores a career from active CAREER_REQUIREMENT records and their active
- * CAREER_REQUIREMENT_RULE records. The four requirement categories each
- * contribute 25% to the final suitability score.
+ * Scores any career from its active CAREER_REQUIREMENT records and active rules.
+ * Each category configured for that career contributes equally to its final score.
+ * NORMALIZED_RANGE and BINARY_MATCH remain the requirement-level evaluation methods.
  */
 public final class CareerRuleScoringService {
-    private static final String[] CAREER_NAMES = {
-        "Software Developer", "Full Stack Developer", "Backend Developer",
-        "Frontend Developer", "Mobile Application Developer"
-    };
 
     public ScoreReport scoreSoftwareDeveloper(long accountId) throws SQLException {
         try (Connection connection = DBConnection.getConnection();
              PreparedStatement ps = connection.prepareStatement(
                      "SELECT CAREER_ID FROM CAREER WHERE CAREER_NAME = ? ORDER BY CAREER_ID LIMIT 1")) {
-            ps.setString(1, CAREER_NAMES[0]);
+            ps.setString(1, "Software Developer");
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) throw new IllegalStateException("Software Developer career is missing.");
                 return scoreWithConnection(connection, accountId, rs.getLong("CAREER_ID"));
@@ -49,9 +45,6 @@ public final class CareerRuleScoringService {
         }
 
         String careerName = loadCareerName(connection, careerId);
-        if (!isSupportedCareer(careerName)) {
-            throw new IllegalArgumentException("Unsupported recommendation career: " + careerName);
-        }
 
         List<Rule> rules = loadRules(connection, careerId);
         List<String> missing = new ArrayList<>();
@@ -61,11 +54,10 @@ public final class CareerRuleScoringService {
 
         int[] categoryCounts = new int[4];
         for (Rule rule : rules) categoryCounts[rule.category]++;
-        String[] categoryNames = {"academic", "personal skills", "technical skills", "tools"};
-        for (int i = 0; i < categoryCounts.length; i++) {
-            if (categoryCounts[i] == 0) {
-                missing.add("No active " + categoryNames[i]
-                        + " evaluation rules are configured for this career.");
+        int activeCategoryCount = 0;
+        for (int count : categoryCounts) {
+            if (count > 0) {
+                activeCategoryCount++;
             }
         }
 
@@ -106,15 +98,24 @@ public final class CareerRuleScoringService {
 
         double categoryAverageTotal = 0.0;
         for (int category = 0; category < categoryScores.length; category++) {
+            if (categoryCounts[category] == 0) {
+                continue;
+            }
             categoryScores[category] /= categoryCounts[category];
             categoryAverageTotal += categoryScores[category];
         }
+
+        // Each configured category contributes equally. Within a category,
+        // each active requirement shares that category's contribution equally.
+        double categoryContribution = 100.0 / activeCategoryCount;
         for (RuleOutcome outcome : outcomes) {
             outcome.setContributionPercent(
-                    outcome.matchFactor * 25.0 / categoryCounts[outcome.category]);
+                    outcome.matchFactor * categoryContribution
+                    / categoryCounts[outcome.category]);
         }
 
-        double suitabilityPercent = categoryAverageTotal / 4.0 * 100.0;
+        double suitabilityPercent =
+                categoryAverageTotal / activeCategoryCount * 100.0;
         return new ScoreReport(careerId, careerName, true, suitabilityPercent, rules.size(),
                 Collections.emptyList(), Collections.unmodifiableList(outcomes));
     }
@@ -184,9 +185,12 @@ public final class CareerRuleScoringService {
                                 + "' does not have an evaluation rule. Edit it in Manage Career Requirements.");
                     }
                     if (!rs.getBoolean("RULE_IS_ACTIVE")) {
-                        // An inactive rule is intentionally excluded from scoring.
-                        continue;
-                    }
+    throw new IllegalStateException(
+        "Active requirement '" + rs.getString("REQUIREMENT_NAME")
+        + "' does not have an active evaluation rule. "
+        + "Please review it in Manage Career Requirements."
+    );
+}
 
                     String requirementType = normalizeType(rs.getString("REQUIREMENT_TYPE"));
                     String requirementName = rs.getString("REQUIREMENT_NAME");
@@ -410,9 +414,8 @@ public final class CareerRuleScoringService {
     }
 
     private static boolean isSupportedCareer(String name) {
-        for (String supported : CAREER_NAMES) if (supported.equals(name)) return true;
-        return false;
-    }
+    return name != null && !name.isBlank();
+}
 
     private static final class Rule {
         final String requirementType;

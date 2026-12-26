@@ -3,17 +3,17 @@ package com.careerpath.model;
 
 public class Career {
 
-    private int careerId;
+    private long careerId;
     private String careerName;
     private String careerDomain;
     private String description;
     private int requirementCount;
 
-    public int getCareerId() {
+    public long getCareerId() {
         return careerId;
     }
 
-    public void setCareerId(int careerId) {
+    public void setCareerId(long careerId) {
         this.careerId = careerId;
     }
 

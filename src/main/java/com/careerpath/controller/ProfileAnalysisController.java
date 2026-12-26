@@ -177,7 +177,11 @@ public class ProfileAnalysisController extends HttpServlet {
                         break;
 
                     case "PERSONAL_SKILL":
+                        // Personal skills come from the latest completed LSAS assessment.
+                        // Include career-related assessed personal skills in Strengths,
+                        // while retaining their dedicated score section below.
                         personal.add(item);
+                        strengths.add(item);
                         break;
 
                     case "ACADEMIC":
@@ -240,15 +244,33 @@ public class ProfileAnalysisController extends HttpServlet {
     private Long resolveCareerId(
             HttpServletRequest request) throws SQLException {
 
-        String requested = request.getParameter("careerId");
+        String requestedId = request.getParameter("careerId");
+        String requestedName = request.getParameter("careerName");
 
         // First page visit: wait for the user to choose a career.
-        if (requested == null || requested.isBlank()) {
+        if ((requestedId == null || requestedId.isBlank())
+                && (requestedName == null || requestedName.isBlank())) {
+            return null;
+        }
+
+        // Searchable career selector submits the exact career name.
+        if (requestedName != null && !requestedName.isBlank()) {
+            Long matchedId = findCareerIdByName(requestedName.trim());
+
+            if (matchedId != null) {
+                return matchedId;
+            }
+
+            request.setAttribute(
+                    "analysisMessage",
+                    "Please select a career from the suggestions."
+            );
+            request.setAttribute("careerSelectionError", Boolean.TRUE);
             return null;
         }
 
         try {
-            long id = Long.parseLong(requested.trim());
+            long id = Long.parseLong(requestedId.trim());
 
             if (id > 0 && loadCareerName(id) != null) {
                 return id;
@@ -268,6 +290,27 @@ public class ProfileAnalysisController extends HttpServlet {
 
         request.setAttribute("careerSelectionError", Boolean.TRUE);
         return null;
+    }
+
+    private Long findCareerIdByName(String careerName)
+            throws SQLException {
+
+        String sql =
+                "SELECT CAREER_ID " +
+                "FROM CAREER " +
+                "WHERE LOWER(TRIM(CAREER_NAME)) = LOWER(TRIM(?)) " +
+                "ORDER BY CAREER_ID DESC " +
+                "LIMIT 1";
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, careerName);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getLong("CAREER_ID") : null;
+            }
+        }
     }
 
     private List<Map<String, Object>> loadCareerOptions()

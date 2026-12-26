@@ -2,109 +2,186 @@ package com.careerpath.service;
 
 import com.careerpath.model.Career;
 import com.careerpath.service.CareerRuleScoringService.ScoreReport;
+
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
- * Ranks exactly the five supported recommendation careers.
- * Does not alter target-career selection. Completed ranking snapshots are
- * persisted by the career recommendation controller.
- * Ranking is shown only if ALL FIVE roles can be scored completely.
+ * Dynamically ranks all careers that have a complete, valid scoring report.
+ *
+ * Career names and the total number of careers are not hardcoded.
+ * Requirement-level calculations remain in CareerRuleScoringService.
  */
 public final class CareerRankingService {
 
-    private static final int EXPECTED_ROLE_COUNT = 5;
-    private static final List<String> EXPECTED_CAREERS = List.of(
-            "Software Developer", "Full Stack Developer", "Backend Developer",
-            "Frontend Developer", "Mobile Application Developer");
-    private final CareerRuleScoringService scoringService = new CareerRuleScoringService();
+    private final CareerRuleScoringService scoringService =
+            new CareerRuleScoringService();
 
     public RankingResult rank(long accountId, List<Career> sourceCareers) {
-        List<Career> allCareers = new ArrayList<>();
+
+        List<Career> careers = new ArrayList<>();
         Map<Long, ScoreReport> reports = new LinkedHashMap<>();
         List<String> diagnostics = new ArrayList<>();
-        java.util.Set<String> recognisedCareers = new java.util.HashSet<>();
+        Set<Long> seenCareerIds = new HashSet<>();
+
+        if (sourceCareers == null || sourceCareers.isEmpty()) {
+            diagnostics.add("No career records were provided for ranking.");
+            return new RankingResult(
+                    Collections.emptyList(),
+                    Collections.emptyMap(),
+                    Collections.emptyMap(),
+                    false,
+                    Collections.unmodifiableList(diagnostics));
+        }
 
         for (Career career : sourceCareers) {
-            if (!EXPECTED_CAREERS.contains(career.getCareerName())) {
+
+            if (career == null) {
+                diagnostics.add("A null career record was skipped.");
                 continue;
             }
-            if (!recognisedCareers.add(career.getCareerName())) {
-                diagnostics.add("Duplicate career record: " + career.getCareerName());
+
+            long careerId = career.getCareerId();
+
+            if (careerId <= 0) {
+                diagnostics.add("Career with an invalid ID was skipped.");
                 continue;
             }
-            allCareers.add(career);
-            long id = career.getCareerId();
+
+            if (!seenCareerIds.add(careerId)) {
+                diagnostics.add("Duplicate career ID was skipped: " + careerId);
+                continue;
+            }
+
+            careers.add(career);
+
             try {
-                ScoreReport report = scoringService.scoreCareer(accountId, id);
-                reports.put(id, report);
-            } catch (SQLException | IllegalStateException | IllegalArgumentException ex) {
-                diagnostics.add(career.getCareerName() + ": " + ex.getMessage());
+                ScoreReport report =
+                        scoringService.scoreCareer(accountId, careerId);
+
+                if (report == null) {
+                    diagnostics.add(career.getCareerName()
+                            + ": scoring service returned no report.");
+                    continue;
+                }
+
+                Double suitability = report.getSuitabilityPercent();
+
+                if (!report.isComplete()
+                        || suitability == null
+                        || !Double.isFinite(suitability)
+                        || suitability < 0
+                        || suitability > 100.005) {
+
+                    diagnostics.add(career.getCareerName()
+                            + ": career scoring is incomplete or invalid; "
+                            + "this career was excluded from ranking.");
+                    continue;
+                }
+
+                reports.put(careerId, report);
+
+            } catch (SQLException | IllegalStateException
+                    | IllegalArgumentException ex) {
+
+                diagnostics.add(career.getCareerName()
+                        + ": " + ex.getMessage());
             }
         }
 
-        boolean complete = recognisedCareers.size() == EXPECTED_ROLE_COUNT
-                && reports.size() == EXPECTED_ROLE_COUNT
-                && reports.values().stream().allMatch(r -> r.isComplete()
-                   && r.getSuitabilityPercent() != null
-                   && Double.isFinite(r.getSuitabilityPercent())
-                   && r.getSuitabilityPercent() >= 0
-                   && r.getSuitabilityPercent() <= 100.005);
+        // Rank only careers with complete and valid scoring reports.
+        List<ScoreReport> sortedReports = new ArrayList<>(reports.values());
 
-        Map<Long, Integer> ranks = new HashMap<>();
-        if (complete) {
-            List<ScoreReport> sorted = new ArrayList<>(reports.values());
-            sorted.sort(Comparator
-                    .comparingDouble((ScoreReport r) -> r.getSuitabilityPercent()).reversed()
-                    .thenComparingLong(ScoreReport::getCareerId));
-            for (int i = 0; i < sorted.size(); i++) {
-                ranks.put(sorted.get(i).getCareerId(), i + 1);
-            }
-            allCareers.sort(Comparator.comparingInt((Career c) ->
-                    ranks.getOrDefault((long) c.getCareerId(), Integer.MAX_VALUE)));
+        sortedReports.sort(
+                Comparator
+                        .comparingDouble(
+                                (ScoreReport report) ->
+                                        report.getSuitabilityPercent())
+                        .reversed()
+                        .thenComparingLong(ScoreReport::getCareerId));
+
+        Map<Long, Integer> ranks = new LinkedHashMap<>();
+
+        for (int i = 0; i < sortedReports.size(); i++) {
+            ranks.put(sortedReports.get(i).getCareerId(), i + 1);
         }
-        if (recognisedCareers.size() != EXPECTED_ROLE_COUNT) {
-            diagnostics.add(String.format(Locale.US,
-                    "Expected the five supported career records; found %d. Check CAREER names.",
-                    recognisedCareers.size()));
+
+        // Keep every valid career record in the result, with ranked careers
+        // first. Careers that could not be scored remain available to callers
+        // but do not receive a rank.
+        careers.sort(
+                Comparator
+                        .comparingInt((Career career) ->
+                                ranks.getOrDefault(
+                                        (long) career.getCareerId(),
+                                        Integer.MAX_VALUE))
+                        .thenComparingLong(career ->
+                                (long) career.getCareerId()));
+
+        boolean rankingReady = !sortedReports.isEmpty();
+
+        if (!rankingReady) {
+            diagnostics.add(
+                    "No careers have a complete, valid scoring report. "
+                    + "Check their active requirements, rules and student data.");
         }
 
         return new RankingResult(
-                Collections.unmodifiableList(allCareers),
+                Collections.unmodifiableList(careers),
                 Collections.unmodifiableMap(reports),
                 Collections.unmodifiableMap(ranks),
-                complete,
+                rankingReady,
                 Collections.unmodifiableList(diagnostics));
     }
 
     public static final class RankingResult {
+
         private final List<Career> orderedCareers;
         private final Map<Long, ScoreReport> scoresByCareerId;
         private final Map<Long, Integer> ranksByCareerId;
         private final boolean rankingReady;
         private final List<String> diagnostics;
 
-        private RankingResult(List<Career> orderedCareers,
-                              Map<Long, ScoreReport> scoresByCareerId,
-                              Map<Long, Integer> ranksByCareerId,
-                              boolean rankingReady, List<String> diagnostics) {
+        private RankingResult(
+                List<Career> orderedCareers,
+                Map<Long, ScoreReport> scoresByCareerId,
+                Map<Long, Integer> ranksByCareerId,
+                boolean rankingReady,
+                List<String> diagnostics) {
+
             this.orderedCareers = orderedCareers;
             this.scoresByCareerId = scoresByCareerId;
             this.ranksByCareerId = ranksByCareerId;
             this.rankingReady = rankingReady;
             this.diagnostics = diagnostics;
         }
-        public List<Career> getOrderedCareers() { return orderedCareers; }
-        public Map<Long, ScoreReport> getScoresByCareerId() { return scoresByCareerId; }
-        public Map<Long, Integer> getRanksByCareerId() { return ranksByCareerId; }
-        public boolean isRankingReady() { return rankingReady; }
-        public List<String> getDiagnostics() { return diagnostics; }
+
+        public List<Career> getOrderedCareers() {
+            return orderedCareers;
+        }
+
+        public Map<Long, ScoreReport> getScoresByCareerId() {
+            return scoresByCareerId;
+        }
+
+        public Map<Long, Integer> getRanksByCareerId() {
+            return ranksByCareerId;
+        }
+
+        public boolean isRankingReady() {
+            return rankingReady;
+        }
+
+        public List<String> getDiagnostics() {
+            return diagnostics;
+        }
     }
 }
